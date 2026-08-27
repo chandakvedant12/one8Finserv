@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One8 Finserv | Premium Wealth Management</title>
+    
+    <!-- Tailwind CSS for high-fidelity responsive structuring -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Luxury Roman Serif (Cinzel) & Clean Sans-Serif (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for precise, elegant line icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: '#002855', // Deep Trustworthy Navy from Logo
+                            gold: '#C5A059', // Elegant Gold from Logo Accent
+                            goldLight: '#E8D4B0',
+                            bg: '#F9FAFC',    // Super crisp minimalist off-white
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom transitions & sleek UI elements */
+        .glass-nav {
+            background: rgba(249, 250, 252, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        /* Smooth scale-on-hover layout flow */
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--brand-gold, #C5A059);
+            box-shadow: 0 15px 35px rgba(0, 40, 85, 0.05);
+        }
+
+        /* SVG Chart Path Animations */
+        .chart-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease-out forwards;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+        
+        /* Remove arrows from number input */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-gray-900 font-sans selection:bg-brand-gold selection:text-white overflow-x-hidden">
+
+    <!-- Premium Sticky Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 border-b border-brand-navy/10 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Brand Logo Frame -->
+            <a href="#" class="flex items-center gap-3 group">
+                <img src="image_572681.jpg" alt="One8 Finserv Logo" class="h-10 md:h-12 w-auto object-contain transition-transform duration-500 group-hover:scale-105">
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#services" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">Services</a>
+                <a href="#why-us" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">Philosophy</a>
+                <a href="#about" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">About Us</a>
+            </nav>
+
+            <!-- Call to Action Buttons -->
+            <div class="flex items-center gap-4">
+                <a href="https://my-planner.in/login" target="_blank" class="hidden md:inline-block text-xs uppercase tracking-[0.15em] font-sans text-brand-navy hover:text-brand-gold font-semibold transition-colors duration-300">
+                    Client Login <i class="fa-solid fa-arrow-right-to-bracket ml-1"></i>
+                </a>
+                <a href="#contact" class="bg-brand-navy text-white px-6 py-2.5 text-xs uppercase tracking-[0.2em] font-sans hover:bg-brand-gold transition-colors duration-300">
+                    Contact Us
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen pt-32 pb-20 flex items-center overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center w-full">
+            
+            <!-- Left Text Segment -->
+            <div class="lg:col-span-6 space-y-8">
+                <div class="inline-flex items-center gap-3 px-3 py-1 bg-brand-navy/5 border border-brand-navy/10">
+                    <span class="w-2 h-2 rounded-full bg-brand-gold animate-pulse"></span>
+                    <span class="text-[10px] uppercase tracking-[0.25em] font-sans text-brand-navy font-semibold">Professional Wealth Advisory</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-brand-navy leading-[1.1] font-bold">
+                    Building <br>
+                    <span class="text-brand-gold italic">Generational</span> <br>
+                    Wealth.
+                </h1>
+                <p class="text-gray-600 max-w-lg leading-relaxed text-base md:text-lg font-light">
+                    We combine professional market insights with personalized planning. Our goal is to help you securely grow, protect, and pass on your wealth using clear, proven strategies.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-4">
+                    <a href="#services" class="bg-brand-navy text-white text-xs uppercase tracking-[0.2em] px-8 py-4 transition-all duration-300 hover:bg-brand-gold hover:shadow-lg hover:shadow-brand-gold/10">
+                        Explore Services
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Interactive Graphic Segment -->
+            <div class="lg:col-span-6 relative w-full bg-white border border-brand-navy/5 p-8 shadow-sm">
+                <div class="mb-6 flex justify-between items-center border-b border-brand-navy/10 pb-4">
+                    <span class="text-sm font-serif uppercase tracking-widest text-brand-navy font-semibold">Investment Growth Simulator</span>
+                    <span class="text-[10px] font-sans uppercase text-brand-gold font-bold">10-Year Projection</span>
+                </div>
+
+                <!-- Input Area for Client Investment -->
+                <div class="mb-6 bg-brand-bg p-4 border border-brand-navy/10">
+                    <label class="block text-xs uppercase tracking-wider text-brand-navy font-semibold mb-2">Enter Initial Investment Amount (₹)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-sans">₹</span>
+                        <input type="number" id="initial-investment" value="1000000" oninput="calculateReturns()" class="w-full bg-white border border-brand-navy/20 pl-8 pr-4 py-3 text-brand-navy font-semibold focus:outline-none focus:border-brand-gold transition-colors">
+                    </div>
+                </div>
+
+                <!-- Simulation Graph Display -->
+                <div class="h-48 relative flex items-end justify-center border-b border-l border-brand-navy/10 pb-2 pl-2">
+                    <svg class="w-full h-full absolute inset-0 p-4 overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <!-- Conservative Path -->
+                        <path id="path-conservative" class="chart-path transition-all duration-700 ease-in-out" d="M 0 90 Q 25 80, 50 65 T 100 45" fill="none" stroke="#C5A059" stroke-width="2" />
+                        <!-- Growth Path -->
+                        <path id="path-growth" class="chart-path hidden transition-all duration-700 ease-in-out" d="M 0 90 Q 30 70, 60 40 T 100 15" fill="none" stroke="#002855" stroke-width="3" />
+                        <!-- Preservation Path -->
+                        <path id="path-preservation" class="chart-path hidden transition-all duration-700 ease-in-out" d="M 0 90 Q 20 85, 50 80 T 100 70" fill="none" stroke="#888888" stroke-width="1.5" />
+                    </svg>
+
+                    <!-- Dynamically Changing Wealth Value -->
+                    <div class="absolute top-4 left-6 z-10">
+                        <p class="text-xs uppercase tracking-wider text-gray-400 font-sans">Estimated Future Value</p>
+                        <h2 id="metric-wealth" class="text-3xl font-serif font-bold text-brand-navy transition-all duration-300">₹31,05,848</h2>
+                    </div>
+                </div>
+
+                <!-- Interactive Simulator Toggles -->
+                <div class="mt-8 grid grid-cols-3 gap-3">
+                    <button onclick="toggleStrategy('preservation')" class="strategy-btn py-3 px-2 border border-brand-navy/10 text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300 text-brand-navy hover:border-brand-navy" id="btn-preservation">
+                        Preservation<br><span class="text-gray-400 font-normal">~7% Return</span>
+                    </button>
+                    <button onclick="toggleStrategy('conservative')" class="strategy-btn active py-3 px-2 border border-brand-gold bg-brand-gold text-white text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300" id="btn-conservative">
+                        Balanced<br><span class="text-white/80 font-normal">~12% Return</span>
+                    </button>
+                    <button onclick="toggleStrategy('growth')" class="strategy-btn py-3 px-2 border border-brand-navy/10 text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300 text-brand-navy hover:border-brand-navy" id="btn-growth">
+                        Growth<br><span class="text-gray-400 font-normal">~15% Return</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 border-t border-brand-navy/10 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div>
+                    <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">What We Do</span>
+                    <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">Tailored Solutions</h2>
+                </div>
+                <p class="text-gray-500 max-w-md font-light leading-relaxed">
+                    Custom financial solutions designed to fit your unique life goals, current financial situation, and targeted timeline.
+                </p>
+            </div>
+
+            <!-- Bento-style Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Investment Planning -->
+                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
+                    <div>
+                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Investment Planning</h3>
+                        <p class="text-gray-600 font-light text-sm leading-relaxed">Carefully chosen investment options designed to help you reach your financial milestones smoothly.</p>
+                    </div>
+                </div>
+
+                <!-- Retirement Solutions -->
+                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
+                    <div>
+                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
+                            <i class="fa-solid fa-hourglass-end"></i>
+                        </div>
+                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Retirement Planning</h3>
+                        <p class="text-gray-600 font-light text-sm leading-relaxed">Creating a reliable roadmap to ensure your post-career lifestyle is comfortable, secure, and stress-free.</p>
+                    </div>
+                </div>
+
+                <!-- Mutual Fund Advisory -->
+                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
+                    <div>
+                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Mutual Fund Advisory</h3>
+                        <p class="text-gray-600 font-light text-sm leading-relaxed">Expert guidance on mutual funds that balance risk and reward perfectly for your specific profile.</p>
+                    </div>
+                </div>
+
+                <!-- Debt Management -->
+                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
+                    <div>
+                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Debt Management</h3>
+                        <p class="text-gray-600 font-light text-sm leading-relaxed">Strategies to efficiently pay down existing liabilities and free up more capital for long-term growth.</p>
+                    </div>
+                </div>
+
+                <!-- Portfolio Management -->
+                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
+                    <div>
+                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </div>
+                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Portfolio Management</h3>
+                        <p class="text-gray-600 font-light text-sm leading-relaxed">Regular reviews and adjustments to your investments to ensure they adapt to changing market conditions.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Philosophy Section -->
+    <section id="why-us" class="py-24 bg-brand-navy text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(197,160,89,0.08),transparent_50%)]"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="max-w-3xl mb-16">
+                <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Our Philosophy</span>
+                <h2 class="font-serif text-3xl md:text-5xl mt-2 mb-6 font-bold">The Strategic Advantage</h2>
+                <p class="text-gray-300 font-light leading-relaxed">
+                    We believe in making wealth management transparent and understandable. Our approach ensures that your money works for your life, not the other way around.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
+                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">01. Personalized Focus</h3>
+                    <p class="text-gray-300 font-light text-sm leading-relaxed">
+                        We don't use generic templates. Every plan we create is built uniquely around your family's needs and aspirations.
+                    </p>
+                </div>
+                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
+                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">02. Data-Driven Decisions</h3>
+                    <p class="text-gray-300 font-light text-sm leading-relaxed">
+                        We rely on proven historical data and solid market research to protect your investments from unnecessary risks.
+                    </p>
+                </div>
+                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
+                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">03. Ongoing Support</h3>
+                    <p class="text-gray-300 font-light text-sm leading-relaxed">
+                        As your life changes, your financial plan should too. We are by your side year after year to keep you on track.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-brand-bg">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Left Narrative Area -->
+                <div class="lg:col-span-7 space-y-8">
+                    <div>
+                        <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Who We Are</span>
+                        <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">About Us</h2>
+                    </div>
+                    <p class="text-gray-600 font-light leading-relaxed text-base">
+                        One8 Finserv is a dedicated mutual fund distribution and wealth advisory firm. Our core mission is to empower our clients with the knowledge and tools they need to build a secure, prosperous future without the confusion of complex financial jargon.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-8 border-t border-brand-navy/10 pt-8">
+                        <div>
+                            <h4 class="text-3xl font-serif text-brand-navy font-bold">100%</h4>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mt-1">Client Centered</p>
+                        </div>
+                        <div>
+                            <h4 class="text-3xl font-serif text-brand-navy font-bold">Trust</h4>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mt-1">Built on Transparency</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Profile Highlight Area (Devesh Chandak) -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white border border-brand-navy/10 p-10 shadow-sm relative">
+                        <div class="absolute bottom-0 left-0 w-full h-1.5 bg-brand-navy"></div>
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-bold font-sans">Leadership</span>
+                        <h3 class="font-serif text-2xl text-brand-navy font-semibold mt-3 mb-1">Devesh Chandak</h3>
+                        <p class="text-xs text-brand-navy/60 font-semibold uppercase tracking-widest mb-6">Head of Operations</p>
+                        
+                        <p class="text-gray-600 font-light text-sm leading-relaxed mb-6">
+                            Bringing strong academic expertise and practical market experience to the firm. With a Post Graduate Diploma in Finance from Symbiosis Institute of Management, Pune, his leadership ensures every client receives sound, reliable advice.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynamic Simulator Matrix Details -->
+    <section class="py-24 bg-white border-t border-brand-navy/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Investment Strategies</span>
+                <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">Risk Trajectory Matrix</h2>
+                <p class="text-gray-500 font-light mt-4 leading-relaxed">
+                    See how different approaches balance risk and reward over time.
+                </p>
+            </div>
+
+            <!-- Bento Card Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <!-- Strategy Card 1 -->
+                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500">
+                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Preservation</h3>
+                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">Focused on low-risk bonds and debt funds. Ideal for clients looking to protect their savings with steady, reliable growth.</p>
+                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 7%</div>
+                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
+                </div>
+
+                <!-- Strategy Card 2 -->
+                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500 relative">
+                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Balanced</h3>
+                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">A mix of equities and debt. Perfect for steady wealth creation while keeping market volatility in check.</p>
+                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 12%</div>
+                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
+                </div>
+
+                <!-- Strategy Card 3 -->
+                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500">
+                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Growth</h3>
+                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">Focused heavily on equity markets. Designed for long-term investors comfortable with market swings in exchange for higher returns.</p>
+                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 15%</div>
+                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 bg-brand-navy text-white relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+                
+                <!-- Contact Info -->
+                <div class="lg:col-span-5 space-y-8">
+                    <div>
+                        <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Get in Touch</span>
+                        <h2 class="font-serif text-3xl md:text-5xl text-white mt-2 font-bold">Contact Us</h2>
+                        <p class="text-gray-300 font-light text-sm leading-relaxed mt-4">
+                            Ready to start planning your financial future? Reach out to our team today to schedule an initial consultation.
+                        </p>
+                    </div>
+
+                    <div class="space-y-6 pt-4 border-t border-brand-gold/20">
+                        <div class="flex items-start gap-4">
+                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Phone</h4>
+                                <p class="font-serif text-lg text-white mt-1">+91 84828 40502</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Email</h4>
+                                <p class="font-serif text-lg text-white mt-1">contact@one8finserv.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Office Address</h4>
+                                <p class="font-sans text-sm text-gray-300 mt-1 leading-relaxed">
+                                    G-03, Jakar Plaza, <br>
+                                    Igatpuri, Nashik, India
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="lg:col-span-7">
+                    <form onsubmit="handleFormSubmission(event)" class="space-y-6 bg-white/5 border border-white/10 p-8 md:p-10 relative">
+                        <!-- Success Banner -->
+                        <div id="form-success-banner" class="hidden absolute inset-0 bg-brand-navy flex flex-col items-center justify-center text-center p-6 z-10">
+                            <div class="w-16 h-16 rounded-full border border-brand-gold flex items-center justify-center text-brand-gold text-2xl mb-4">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h3 class="font-serif text-2xl text-white">Message Sent</h3>
+                            <p class="text-xs text-gray-300 mt-2 max-w-sm leading-relaxed">Thank you. Our team will get back to you shortly.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
+                                <input required type="text" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number</label>
+                                <input required type="tel" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
+                            <input required type="email" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">How can we help?</label>
+                            <textarea rows="4" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-gold text-white text-xs uppercase tracking-[0.25em] font-sans font-bold py-4 hover:bg-brand-goldLight hover:text-brand-navy transition-all">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-bg py-10 border-t border-brand-navy/10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-gray-500 font-sans uppercase tracking-widest">
+            <div>
+                Copyright © 2026 One8 Finserv. All rights reserved.
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="https://my-planner.in/login" target="_blank" class="text-brand-navy hover:text-brand-gold font-bold transition-colors">Client Portal</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript Logic -->
+    <script>
+        // Interest rates for different strategies over 10 years
+        const rates = {
+            preservation: { rate: 0.07, pathId: 'path-preservation', subtitle: '~7% Return' },
+            conservative: { rate: 0.12, pathId: 'path-conservative', subtitle: '~12% Return' },
+            growth:       { rate: 0.15, pathId: 'path-growth',       subtitle: '~15% Return' }
+        };
+
+        let currentStrategy = 'conservative';
+
+        // Format number to Indian Rupees format
+        function formatINR(number) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(number);
+        }
+
+        // Calculate and display wealth based on user input and selected strategy
+        function calculateReturns() {
+            const inputField = document.getElementById('initial-investment');
+            let principal = parseFloat(inputField.value);
+            
+            // Default to 0 if input is empty or invalid
+            if (isNaN(principal)) principal = 0;
+
+            const rate = rates[currentStrategy].rate;
+            
+            // Formula for Compound Interest: A = P(1 + r/n)^(nt). Assuming annual compounding (n=1), over 10 years (t=10)
+            const futureValue = principal * Math.pow((1 + rate), 10);
+            
+            // Update the display text
+            document.getElementById('metric-wealth').textContent = formatINR(futureValue);
+        }
+
+        function toggleStrategy(stratKey) {
+            currentStrategy = stratKey;
+
+            // Reset all buttons visual state
+            document.querySelectorAll('.strategy-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-gold', 'text-white', 'border-brand-gold');
+                btn.classList.add('border-brand-navy/10', 'text-brand-navy');
+                
+                // Reset subtitle colors
+                const span = btn.querySelector('span');
+                if(span) {
+                    span.classList.remove('text-white/80');
+                    span.classList.add('text-gray-400');
+                }
+            });
+
+            // Highlight selected button
+            const selectedBtn = document.getElementById(`btn-${stratKey}`);
+            selectedBtn.classList.remove('border-brand-navy/10', 'text-brand-navy');
+            selectedBtn.classList.add('bg-brand-gold', 'text-white', 'border-brand-gold');
+            
+            const selectedSpan = selectedBtn.querySelector('span');
+            if(selectedSpan) {
+                selectedSpan.classList.remove('text-gray-400');
+                selectedSpan.classList.add('text-white/80');
+            }
+
+            // Morph visible path on trajectory display
+            document.querySelectorAll('.chart-path').forEach(path => {
+                path.classList.add('hidden');
+            });
+            const targetPath = document.getElementById(rates[stratKey].pathId);
+            targetPath.classList.remove('hidden');
+
+            // Trigger re-draw transition
+            targetPath.style.strokeDashoffset = '1000';
+            setTimeout(() => {
+                targetPath.style.strokeDashoffset = '0';
+            }, 50);
+
+            // Recalculate and transition text count
+            const wealthEl = document.getElementById('metric-wealth');
+            wealthEl.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                calculateReturns();
+                wealthEl.classList.remove('opacity-0', 'scale-95');
+            }, 300);
+        }
+
+        // Initialize calculation on page load
+        window.onload = calculateReturns;
+
+        // Handle contact form visual success
+        function handleFormSubmission(e) {
+            e.preventDefault();
+            const successBanner = document.getElementById('form-success-banner');
+            successBanner.classList.remove('hidden');
+            successBanner.classList.add('flex');
+        }
+    </script>
+</body>
+</html>
