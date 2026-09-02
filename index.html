@@ -3,7 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>One8 Finserv | Premium Wealth Management</title>
+    <meta name="description" content="One8 Finserv provides personalized investment planning, mutual fund advisory, retirement planning, debt management, and portfolio management in Igatpuri, Nashik.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="One8 Finserv">
+    <meta name="theme-color" content="#002855">
+    <link rel="canonical" href="https://one8finserv.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://one8finserv.com/">
+    <meta property="og:title" content="One8 Finserv | Wealth Management and Mutual Fund Advisory">
+    <meta property="og:description" content="Personalized wealth management, investment planning, and mutual fund advisory from One8 Finserv.">
+    <meta property="og:image" content="https://one8finserv.com/Assets/logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="One8 Finserv | Wealth Management and Mutual Fund Advisory">
+    <meta name="twitter:description" content="Personalized wealth management, investment planning, and mutual fund advisory from One8 Finserv.">
+    <meta name="twitter:image" content="https://one8finserv.com/Assets/logo.png">
+    <title>One8 Finserv | Wealth Management &amp; Mutual Fund Advisory</title>
     
     <!-- Tailwind CSS for high-fidelity responsive structuring -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,6 +30,26 @@
     
     <!-- FontAwesome for precise, elegant line icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FinancialService",
+            "name": "One8 Finserv",
+            "description": "Personalized wealth management, investment planning, and mutual fund advisory.",
+            "telephone": "+91 84828 40502",
+            "email": "contact@one8finserv.com",
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "G-03, Jakar Plaza",
+                "addressLocality": "Igatpuri",
+                "addressRegion": "Nashik",
+                "addressCountry": "IN"
+            },
+            "areaServed": "India",
+            "url": "https://one8finserv.com/"
+        }
+    </script>
 
     <script>
         tailwind.config = {
@@ -435,23 +469,23 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="space-y-2">
-                                <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
-                                <input required type="text" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                                <label for="full-name" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
+                                <input id="full-name" name="fullName" required type="text" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
                             </div>
                             <div class="space-y-2">
-                                <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number</label>
-                                <input required type="tel" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                                <label for="phone-number" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number</label>
+                                <input id="phone-number" name="phoneNumber" required type="tel" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
                             </div>
                         </div>
 
                         <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
-                            <input required type="email" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
+                            <label for="email-address" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
+                            <input id="email-address" name="emailAddress" required type="email" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
                         </div>
 
                         <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">How can we help?</label>
-                            <textarea rows="4" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all"></textarea>
+                            <label for="message" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">How can we help?</label>
+                            <textarea id="message" name="message" rows="4" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all"></textarea>
                         </div>
 
                         <button type="submit" class="w-full bg-brand-gold text-white text-xs uppercase tracking-[0.25em] font-sans font-bold py-4 hover:bg-brand-goldLight hover:text-brand-navy transition-all">
@@ -562,9 +596,30 @@
         // Initialize calculation on page load
         window.onload = calculateReturns;
 
-        // Handle contact form visual success
+        // Handle contact form submission by opening the visitor's mail client with both target addresses
         function handleFormSubmission(e) {
             e.preventDefault();
+
+            const form = e.currentTarget;
+            const formData = new FormData(form);
+            const fullName = (formData.get('fullName') || '').toString().trim();
+            const phoneNumber = (formData.get('phoneNumber') || '').toString().trim();
+            const emailAddress = (formData.get('emailAddress') || '').toString().trim();
+            const message = (formData.get('message') || '').toString().trim();
+
+            const toAddress = 'contact@one8finserv.com';
+            const ccAddress = 'vedant@one8finserv.com';
+            const subject = encodeURIComponent(`New inquiry from ${fullName || 'Website Visitor'}`);
+            const body = encodeURIComponent(
+                `Name: ${fullName}\n` +
+                `Phone: ${phoneNumber}\n` +
+                `Email: ${emailAddress}\n\n` +
+                `Message:\n${message || 'No message provided.'}`
+            );
+
+            const mailtoLink = `mailto:${toAddress}?cc=${ccAddress}&subject=${subject}&body=${body}`;
+            window.location.href = mailtoLink;
+
             const successBanner = document.getElementById('form-success-banner');
             successBanner.classList.remove('hidden');
             successBanner.classList.add('flex');
