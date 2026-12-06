@@ -29,6 +29,25 @@
         menuToggle.textContent = '☰';
       }));
 
+      // On tablets and phones the header links slide sideways: bring the current page's tab into view.
+      const tabStrip = $('.site-header .nav-links');
+      const currentTab = $('.site-header .nav-link.active');
+      if (tabStrip && currentTab) {
+        const offset = currentTab.getBoundingClientRect().left - tabStrip.getBoundingClientRect().left;
+        if (tabStrip.scrollWidth > tabStrip.clientWidth && offset + currentTab.offsetWidth > tabStrip.clientWidth - 40) tabStrip.scrollLeft = offset - 24;
+      }
+      // Fade whichever edge of the tab row has more links beyond it.
+      const updateTabFades = () => {
+        if (!tabStrip) return;
+        tabStrip.classList.toggle('more-left', tabStrip.scrollLeft > 4);
+        tabStrip.classList.toggle('at-end', tabStrip.scrollLeft + tabStrip.clientWidth >= tabStrip.scrollWidth - 4);
+      };
+      if (tabStrip) {
+        tabStrip.addEventListener('scroll', updateTabFades, { passive: true });
+        window.addEventListener('resize', updateTabFades);
+        updateTabFades();
+      }
+
       // Client login: on Android, open the My Planner app (package com.ifa.now.app) when it is installed;
       // if it isn't, Chrome falls back to the website. Other devices open the website.
       if (/Android/i.test(navigator.userAgent)) {
