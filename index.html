@@ -1,629 +1,1029 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="One8 Finserv provides personalized investment planning, mutual fund advisory, retirement planning, debt management, and portfolio management in Igatpuri, Nashik.">
-    <meta name="robots" content="index, follow">
-    <meta name="author" content="One8 Finserv">
-    <meta name="theme-color" content="#002855">
-    <link rel="canonical" href="https://one8finserv.com/">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://one8finserv.com/">
-    <meta property="og:title" content="One8 Finserv | Wealth Management and Mutual Fund Advisory">
-    <meta property="og:description" content="Personalized wealth management, investment planning, and mutual fund advisory from One8 Finserv.">
-    <meta property="og:image" content="https://one8finserv.com/Assets/logo.png">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="One8 Finserv | Wealth Management and Mutual Fund Advisory">
-    <meta name="twitter:description" content="Personalized wealth management, investment planning, and mutual fund advisory from One8 Finserv.">
-    <meta name="twitter:image" content="https://one8finserv.com/Assets/logo.png">
-    <title>One8 Finserv | Wealth Management &amp; Mutual Fund Advisory</title>
-    
-    <!-- Tailwind CSS for high-fidelity responsive structuring -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Luxury Roman Serif (Cinzel) & Clean Sans-Serif (Inter) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="./Assets/fevicon.png">
-    
-    <!-- FontAwesome for precise, elegant line icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ed">
+  <meta name="one8-version" content="V3 — paced editorial scroll experience">
+  <meta name="description" content="Personalised financial planning, investment guidance, mutual funds, SIPs, fixed deposits, insurance and ongoing portfolio reviews from One8 Finserv.">
+  <title>One8 Finserv — A clearer view of your wealth</title>
+  <link rel="icon" type="image/png" href="./Assets/fevicon.png">
+  <style>
+    :root {
+      --site-primary: #171715;
+      --site-on-primary: #ffffff;
+      --site-secondary: #c5a16a;
+      --site-on-secondary: #171715;
+      --site-background: #f6f3ed;
+      --site-on-background: #171715;
+      --site-font-body: "Inter", "Aptos", "Segoe UI", Arial, sans-serif;
+      --site-font-heading: "Arial", "Helvetica Neue", sans-serif;
+      --site-heading-scale: 1;
+      --site-spacing-scale: 1;
+      --site-radius-scale: 1;
+      --site-decoration-opacity: 1;
+      color-scheme: light dark;
+      --ink: light-dark(#171715, #f6f3ed);
+      --muted: light-dark(#716b61, #b6afa2);
+      --line: light-dark(#e1d9ce, #403a30);
+      --panel: light-dark(#fffdfa, #211f1b);
+      --panel-2: light-dark(#eee9df, #2b2822);
+      --field: light-dark(#faf8f3, #191815);
+      --soft-green: light-dark(#f0e5d3, #3a3023);
+      --lime: var(--site-secondary);
+      --deep: var(--site-primary);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; font-family: var(--site-font-body); background: var(--site-background); color: var(--site-on-background); }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    #site-root {
+      min-height: 100vh;
+      width: 100%;
+      overflow: clip;
+      position: relative;
+      background-color: var(--site-background);
+      background-color: light-dark(var(--site-background), #151613);
+      color: light-dark(var(--site-on-background), #f4f5ee);
+      border-radius: 0;
+      isolation: isolate;
+    }
+    .scroll-progress { position: fixed; inset: 0 0 auto; z-index: 50; height: 3px; pointer-events: none; background: transparent; }
+    .scroll-progress span { display: block; height: 100%; width: 0%; background: var(--site-secondary); box-shadow: 0 0 12px light-dark(rgba(197,161,106,.45), rgba(197,161,106,.25)); transform-origin: left; }
+    .container { width: min(1240px, calc(100% - 56px)); margin: 0 auto; }
+    .eyebrow { display: inline-flex; gap: 10px; align-items: center; text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 750; line-height: 1.4; }
+    .eyebrow::before { content: ""; width: 8px; height: 8px; background: var(--site-secondary); border-radius: 50%; display: inline-block; flex: none; }
+    .muted { color: var(--muted); }
+    .section { padding: calc(100px * var(--site-spacing-scale)) 0; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 42px; }
+    .section-heading h2 { font-family: var(--site-font-heading); font-weight: 620; letter-spacing: -.045em; line-height: 1.08; font-size: clamp(calc(2rem * var(--site-heading-scale)), calc(4.1vw * var(--site-heading-scale)), calc(3.7rem * var(--site-heading-scale))); max-width: 760px; margin: 16px 0 0; }
+    .section-heading p { max-width: 360px; color: var(--muted); line-height: 1.7; margin: 0 0 4px; font-size: 14px; }
+    .button { border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 20px; border-radius: 999px; font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button:focus-visible, .nav-link:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--site-secondary); outline-offset: 3px; }
+    .button-dark { background: var(--site-primary); color: var(--site-on-primary); }
+    .button-dark:hover { background: #393b32; }
+    .button-lime { background: var(--site-secondary); color: var(--site-on-secondary); }
+    .button-outline { border: 1px solid var(--line); background: transparent; }
+    .button-outline:hover { background: var(--panel-2); }
+    .arrow { font-size: 17px; line-height: 1; transition: transform .2s ease; }
+    .button:hover .arrow { transform: translateX(3px); }
+    .site-header { position: sticky; top: 0; z-index: 20; background: light-dark(rgba(246,243,237,.91), rgba(21,21,19,.92)); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+    .nav-wrap { height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; }
+    .brand-mark { display: block; width: 136px; height: 67px; flex: none; }
+    .brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .nav-links { display: flex; align-items: center; gap: 30px; }
+    .nav-link { font-size: 12px; font-weight: 700; color: var(--muted); transition: color .2s ease; position: relative; }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link.active { color: var(--ink); }
+    .nav-link.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--site-secondary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-actions .button { min-height: 43px; padding-inline: 17px; }
+    .button-login { background: var(--site-secondary); color: var(--site-on-secondary); }
+    .button-login:hover { background: light-dark(#d0b27f, #b28c51); }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; font-size: 20px; }
 
-    <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "FinancialService",
-            "name": "One8 Finserv",
-            "description": "Personalized wealth management, investment planning, and mutual fund advisory.",
-            "telephone": "+91 84828 40502",
-            "email": "contact@one8finserv.com",
-            "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "G-03, Jakar Plaza",
-                "addressLocality": "Igatpuri",
-                "addressRegion": "Nashik",
-                "addressCountry": "IN"
-            },
-            "areaServed": "India",
-            "url": "https://one8finserv.com/"
-        }
-    </script>
+    .hero { padding: 54px 0 72px; position: relative; background: radial-gradient(ellipse at 83% 34%, light-dark(rgba(197,161,106,.13), rgba(197,161,106,.08)), transparent 38%); }
+    .hero::before { content: ""; position: absolute; width: 520px; height: 520px; right: -260px; top: -180px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 0 0 32px light-dark(rgba(197,161,106,.035), rgba(197,161,106,.025)), 0 0 0 33px var(--line); opacity: var(--site-decoration-opacity); pointer-events: none; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(420px, .98fr); gap: 44px; align-items: center; }
+    .hero-copy { padding: 26px 0 30px; position: relative; z-index: 1; }
+    .hero h1 { font-family: var(--site-font-heading); font-size: clamp(calc(3.2rem * var(--site-heading-scale)), calc(7.4vw * var(--site-heading-scale)), calc(6.65rem * var(--site-heading-scale))); line-height: .91; letter-spacing: -.082em; font-weight: 650; margin: 25px 0 27px; max-width: 710px; }
+    .hero h1 span { color: light-dark(#9a7441, #d8b982); }
+    .text-highlight { color: var(--ink); padding: 0 .08em; background: linear-gradient(transparent 58%, light-dark(rgba(197,161,106,.38), rgba(197,161,106,.32)) 58%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .hero-copy > p { color: var(--muted); max-width: 470px; font-size: 16px; line-height: 1.75; margin: 0 0 30px; }
+    .hero-buttons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .trust-line { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; margin-top: 35px; color: var(--muted); font-size: 11px; }
+    .trust-line strong { color: var(--ink); font-size: 12px; }
+    .trust-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--site-secondary); }
+    .hero-stage { position: relative; min-height: 520px; display: flex; align-items: center; justify-content: center; }
+    .stage-orbit { position: absolute; width: 86%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; opacity: .75; }
+    .stage-orbit::before, .stage-orbit::after { content: ""; position: absolute; border: 1px solid var(--line); border-radius: 50%; inset: 10%; }
+    .stage-orbit::after { inset: 23%; }
+    .stage-dots { position: absolute; inset: 6% 2%; opacity: var(--site-decoration-opacity); background-image: radial-gradient(light-dark(#d8c5a1, #6d5b43) 1px, transparent 1px); background-size: 15px 15px; mask-image: radial-gradient(ellipse at center, #000 0, transparent 69%); }
+    .wealth-card { position: relative; z-index: 1; width: min(100%, 460px); background: var(--site-primary); color: #f5f5ee; border-radius: calc(26px * var(--site-radius-scale)); padding: 25px; box-shadow: 0 30px 90px rgba(15,18,9,.17); transform: rotate(1.1deg); }
+    .wealth-top { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+    .wealth-top small { color: #afb4a2; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+    .wealth-top h3 { margin: 9px 0 0; font-size: 19px; letter-spacing: -.04em; }
+    .icon-button { border: 1px solid #45483a; background: #262820; color: #f2f4e8; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font-size: 18px; }
+    .wealth-amount { margin-top: 27px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+    .wealth-amount strong { font-size: clamp(29px, 4vw, 43px); line-height: 1; letter-spacing: -.065em; font-weight: 650; }
+    .growth-chip { border-radius: 999px; color: #1a1c13; background: var(--site-secondary); padding: 7px 9px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .chart-wrap { margin: 20px -5px 0; height: 180px; position: relative; }
+    .chart-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .chart-gridline { stroke: #393c30; stroke-width: 1; stroke-dasharray: 3 6; }
+    .chart-area { fill: url(#areaFill); }
+    .chart-line { fill: none; stroke: var(--site-secondary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-point { fill: var(--site-secondary); stroke: #171715; stroke-width: 3; }
+    .chart-labels { display: flex; justify-content: space-between; color: #9da391; text-transform: uppercase; letter-spacing: .1em; font-size: 9px; padding: 0 7px; margin-top: -2px; }
+    .wealth-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 24px; }
+    .wealth-stat { border: 1px solid #3e4035; padding: 12px 11px; border-radius: 13px; }
+    .wealth-stat span { display: block; color: #aab09c; font-size: 9px; margin-bottom: 7px; }
+    .wealth-stat strong { display: block; font-size: 13px; letter-spacing: -.02em; }
+    .floating-note { position: absolute; z-index: 2; bottom: 15%; left: -1%; max-width: 176px; padding: 15px 17px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 15px 45px rgba(20,22,15,.08); transform: rotate(-4deg); }
+    .floating-note span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 6px; }
+    .floating-note strong { font-size: 16px; letter-spacing: -.04em; }
+    .floating-note i { font-style: normal; display: block; font-size: 10px; color: var(--muted); margin-top: 6px; }
+    .floating-sticker { position: absolute; z-index: 2; right: -1%; top: 15%; width: 78px; height: 78px; background: var(--site-secondary); border-radius: 50%; display: grid; place-items: center; color: #191a16; font-weight: 850; line-height: 1.08; text-align: center; font-size: 11px; transform: rotate(9deg); }
+    .scroll-cue { display: flex; gap: 11px; align-items: center; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; color: var(--muted); margin-top: 28px; }
+    .scroll-cue::before { content: "↓"; border: 1px solid var(--line); width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            navy: '#002855', // Deep Trustworthy Navy from Logo
-                            gold: '#C5A059', // Elegant Gold from Logo Accent
-                            goldLight: '#E8D4B0',
-                            bg: '#F9FAFC',    // Super crisp minimalist off-white
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Cinzel', 'serif'],
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .service-card { min-height: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: calc(22px * var(--site-radius-scale)); padding: 25px; display: flex; flex-direction: column; position: relative; transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+    .service-card:hover, .service-card.open { border-color: light-dark(#c5a16a, #9b794c); transform: translateY(-3px); }
+    .service-card:nth-child(2) { background: var(--panel-2); }
+    .service-card:nth-child(5) { background: light-dark(#f2e7d4, #30291f); }
+    .service-number { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+    .service-icon { margin: 22px 0 16px; width: 45px; height: 45px; display: grid; place-items: center; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); font-size: 20px; background: light-dark(rgba(255,255,255,.58), rgba(255,255,255,.04)); }
+    .service-card h3 { font-size: 19px; letter-spacing: -.04em; margin: 0 0 9px; }
+    .service-card p { color: var(--muted); line-height: 1.6; font-size: 13px; margin: 0 0 20px; }
+    .service-detail { display: none; border-top: 1px solid var(--line); padding-top: 13px; color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 18px; }
+    .service-card.open .service-detail { display: block; }
+    .service-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+    .service-footer button { border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .service-footer .round-arrow { border: 1px solid var(--line); width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; }
+    .services-note { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 17px 20px; border-radius: 14px; background: var(--panel-2); font-size: 12px; color: var(--muted); }
+    .services-note strong { color: var(--ink); }
+    .services-note .note-icon { font-size: 19px; }
 
-    <style>
-        /* Custom transitions & sleek UI elements */
-        .glass-nav {
-            background: rgba(249, 250, 252, 0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        
-        /* Smooth scale-on-hover layout flow */
-        .interactive-card {
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        
-        .interactive-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--brand-gold, #C5A059);
-            box-shadow: 0 15px 35px rgba(0, 40, 85, 0.05);
-        }
+    .calculator-section { background: var(--site-primary); color: #f5f5ee; position: relative; }
+    .calculator-section .eyebrow { color: #d4d8c6; }
+    .calculator-section .section-heading p { color: #aeb3a2; }
+    .calculator-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 14px; }
+    .calculator-controls { background: #25271f; border: 1px solid #3d4033; border-radius: calc(23px * var(--site-radius-scale)); padding: 30px; }
+    .calculator-controls h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.04em; }
+    .calculator-controls > p { color: #a9ae9d; font-size: 12px; margin: 0 0 27px; line-height: 1.65; }
+    .control-block { margin-top: 23px; }
+    .control-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .control-head label { font-size: 12px; color: #c9cdbd; font-weight: 650; }
+    .control-head output { font-size: 15px; font-weight: 800; color: #f7f8f0; }
+    .amount-input-wrap { display: flex; align-items: center; gap: 10px; background: #171914; border: 1px solid #44483a; border-radius: 12px; padding: 0 14px; height: 48px; }
+    .amount-input-wrap span { color: #aab09b; }
+    .amount-input-wrap input { width: 100%; color: #f8f9f1; background: transparent; border: 0; outline: none; min-width: 0; }
+    input[type="range"] { width: 100%; accent-color: var(--site-secondary); cursor: pointer; }
+    .range-labels { display: flex; justify-content: space-between; color: #929885; font-size: 10px; margin-top: 3px; }
+    .scenario-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .scenario { text-align: left; border: 1px solid #44483a; background: #1d1f19; color: #c0c4b5; border-radius: 12px; padding: 12px 10px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+    .scenario strong { display: block; color: inherit; font-size: 12px; margin-bottom: 5px; }
+    .scenario span { font-size: 10px; }
+    .scenario.active { background: var(--site-secondary); color: #191a16; border-color: var(--site-secondary); }
+    .scenario.active strong { color: #191a16; }
+    .calc-output { background: var(--site-secondary); color: #191a16; border-radius: calc(23px * var(--site-radius-scale)); padding: 33px; display: flex; flex-direction: column; justify-content: space-between; min-height: 445px; }
+    .calc-output-top { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+    .calc-output-top span { display: block; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 800; }
+    .calc-output-top strong { display: block; font-size: clamp(2.6rem, 4.7vw, 4.7rem); letter-spacing: -.075em; line-height: 1; margin-top: 15px; font-weight: 650; overflow-wrap: anywhere; }
+    .calc-stamp { width: 53px; height: 53px; border-radius: 50%; background: rgba(255,255,255,.35); display: grid; place-items: center; font-size: 25px; flex: none; }
+    .calc-output p { font-size: 12px; line-height: 1.6; max-width: 380px; margin: 15px 0 20px; opacity: .78; }
+    .calc-bars { margin-top: auto; }
+    .bar-item { margin-top: 17px; }
+    .bar-label { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 750; margin-bottom: 8px; }
+    .bar-track { height: 9px; border-radius: 99px; background: rgba(25,26,22,.15); overflow: hidden; }
+    .bar-fill { height: 100%; width: 50%; border-radius: 99px; background: #191a16; transition: width .3s ease; }
+    .calc-disclaimer { border-top: 1px solid rgba(25,26,22,.2); margin-top: 29px; padding-top: 15px; font-size: 10px; line-height: 1.55; opacity: .76; }
 
-        /* SVG Chart Path Animations */
-        .chart-path {
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            animation: drawLine 2s ease-out forwards;
-        }
+    .goal-section { background: var(--panel-2); }
+    .goal-layout { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); gap: 55px; align-items: start; }
+    .goal-tabs { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+    .goal-tab { border: 0; border-bottom: 1px solid var(--line); padding: 20px 5px; background: transparent; display: flex; justify-content: space-between; align-items: center; gap: 15px; cursor: pointer; text-align: left; color: var(--muted); font-size: 16px; letter-spacing: -.03em; font-weight: 720; transition: padding .2s ease, color .2s ease; }
+    .goal-tab span:last-child { font-size: 18px; }
+    .goal-tab.active { color: var(--ink); padding-left: 14px; background: light-dark(rgba(255,255,255,.37), rgba(255,255,255,.03)); }
+    .goal-tab.active span:last-child { color: light-dark(#9a7441, #d8b982); }
+    .goal-display { min-height: 350px; background: var(--panel); border: 1px solid var(--line); border-radius: calc(25px * var(--site-radius-scale)); padding: clamp(25px, 4vw, 43px); position: relative; overflow: hidden; }
+    .goal-display::after { content: ""; position: absolute; width: 300px; height: 300px; border: 1px solid var(--line); border-radius: 50%; right: -100px; bottom: -140px; box-shadow: 0 0 0 25px var(--panel), 0 0 0 26px var(--line), 0 0 0 60px var(--panel), 0 0 0 61px var(--line); opacity: var(--site-decoration-opacity); pointer-events: none; }
+    .goal-display-inner { position: relative; z-index: 1; max-width: 520px; }
+    .goal-icon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 15px; background: var(--site-secondary); color: #191a16; font-size: 22px; }
+    .goal-display h3 { font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -.06em; line-height: 1.04; margin: 26px 0 15px; }
+    .goal-display p { line-height: 1.7; font-size: 14px; color: var(--muted); max-width: 480px; }
+    .goal-points { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .goal-points span { font-size: 11px; font-weight: 700; padding: 9px 12px; background: var(--panel-2); border-radius: 999px; }
+    .goal-cta { display: inline-flex; align-items: center; gap: 9px; margin-top: 28px; font-size: 12px; font-weight: 800; }
+    .goal-cta span { width: 28px; height: 28px; border-radius: 50%; background: var(--site-primary); color: white; display: grid; place-items: center; }
 
-        @keyframes drawLine {
-            to { stroke-dashoffset: 0; }
-        }
-        
-        /* Remove arrows from number input */
-        input[type="number"]::-webkit-inner-spin-button, 
-        input[type="number"]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-    </style>
+    .foundation-section { background: light-dark(#faf8f3, #191815); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .foundation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .foundation-card { min-height: 250px; padding: 23px; border: 1px solid var(--line); border-radius: calc(20px * var(--site-radius-scale)); background: var(--panel); display: flex; flex-direction: column; position: relative; overflow: hidden; transition: transform .22s ease, border-color .22s ease; }
+    .foundation-card:hover { transform: translateY(-5px); border-color: var(--site-secondary); }
+    .foundation-card::after { content: ""; position: absolute; width: 120px; height: 120px; right: -70px; top: -70px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 0 0 18px var(--panel), 0 0 0 19px var(--line); opacity: var(--site-decoration-opacity); pointer-events: none; }
+    .foundation-card .foundation-no { font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+    .foundation-card .foundation-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--site-secondary); color: #171715; font-size: 18px; margin: 25px 0 18px; }
+    .foundation-card h3 { font-size: 18px; letter-spacing: -.045em; line-height: 1.15; margin: 0 0 11px; max-width: 200px; }
+    .foundation-card p { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 0; }
+    .foundation-note { margin-top: 18px; display: flex; align-items: start; gap: 12px; padding: 15px 17px; background: var(--panel-2); border-radius: 13px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .foundation-note strong { color: var(--ink); }
+    /* Story tracks hold the active panel in place for about one viewport per item. */
+    .difference-track { height: 400vh; position: relative; }
+    .difference-grid { position: sticky; top: 104px; min-height: calc(100vh - 132px); align-content: center; }
+    .difference-grid .difference-card:not(.active) { opacity: .42; transform: translateY(7px); transition: opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1), border-color .65s ease; }
+    .difference-grid .difference-card.active { opacity: 1; transform: translateY(0); border-color: var(--site-secondary); }
+
+    .people-section { background: var(--panel-2); border-top: 1px solid var(--line); }
+    .people-layout { display: grid; grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr); gap: 52px; align-items: start; }
+    .people-portrait { position: sticky; top: 104px; min-height: 520px; height: min(68vw, 650px); max-height: 650px; overflow: hidden; border: 1px solid rgba(197,161,106,.45); border-radius: calc(26px * var(--site-radius-scale)); background: #9a7d5d; isolation: isolate; box-shadow: 0 24px 70px rgba(30,24,16,.12); }
+    .people-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transform: scale(1.015); transition: transform 1.1s cubic-bezier(.2,.7,.2,1), filter .8s ease; filter: saturate(.92) contrast(1.02); }
+    .people-portrait.visible img { transform: scale(1.055); }
+    .people-portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,17,13,.02) 38%, rgba(20,17,13,.18) 60%, rgba(20,17,13,.82) 100%); pointer-events: none; }
+    .people-caption { position: absolute; z-index: 1; left: 29px; right: 25px; bottom: 30px; color: #fffaf2; }
+    .people-caption span { font-size: 9px; text-transform: uppercase; letter-spacing: .15em; color: #e0c89e; font-weight: 800; }
+    .people-caption h3 { font-size: 28px; line-height: 1; letter-spacing: -.055em; margin: 10px 0 6px; }
+    .people-caption p { margin: 0; font-size: 11px; color: rgba(255,250,242,.8); }
+    .people-story { border-top: 1px solid var(--line); }
+    .people-story-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 16px; padding: 27px 2px; border-bottom: 1px solid var(--line); opacity: .55; transform: translateY(5px); transition: opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1); }
+    .people-story-card.active { opacity: 1; transform: translateY(0); }
+    .people-story-track { height: 300vh; position: relative; }
+    .people-story-track .people-story { position: sticky; top: 104px; }
+    .people-story-number { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 10px; }
+    .people-story-card.active .people-story-number { background: var(--site-secondary); color: #171715; border-color: var(--site-secondary); }
+    .people-story-card h3 { font-size: clamp(19px, 2.2vw, 25px); letter-spacing: -.045em; line-height: 1.12; margin: 3px 0 9px; }
+    .people-story-card p { max-width: 520px; color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0; }
+    .people-promise { margin-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: calc(18px * var(--site-radius-scale)); background: var(--panel); }
+    .people-promise small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; font-weight: 800; margin-bottom: 8px; }
+    .people-promise h3 { margin: 0 0 7px; font-size: 22px; letter-spacing: -.05em; }
+    .people-promise p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .people-promise .button { flex: none; }
+
+    .approach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 55px; align-items: start; }
+    .approach-intro { position: sticky; top: 120px; }
+    .approach-intro h2 { font-size: clamp(calc(2.5rem * var(--site-heading-scale)), calc(4.7vw * var(--site-heading-scale)), calc(4.5rem * var(--site-heading-scale))); line-height: .98; letter-spacing: -.07em; margin: 20px 0; font-weight: 650; }
+    .approach-intro p { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 430px; }
+    .approach-steps { border-top: 1px solid var(--line); }
+    .approach-track { height: 400vh; position: relative; }
+    .approach-track .approach-steps { position: sticky; top: 104px; }
+    .step { display: grid; grid-template-columns: 45px 1fr; gap: 18px; padding: 28px 0; border-bottom: 1px solid var(--line); opacity: .5; transform: translateY(5px); transition: opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1); }
+    .step.active { opacity: 1; transform: translateY(0); }
+    .step-num { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 50%; border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+    .step.active .step-num { background: var(--site-secondary); color: #171715; border-color: var(--site-secondary); }
+    .step h3 { margin: 3px 0 9px; letter-spacing: -.04em; font-size: 19px; }
+    .step p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
+
+    .about-section { padding-top: 20px; }
+    .about-band { display: grid; grid-template-columns: 1.1fr .9fr; border-radius: calc(28px * var(--site-radius-scale)); overflow: hidden; background: var(--panel-2); border: 1px solid var(--line); }
+    .about-copy { padding: clamp(30px, 5vw, 58px); }
+    .about-copy h2 { font-size: clamp(calc(2.5rem * var(--site-heading-scale)), calc(5vw * var(--site-heading-scale)), calc(4.6rem * var(--site-heading-scale))); line-height: .96; letter-spacing: -.07em; margin: 20px 0 23px; font-weight: 650; }
+    .about-copy p { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 520px; }
+    .about-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+    .about-pills span { border: 1px solid var(--line); padding: 9px 12px; border-radius: 99px; font-size: 10px; font-weight: 750; }
+    .about-feature { background: var(--site-secondary); color: #191a16; padding: clamp(28px, 4vw, 45px); display: flex; flex-direction: column; justify-content: space-between; min-height: 330px; position: relative; overflow: hidden; }
+    .about-feature::before { content: "8"; position: absolute; font-size: 390px; line-height: .8; font-weight: 900; letter-spacing: -.12em; opacity: .08; right: -25px; bottom: -65px; pointer-events: none; }
+    .about-feature .mini-label { text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 850; position: relative; z-index: 1; }
+    .about-feature .big-quote { font-size: clamp(25px, 3.6vw, 41px); font-weight: 650; letter-spacing: -.06em; line-height: 1.04; max-width: 370px; position: relative; z-index: 1; margin: 50px 0; }
+    .leader { display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(25,26,22,.2); padding-top: 17px; position: relative; z-index: 1; }
+    .leader-avatar { width: 43px; height: 43px; border-radius: 50%; background: #171715; color: var(--site-secondary); display: grid; place-items: center; font-weight: 850; }
+    .leader strong { display: block; font-size: 12px; }
+    .leader span { display: block; font-size: 10px; margin-top: 4px; opacity: .72; }
+
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 55px; }
+    .faq-layout h2 { font-size: clamp(calc(2.5rem * var(--site-heading-scale)), calc(4.7vw * var(--site-heading-scale)), calc(4.2rem * var(--site-heading-scale))); letter-spacing: -.07em; line-height: .96; margin: 18px 0; font-weight: 650; }
+    .faq-layout > div:first-child p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 320px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary { cursor: pointer; padding: 21px 4px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 14px; font-weight: 750; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { content: "+"; display: grid; place-items: center; border: 1px solid var(--line); width: 28px; height: 28px; border-radius: 50%; font-size: 18px; font-weight: 400; flex: none; }
+    .faq-list details[open] summary::after { content: "−"; background: var(--site-secondary); color: #191a16; border-color: var(--site-secondary); }
+    .faq-answer { color: var(--muted); font-size: 13px; line-height: 1.75; padding: 0 36px 22px 4px; max-width: 680px; }
+
+    .contact-section { padding-bottom: 36px; }
+    .contact-panel { background: var(--site-primary); color: #f5f5ee; border-radius: calc(28px * var(--site-radius-scale)); padding: clamp(28px, 5vw, 60px); display: grid; grid-template-columns: .95fr 1.05fr; gap: 55px; overflow: hidden; position: relative; }
+    .contact-panel::after { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; border: 1px solid #414436; right: -200px; top: -205px; box-shadow: 0 0 0 30px #191a16, 0 0 0 31px #414436, 0 0 0 75px #191a16, 0 0 0 76px #414436; opacity: var(--site-decoration-opacity); pointer-events: none; }
+    .contact-info { position: relative; z-index: 1; }
+    .contact-info .eyebrow { color: #b5bba4; }
+    .contact-info h2 { font-size: clamp(calc(2.8rem * var(--site-heading-scale)), calc(5vw * var(--site-heading-scale)), calc(4.8rem * var(--site-heading-scale))); line-height: .92; letter-spacing: -.075em; margin: 21px 0; font-weight: 650; }
+    .contact-info > p { color: #aeb3a3; font-size: 14px; line-height: 1.75; max-width: 400px; }
+    .contact-details { display: grid; gap: 17px; margin-top: 37px; }
+    .contact-detail { display: flex; gap: 13px; align-items: start; font-size: 12px; }
+    .contact-detail .detail-icon { width: 33px; height: 33px; border: 1px solid #45483b; border-radius: 50%; display: grid; place-items: center; color: var(--site-secondary); flex: none; }
+    .contact-detail span { display: block; color: #929886; font-size: 10px; margin-bottom: 5px; }
+    .contact-detail a, .contact-detail strong { color: #f0f1e8; font-weight: 650; line-height: 1.6; }
+    .contact-form { background: #f3f4ed; color: #191a16; border-radius: calc(20px * var(--site-radius-scale)); padding: clamp(22px, 3vw, 32px); position: relative; z-index: 1; }
+    .contact-form h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.05em; }
+    .contact-form > p { color: #696d5f; font-size: 12px; line-height: 1.6; margin: 0 0 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+    .form-field input, .form-field select, .form-field textarea { width: 100%; min-width: 0; border: 1px solid #d7dacd; border-radius: 10px; background: #fff; color: #191a16; padding: 13px 13px; outline: none; font-size: 12px; }
+    .form-field textarea { min-height: 90px; resize: vertical; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #b38d56; box-shadow: 0 0 0 3px rgba(197,161,106,.24); }
+    .form-error { color: #9d3027; font-size: 11px; margin: 0 0 12px; display: none; }
+    .form-message { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #e1eac0; color: #26300f; font-size: 12px; line-height: 1.55; }
+    .form-submit { width: 100%; justify-content: space-between; margin-top: 4px; }
+    .contact-footnote { font-size: 10px; color: #777b6b; line-height: 1.5; margin: 13px 0 0; }
+    .footer { padding: 27px 0 25px; }
+    .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 22px; padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .footer .brand-mark { width: 124px; height: 61px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: var(--muted); font-size: 11px; }
+    .footer-bottom { display: flex; align-items: start; justify-content: space-between; gap: 25px; padding-top: 19px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .footer-bottom p { margin: 0; max-width: 760px; }
+    .footer-bottom span { white-space: nowrap; }
+    .to-top { display: inline-flex; gap: 7px; align-items: center; }
+    .to-top span { width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
+    .mobile-menu { display: none; border-top: 1px solid var(--line); padding: 12px 0 20px; }
+    .mobile-menu.open { display: grid; gap: 0; }
+    .mobile-menu a { padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+    .reveal { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(1.5px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1), filter .8s ease; will-change: opacity, transform; }
+    .reveal.visible { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    .text-reveal { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(1px); transition: opacity .68s cubic-bezier(.2,.7,.2,1), transform .68s cubic-bezier(.2,.7,.2,1), filter .68s ease; transition-delay: var(--text-delay, 0ms); }
+    .text-reveal.visible { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    .section-heading.reveal { transition-delay: .04s; }
+    .service-card.reveal:nth-child(3n + 2), .foundation-card.reveal:nth-child(3n + 2) { transition-delay: .08s; }
+    .service-card.reveal:nth-child(3n + 3), .foundation-card.reveal:nth-child(3n + 3) { transition-delay: .15s; }
+    main > section { position: relative; }
+    main > section:not(.hero)::before { content: ""; position: absolute; top: 0; left: max(28px, calc((100vw - 1240px) / 2)); width: 44px; height: 1px; background: var(--site-secondary); opacity: .8; transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+    main > section.section-arrived::before { transform: scaleX(1); }
+    .hero-copy .eyebrow, .hero-copy h1, .hero-copy > p, .hero-buttons, .trust-line { animation: heroArrive .8s cubic-bezier(.2,.7,.2,1) both; }
+    .hero-copy h1 { animation-delay: .08s; }
+    .hero-copy > p { animation-delay: .16s; }
+    .hero-buttons { animation-delay: .23s; }
+    .trust-line { animation-delay: .3s; }
+    @keyframes heroArrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .noscript-note { padding: 10px; background: #fff1b7; color: #191a16; text-align: center; font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } .reveal, .text-reveal { opacity: 1; transform: none; filter: none; } main > section:not(.hero)::before { transform: none; } }
+    @media (max-width: 1000px) {
+      .nav-links { gap: 18px; }
+      .hero-grid { grid-template-columns: 1fr 1fr; gap: 15px; }
+      .hero-stage { min-height: 470px; }
+      .wealth-card { padding: 20px; }
+      .floating-note { left: -2%; bottom: 9%; }
+      .floating-sticker { right: -2%; top: 9%; }
+      .section { padding: calc(78px * var(--site-spacing-scale)) 0; }
+      .goal-layout, .faq-layout { gap: 32px; }
+      .foundation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .difference-track, .people-story-track, .approach-track { height: auto; }
+      .difference-grid, .people-story-track .people-story, .approach-track .approach-steps { position: static; min-height: 0; }
+      .difference-grid .difference-card { opacity: 1; transform: none; }
+    }
+    @media (max-width: 760px) {
+      .container { width: min(100% - 36px, 600px); }
+      .nav-wrap { height: 68px; }
+      .nav-links, .nav-actions .button-outline { display: none; }
+      .nav-actions .button { min-height: 40px; padding-inline: 14px; font-size: 11px; }
+      .menu-toggle { display: block; }
+      .hero { padding: 28px 0 54px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 15px; }
+      .hero-copy { padding: 20px 0 0; }
+      .hero h1 { font-size: clamp(calc(3.25rem * var(--site-heading-scale)), calc(13vw * var(--site-heading-scale)), calc(5.3rem * var(--site-heading-scale))); max-width: 540px; margin: 22px 0; }
+      .hero-copy > p { font-size: 14px; max-width: 530px; }
+      .hero-stage { min-height: auto; padding: 15px 5px 28px; }
+      .stage-orbit { width: 95%; }
+      .wealth-card { width: 100%; transform: none; max-width: 480px; }
+      .chart-wrap { height: 155px; }
+      .floating-note { left: -4px; bottom: 1%; }
+      .floating-sticker { right: 1%; top: 0; width: 65px; height: 65px; font-size: 10px; }
+      .trust-line { margin-top: 25px; }
+      .section { padding: calc(65px * var(--site-spacing-scale)) 0; }
+      .section-heading { display: block; margin-bottom: 28px; }
+      .section-heading h2 { font-size: clamp(calc(2.3rem * var(--site-heading-scale)), calc(9vw * var(--site-heading-scale)), calc(3.7rem * var(--site-heading-scale))); margin-top: 14px; }
+      .section-heading p { margin-top: 17px; max-width: 510px; }
+      .service-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .service-card { padding: 18px; min-height: 245px; }
+      .service-card h3 { font-size: 17px; }
+      .service-card p { font-size: 12px; }
+      .service-icon { margin: 18px 0 14px; }
+      .calculator-grid { grid-template-columns: 1fr; }
+      .calculator-controls { padding: 24px; }
+      .calc-output { min-height: 390px; padding: 26px; }
+      .goal-layout { grid-template-columns: 1fr; gap: 25px; }
+      .goal-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 0; gap: 8px; }
+      .goal-tab { border: 1px solid var(--line); border-radius: 12px; padding: 14px 13px; font-size: 12px; min-height: 58px; }
+      .goal-tab.active { padding-left: 13px; border-color: light-dark(#a8b37b, #657344); }
+      .goal-tab span:last-child { display: none; }
+      .goal-display { min-height: 330px; }
+      .foundation-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .foundation-card { min-height: 235px; padding: 17px; }
+      .foundation-card .foundation-icon { margin: 20px 0 15px; }
+      .foundation-card h3 { font-size: 16px; }
+      .approach-grid { grid-template-columns: 1fr; gap: 25px; }
+      .approach-intro { position: static; }
+      .approach-intro h2 { font-size: clamp(calc(2.5rem * var(--site-heading-scale)), calc(10vw * var(--site-heading-scale)), calc(3.8rem * var(--site-heading-scale))); }
+      .about-band { grid-template-columns: 1fr; }
+      .about-copy h2 { font-size: clamp(calc(2.6rem * var(--site-heading-scale)), calc(10vw * var(--site-heading-scale)), calc(3.7rem * var(--site-heading-scale))); }
+      .about-feature { min-height: 290px; }
+      .faq-layout { grid-template-columns: 1fr; gap: 25px; }
+      .faq-layout h2 { font-size: clamp(calc(2.6rem * var(--site-heading-scale)), calc(10vw * var(--site-heading-scale)), calc(3.8rem * var(--site-heading-scale))); }
+      .contact-panel { grid-template-columns: 1fr; gap: 31px; padding: 25px; }
+      .contact-info h2 { font-size: clamp(calc(3rem * var(--site-heading-scale)), calc(11vw * var(--site-heading-scale)), calc(4.2rem * var(--site-heading-scale))); }
+      .people-layout { grid-template-columns: 1fr; gap: 25px; }
+      .people-portrait { position: relative; top: auto; height: min(118vw, 500px); min-height: 360px; }
+      .people-story-card { padding: 22px 0; }
+      .people-promise { align-items: flex-start; flex-direction: column; }
+      .footer-top, .footer-bottom { align-items: flex-start; flex-direction: column; }
+      .footer-links { gap: 15px; }
+      .footer-bottom span { white-space: normal; }
+    }
+    @media (max-width: 420px) {
+      .container { width: calc(100% - 28px); }
+      .brand { gap: 9px; }
+      .brand-copy small { letter-spacing: .15em; }
+      .nav-actions { gap: 7px; }
+      .nav-actions .button { padding-inline: 12px; }
+      .hero-buttons .button { width: 100%; }
+      .service-grid { grid-template-columns: 1fr; }
+      .foundation-grid { grid-template-columns: 1fr; }
+      .foundation-card { min-height: auto; }
+      .foundation-card .foundation-icon { margin: 17px 0 14px; }
+      .service-card { min-height: auto; }
+      .wealth-stats { gap: 6px; }
+      .wealth-stat { padding: 10px 8px; }
+      .wealth-stat strong { font-size: 11px; }
+      .wealth-stat span { font-size: 8px; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .scenario-group { gap: 5px; }
+      .scenario { padding: 11px 7px; }
+      .scenario strong { font-size: 11px; }
+      .scenario span { font-size: 9px; }
+      .floating-note { transform: rotate(-2deg) scale(.9); transform-origin: left bottom; }
+    }
+  </style>
 </head>
-<body class="bg-brand-bg text-gray-900 font-sans selection:bg-brand-gold selection:text-white overflow-x-hidden">
-
-    <!-- Premium Sticky Navigation -->
-    <header class="fixed top-0 left-0 w-full z-50 border-b border-brand-navy/10 glass-nav transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <!-- Brand Logo Frame -->
-            <a href="./" class="flex items-center gap-3 group" aria-label="One8 Finserv home">
-                <img src="./Assets/logo.png" alt="One8 Finserv Logo" class="h-14 md:h-32 w-auto object-contain transition-transform duration-500 group-hover:scale-105">
-            </a>
-
-            <!-- Navigation Links -->
-            <nav class="hidden lg:flex items-center gap-8">
-                <a href="#services" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">Services</a>
-                <a href="#why-us" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">Philosophy</a>
-                <a href="#about" class="font-sans text-xs uppercase tracking-[0.15em] text-brand-navy hover:text-brand-gold transition-colors duration-300">About Us</a>
-            </nav>
-
-            <!-- Call to Action Buttons -->
-            <div class="flex items-center gap-4">
-                <a href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer" class="text-[10px] md:text-xs uppercase tracking-[0.1em] md:tracking-[0.15em] font-sans text-brand-navy hover:text-brand-gold font-semibold transition-colors duration-300 whitespace-nowrap">
-                    Client Log In <i class="fa-solid fa-arrow-right-to-bracket ml-1"></i>
-                </a>
-                <a href="#contact" class="bg-brand-navy text-white px-6 py-2.5 text-xs uppercase font-sans hover:bg-brand-gold transition-colors duration-300">
-                    Contact Us
-                </a>
-            </div>
+<body>
+  <div id="site-root">
+    <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a href="#home" class="brand" aria-label="One8 Finserv home">
+          <span class="brand-mark"><img class="brand-logo" alt="One8 Finserv logo" src="data:image/webp;base64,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"></span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a class="nav-link" href="#services">What we do</a>
+          <a class="nav-link" href="#approach">Our approach</a>
+          <a class="nav-link" href="#about">About us</a>
+          <a class="nav-link" href="#faq">FAQs</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="button button-login" href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer">Client login <span class="arrow">↗</span></a>
+          <a class="button button-dark" href="#contact">Let's talk <span class="arrow">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
         </div>
+      </div>
+      <nav class="container mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+        <a href="#services">What we do ↗</a>
+        <a href="#calculator">Investment calculator ↗</a>
+        <a href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer">Client login ↗</a>
+        <a href="#approach">Our approach ↗</a>
+        <a href="#about">About us ↗</a>
+        <a href="#faq">FAQs ↗</a>
+        <a href="#contact">Let's talk ↗</a>
+      </nav>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative min-h-screen pt-32 pb-20 flex items-center overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center w-full">
-            
-            <!-- Left Text Segment -->
-            <div class="lg:col-span-6 space-y-8">
-                <div class="inline-flex items-center gap-3 px-3 py-1 bg-brand-navy/5 border border-brand-navy/10">
-                    <span class="w-2 h-2 rounded-full bg-brand-gold animate-pulse"></span>
-                    <span class="text-[10px] uppercase tracking-[0.25em] font-sans text-brand-navy font-semibold">Professional Wealth Advisory</span>
-                </div>
-                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-brand-navy leading-[1.1] font-bold">
-                    Building <br>
-                    <span class="text-brand-gold italic">Generational</span> <br>
-                    Wealth.
-                </h1>
-                <p class="text-gray-600 max-w-lg leading-relaxed text-base md:text-lg font-light">
-                    We combine professional market insights with personalized planning. Our goal is to help you securely grow, protect, and pass on your wealth using clear, proven strategies.
-                </p>
-                <div class="flex flex-wrap gap-4 pt-4">
-                    <a href="#services" class="bg-brand-navy text-white text-xs uppercase tracking-[0.2em] px-8 py-4 transition-all duration-300 hover:bg-brand-gold hover:shadow-lg hover:shadow-brand-gold/10">
-                        Explore Services
-                    </a>
-                </div>
+    <main>
+      <section class="hero" id="home">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">A more considered approach to your money</div>
+            <h1>Your wealth deserves<br><span>a closer look</span></h1>
+            <p>Look beyond the obvious. <span class="text-highlight">Understand what you own</span>, what it means for your goals and where a more considered plan could take you.</p>
+            <div class="hero-buttons">
+              <a class="button button-dark" href="#contact">Talk to a real person <span class="arrow">↗</span></a>
+              <a class="button button-outline" href="#services">Explore our services <span class="arrow">↓</span></a>
             </div>
-
-            <!-- Right Interactive Graphic Segment -->
-            <div class="lg:col-span-6 relative w-full bg-white border border-brand-navy/5 p-8 shadow-sm">
-                <div class="mb-6 flex justify-between items-center border-b border-brand-navy/10 pb-4">
-                    <span class="text-sm font-serif uppercase tracking-widest text-brand-navy font-semibold">Investment Growth Simulator</span>
-                    <span class="text-[10px] font-sans uppercase text-brand-gold font-bold">10-Year Projection</span>
-                </div>
-
-                <!-- Input Area for Client Investment -->
-                <div class="mb-6 bg-brand-bg p-4 border border-brand-navy/10">
-                    <label class="block text-xs uppercase tracking-wider text-brand-navy font-semibold mb-2">Enter Initial Investment Amount (₹)</label>
-                    <div class="relative">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-sans">₹</span>
-                        <input type="number" id="initial-investment" value="1000000" oninput="calculateReturns()" class="w-full bg-white border border-brand-navy/20 pl-8 pr-4 py-3 text-brand-navy font-semibold focus:outline-none focus:border-brand-gold transition-colors">
-                    </div>
-                </div>
-
-                <!-- Simulation Graph Display -->
-                <div class="h-48 relative flex items-end justify-center border-b border-l border-brand-navy/10 pb-2 pl-2">
-                    <svg class="w-full h-full absolute inset-0 p-4 overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <!-- Conservative Path -->
-                        <path id="path-conservative" class="chart-path transition-all duration-700 ease-in-out" d="M 0 90 Q 25 80, 50 65 T 100 45" fill="none" stroke="#C5A059" stroke-width="2" />
-                        <!-- Growth Path -->
-                        <path id="path-growth" class="chart-path hidden transition-all duration-700 ease-in-out" d="M 0 90 Q 30 70, 60 40 T 100 15" fill="none" stroke="#002855" stroke-width="3" />
-                        <!-- Preservation Path -->
-                        <path id="path-preservation" class="chart-path hidden transition-all duration-700 ease-in-out" d="M 0 90 Q 20 85, 50 80 T 100 70" fill="none" stroke="#888888" stroke-width="1.5" />
-                    </svg>
-
-                    <!-- Dynamically Changing Wealth Value -->
-                    <div class="absolute top-4 left-6 z-10">
-                        <p class="text-xs uppercase tracking-wider text-gray-400 font-sans">Estimated Future Value</p>
-                        <h2 id="metric-wealth" class="text-3xl font-serif font-bold text-brand-navy transition-all duration-300">₹31,05,848</h2>
-                    </div>
-                </div>
-
-                <!-- Interactive Simulator Toggles -->
-                <div class="mt-8 grid grid-cols-3 gap-3">
-                    <button onclick="toggleStrategy('preservation')" class="strategy-btn py-3 px-2 border border-brand-navy/10 text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300 text-brand-navy hover:border-brand-navy" id="btn-preservation">
-                        Preservation<br><span class="text-gray-400 font-normal">~7% Return</span>
-                    </button>
-                    <button onclick="toggleStrategy('conservative')" class="strategy-btn active py-3 px-2 border border-brand-gold bg-brand-gold text-white text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300" id="btn-conservative">
-                        Balanced<br><span class="text-white/80 font-normal">~12% Return</span>
-                    </button>
-                    <button onclick="toggleStrategy('growth')" class="strategy-btn py-3 px-2 border border-brand-navy/10 text-[10px] uppercase tracking-wider font-sans font-semibold text-center transition-all duration-300 text-brand-navy hover:border-brand-navy" id="btn-growth">
-                        Growth<br><span class="text-gray-400 font-normal">~15% Return</span>
-                    </button>
-                </div>
+            <div class="trust-line">
+              <strong>Thoughtful advice, built around you</strong><span class="trust-dot"></span><span>Clear answers</span><span class="trust-dot"></span><span>Here when you need us</span>
             </div>
-
+            <a class="scroll-cue" href="#services">Scroll to explore</a>
+          </div>
+          <div class="hero-stage" aria-label="Illustration of a long-term wealth plan">
+            <div class="stage-dots" aria-hidden="true"></div>
+            <div class="stage-orbit" aria-hidden="true"></div>
+            <div class="wealth-card">
+              <div class="wealth-top">
+                <div><small>Your financial journey</small><h3>Progress over time</h3></div>
+                <button class="icon-button" id="changeView" aria-label="Switch chart illustration" title="Switch chart illustration">↗</button>
+              </div>
+              <div class="wealth-amount"><strong>One goal at a time.</strong><span class="growth-chip">Built around you</span></div>
+              <div class="chart-wrap">
+                <svg viewBox="0 0 420 180" role="img" aria-label="Illustrative rising wealth curve">
+                  <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--site-secondary)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--site-secondary)" stop-opacity="0"/></linearGradient></defs>
+                  <line class="chart-gridline" x1="8" y1="32" x2="412" y2="32"/><line class="chart-gridline" x1="8" y1="76" x2="412" y2="76"/><line class="chart-gridline" x1="8" y1="120" x2="412" y2="120"/><line class="chart-gridline" x1="8" y1="164" x2="412" y2="164"/>
+                  <path id="heroArea" class="chart-area" d="M8 160 C50 158, 55 144, 93 145 S145 125, 174 130 S220 105, 249 108 S300 76, 328 79 S365 51, 412 22 L412 176 L8 176 Z"/>
+                  <path id="heroLine" class="chart-line" d="M8 160 C50 158, 55 144, 93 145 S145 125, 174 130 S220 105, 249 108 S300 76, 328 79 S365 51, 412 22"/>
+                  <circle id="heroPoint" class="chart-point" cx="412" cy="22" r="6"/>
+                </svg>
+              </div>
+              <div class="chart-labels"><span>Start</span><span>Build</span><span>Grow</span><span>Review</span></div>
+              <div class="wealth-stats">
+                <div class="wealth-stat"><span>01 / CLARITY</span><strong>Know your goals</strong></div>
+                <div class="wealth-stat"><span>02 / PLAN</span><strong>Choose a path</strong></div>
+                <div class="wealth-stat"><span>03 / REVIEW</span><strong>Stay on track</strong></div>
+              </div>
+            </div>
+            <div class="floating-note"><span>Sharp analysis</span><strong>Clear advice.</strong><i>Built for your real life.</i></div>
+            <div class="floating-sticker">SERVICE<br>YOU CAN<br>COUNT ON</div>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <!-- Services Section -->
-    <section id="services" class="scroll-mt-24 py-24 border-t border-brand-navy/10 bg-white">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-                <div>
-                    <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">What We Do</span>
-                    <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">Tailored Solutions</h2>
-                </div>
-                <p class="text-gray-500 max-w-md font-light leading-relaxed">
-                    Custom financial solutions designed to fit your unique life goals, current financial situation, and targeted timeline.
-                </p>
-            </div>
-
-            <!-- Bento-style Layout -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                
-                <!-- Investment Planning -->
-                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
-                    <div>
-                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </div>
-                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Investment Planning</h3>
-                        <p class="text-gray-600 font-light text-sm leading-relaxed">Carefully chosen investment options designed to help you reach your financial milestones smoothly.</p>
-                    </div>
-                </div>
-
-                <!-- Retirement Solutions -->
-                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
-                    <div>
-                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
-                            <i class="fa-solid fa-hourglass-end"></i>
-                        </div>
-                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Retirement Planning</h3>
-                        <p class="text-gray-600 font-light text-sm leading-relaxed">Creating a reliable roadmap to ensure your post-career lifestyle is comfortable, secure, and stress-free.</p>
-                    </div>
-                </div>
-
-                <!-- Mutual Fund Advisory -->
-                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
-                    <div>
-                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
-                            <i class="fa-solid fa-briefcase"></i>
-                        </div>
-                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Mutual Fund Advisory</h3>
-                        <p class="text-gray-600 font-light text-sm leading-relaxed">Expert guidance on mutual funds that balance risk and reward perfectly for your specific profile.</p>
-                    </div>
-                </div>
-
-                <!-- Debt Management -->
-                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
-                    <div>
-                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                        </div>
-                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Debt Management</h3>
-                        <p class="text-gray-600 font-light text-sm leading-relaxed">Strategies to efficiently pay down existing liabilities and free up more capital for long-term growth.</p>
-                    </div>
-                </div>
-
-                <!-- Portfolio Management -->
-                <div class="interactive-card border border-brand-navy/10 p-8 flex flex-col justify-between h-[300px]">
-                    <div>
-                        <div class="w-12 h-12 flex items-center justify-center bg-brand-navy/5 text-brand-gold mb-6 text-xl">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </div>
-                        <h3 class="font-serif text-xl text-brand-navy font-semibold mb-3">Portfolio Management</h3>
-                        <p class="text-gray-600 font-light text-sm leading-relaxed">Regular reviews and adjustments to your investments to ensure they adapt to changing market conditions.</p>
-                    </div>
-                </div>
-
-            </div>
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">What we do</div><h2>Financial services for<br>different life stages</h2></div>
+            <p>From your first SIP to a more established portfolio, get guidance shaped around your life stage, time horizon and comfort with risk.</p>
+          </div>
+          <div class="service-grid">
+            <article class="service-card reveal">
+              <div class="service-number">01 / PLAN</div><div class="service-icon" aria-hidden="true">↗</div><h3>Investment planning</h3><p>Turn your near- and long-term goals into a plan you can act on.</p><div class="service-detail">Clarify priorities, understand your time horizon and explore an investment approach that reflects your financial situation and risk appetite.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+            <article class="service-card reveal">
+              <div class="service-number">02 / INVEST</div><div class="service-icon" aria-hidden="true">◌</div><h3>Mutual funds & SIPs</h3><p>Make investing a considered habit, not a decision made in a hurry.</p><div class="service-detail">Explore equity, debt, hybrid and tax-saving mutual fund options, with guidance aligned to goals, risk tolerance and investment horizon.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+            <article class="service-card reveal">
+              <div class="service-number">03 / PREPARE</div><div class="service-icon" aria-hidden="true">⌁</div><h3>Retirement planning</h3><p>Give your future lifestyle a plan, before it becomes today's priority.</p><div class="service-detail">Map your expected retirement timeline, income needs and savings journey, then review progress as circumstances change.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+            <article class="service-card reveal">
+              <div class="service-number">04 / PROTECT</div><div class="service-icon" aria-hidden="true">◇</div><h3>Insurance & protection</h3><p>Think about protection as part of your wider financial picture.</p><div class="service-detail">Discuss protection needs alongside family commitments, liabilities and long-term goals, with recommendations subject to your individual requirements.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+            <article class="service-card reveal">
+              <div class="service-number">05 / ORGANISE</div><div class="service-icon" aria-hidden="true">▥</div><h3>Fixed deposits & debt</h3><p>Bring structure to short-term needs and existing liabilities.</p><div class="service-detail">Consider fixed deposits and practical debt-management steps in the context of liquidity needs, other investments and your broader financial priorities.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+            <article class="service-card reveal">
+              <div class="service-number">06 / REVIEW</div><div class="service-icon" aria-hidden="true">⟳</div><h3>Portfolio reviews</h3><p>Keep your plan relevant as markets and life move forward.</p><div class="service-detail">Review your portfolio against your goals and time horizon, identify areas to revisit and make decisions with a longer-term perspective.</div><div class="service-footer"><button class="service-toggle" aria-expanded="false">Explore service <span>↗</span></button><span class="round-arrow" aria-hidden="true">↗</span></div>
+            </article>
+          </div>
+          <div class="services-note reveal"><span class="note-icon" aria-hidden="true">✳</span><span><strong>A wider choice, one conversation.</strong> One8 Finserv states that it works across 40+ AMCs and thousands of mutual fund options. Product suitability depends on your individual circumstances.</span></div>
         </div>
-    </section>
+      </section>
 
-    <!-- Why Choose Us Philosophy Section -->
-    <section id="why-us" class="scroll-mt-24 py-24 bg-brand-navy text-white relative overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(197,160,89,0.08),transparent_50%)]"></div>
-        <div class="max-w-7xl mx-auto px-6 relative z-10">
-            <div class="max-w-3xl mb-16">
-                <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Our Philosophy</span>
-                <h2 class="font-serif text-3xl md:text-5xl mt-2 mb-6 font-bold">The Strategic Advantage</h2>
-                <p class="text-gray-300 font-light leading-relaxed">
-                    We believe in making wealth management transparent and understandable. Our approach ensures that your money works for your life, not the other way around.
-                </p>
+      <section class="section calculator-section" id="calculator">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">Try the calculator</div><h2>SIP growth calculator</h2></div>
+            <p>See how a regular monthly investment could add up over time. Change the numbers and explore different hypothetical return assumptions.</p>
+          </div>
+          <div class="calculator-grid reveal">
+            <div class="calculator-controls">
+              <h3>Make it your example.</h3><p>Adjust the monthly amount, timeframe and assumed return. This is an illustration—not a forecast.</p>
+              <div class="control-block">
+                <div class="control-head"><label for="monthlyAmount">Monthly SIP amount</label><output id="amountOutput" for="monthlyAmount">₹5,000</output></div>
+                <div class="amount-input-wrap"><span>₹</span><input id="monthlyAmount" type="number" min="500" max="500000" step="500" value="5000" inputmode="numeric" aria-label="Monthly SIP amount in rupees"></div>
+              </div>
+              <div class="control-block">
+                <div class="control-head"><label for="yearsRange">Investment period</label><output id="yearsOutput" for="yearsRange">10 years</output></div>
+                <input id="yearsRange" type="range" min="1" max="35" step="1" value="10">
+                <div class="range-labels"><span>1 year</span><span>35 years</span></div>
+              </div>
+              <div class="control-block">
+                <div class="control-head"><label>Illustrative annual return</label><output id="rateOutput">10%</output></div>
+                <div class="scenario-group" role="group" aria-label="Illustrative annual return assumption">
+                  <button class="scenario" data-rate="7" aria-pressed="false"><strong>7%</strong><span>Scenario A</span></button>
+                  <button class="scenario active" data-rate="10" aria-pressed="true"><strong>10%</strong><span>Scenario B</span></button>
+                  <button class="scenario" data-rate="12" aria-pressed="false"><strong>12%</strong><span>Scenario C</span></button>
+                </div>
+              </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
-                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">01. Personalized Focus</h3>
-                    <p class="text-gray-300 font-light text-sm leading-relaxed">
-                        We don't use generic templates. Every plan we create is built uniquely around your family's needs and aspirations.
-                    </p>
-                </div>
-                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
-                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">02. Data-Driven Decisions</h3>
-                    <p class="text-gray-300 font-light text-sm leading-relaxed">
-                        We rely on proven historical data and solid market research to protect your investments from unnecessary risks.
-                    </p>
-                </div>
-                <div class="border-t border-brand-gold/30 pt-8 space-y-4">
-                    <h3 class="font-serif text-lg text-brand-gold uppercase tracking-wider">03. Ongoing Support</h3>
-                    <p class="text-gray-300 font-light text-sm leading-relaxed">
-                        As your life changes, your financial plan should too. We are by your side year after year to keep you on track.
-                    </p>
-                </div>
+            <div class="calc-output" aria-live="polite">
+              <div>
+                <div class="calc-output-top"><div><span>Illustrative future value</span><strong id="futureValue">₹10,24,000</strong></div><div class="calc-stamp" aria-hidden="true">↗</div></div>
+                <p>Potential value at the end of <strong id="periodCopy">10 years</strong> based on monthly contributions and the selected annual assumption.</p>
+              </div>
+              <div class="calc-bars">
+                <div class="bar-item"><div class="bar-label"><span>Total invested</span><strong id="investedValue">₹6,00,000</strong></div><div class="bar-track"><div class="bar-fill" id="investedBar" style="width:58%"></div></div></div>
+                <div class="bar-item"><div class="bar-label"><span>Illustrative growth</span><strong id="gainValue">₹4,24,000</strong></div><div class="bar-track"><div class="bar-fill" id="gainBar" style="width:42%; opacity:.45"></div></div></div>
+                <div class="calc-disclaimer">Illustration assumes monthly contributions and a steady annual rate converted to a monthly rate. Actual mutual fund returns are market-linked, fluctuate over time and are not guaranteed. Taxes, fees and timing effects are excluded.</div>
+              </div>
             </div>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <!-- About Section -->
-    <section id="about" class="scroll-mt-24 py-24 bg-brand-bg">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-                
-                <!-- Left Narrative Area -->
-                <div class="lg:col-span-7 space-y-8">
-                    <div>
-                        <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Who We Are</span>
-                        <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">About Us</h2>
-                    </div>
-                    <p class="text-gray-600 font-light leading-relaxed text-base">
-                        One8 Finserv is a dedicated mutual fund distribution and wealth advisory firm. Our core mission is to empower our clients with the knowledge and tools they need to build a secure, prosperous future without the confusion of complex financial jargon.
-                    </p>
-                    
-                    <div class="grid grid-cols-2 gap-8 border-t border-brand-navy/10 pt-8">
-                        <div>
-                            <h4 class="text-3xl font-serif text-brand-navy font-bold">100%</h4>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mt-1">Client Centered</p>
-                        </div>
-                        <div>
-                            <h4 class="text-3xl font-serif text-brand-navy font-bold">Trust</h4>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mt-1">Built on Transparency</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Profile Highlight Area (Devesh Chandak) -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white border border-brand-navy/10 p-10 shadow-sm relative">
-                        <div class="absolute bottom-0 left-0 w-full h-1.5 bg-brand-navy"></div>
-                        <span class="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-bold font-sans">Leadership</span>
-                        <h3 class="font-serif text-2xl text-brand-navy font-semibold mt-3 mb-1">Devesh Chandak</h3>
-                        <p class="text-xs text-brand-navy/60 font-semibold uppercase tracking-widest mb-6">Head of Operations</p>
-                        
-                        <p class="text-gray-600 font-light text-sm leading-relaxed mb-6">
-                            Bringing strong academic expertise and practical market experience to the firm. With a Post Graduate Diploma in Finance from Symbiosis Institute of Management, Pune, his leadership ensures every client receives sound, reliable advice.
-                        </p>
-                    </div>
-                </div>
-
+      <section class="section goal-section" id="goals">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">Built around your life</div><h2>Plan around your priorities</h2></div>
+            <p>Finances are not an end in themselves. They help make the important things in your life more achievable.</p>
+          </div>
+          <div class="goal-layout reveal">
+            <div class="goal-tabs" role="tablist" aria-label="Choose your financial priority">
+              <button class="goal-tab active" role="tab" aria-selected="true" data-goal="wealth"><span>Build long-term wealth</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="retirement"><span>Prepare for retirement</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="family"><span>Protect my family</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="portfolio"><span>Review my investments</span><span>↗</span></button>
             </div>
+            <article class="goal-display" role="tabpanel" aria-live="polite">
+              <div class="goal-display-inner">
+                <div class="goal-icon" id="goalIcon" aria-hidden="true">↗</div>
+                <h3 id="goalTitle">Make progress you can measure.</h3>
+                <p id="goalDescription">Put a clear purpose behind your investments. Define what you are working towards, then build a contribution and review rhythm around your time horizon and comfort with risk.</p>
+                <div class="goal-points" id="goalPoints"><span>Clear priorities</span><span>Investment horizon</span><span>Regular reviews</span></div>
+                <a class="goal-cta" href="#contact">Talk through your goals <span>↗</span></a>
+              </div>
+            </article>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <!-- Dynamic Simulator Matrix Details -->
-    <section class="py-24 bg-white border-t border-brand-navy/10">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center max-w-2xl mx-auto mb-16">
-                <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Investment Strategies</span>
-                <h2 class="font-serif text-3xl md:text-5xl text-brand-navy mt-2 font-bold">Risk Trajectory Matrix</h2>
-                <p class="text-gray-500 font-light mt-4 leading-relaxed">
-                    See how different approaches balance risk and reward over time.
-                </p>
-            </div>
-
-            <!-- Bento Card Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-                <!-- Strategy Card 1 -->
-                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500">
-                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Preservation</h3>
-                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">Focused on low-risk bonds and debt funds. Ideal for clients looking to protect their savings with steady, reliable growth.</p>
-                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 7%</div>
-                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
-                </div>
-
-                <!-- Strategy Card 2 -->
-                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500 relative">
-                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Balanced</h3>
-                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">A mix of equities and debt. Perfect for steady wealth creation while keeping market volatility in check.</p>
-                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 12%</div>
-                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
-                </div>
-
-                <!-- Strategy Card 3 -->
-                <div class="border border-brand-navy/10 p-8 hover:border-brand-gold transition-colors duration-500">
-                    <h3 class="font-serif text-2xl text-brand-navy font-bold my-4">Growth</h3>
-                    <p class="text-gray-500 font-light text-sm mb-6 leading-relaxed">Focused heavily on equity markets. Designed for long-term investors comfortable with market swings in exchange for higher returns.</p>
-                    <div class="text-3xl font-serif text-brand-navy font-bold">~ 15%</div>
-                    <span class="text-[10px] uppercase text-gray-400 mt-2 block">Expected Average Return</span>
-                </div>
-            </div>
+      <section class="section foundation-section" id="foundations">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">A more considered starting point</div><h2>What to consider before<br>choosing an investment</h2></div>
+            <p>A product is only one part of a financial decision. The context around it matters just as much.</p>
+          </div>
+          <div class="foundation-grid">
+            <article class="foundation-card reveal">
+              <div class="foundation-no">01 / PURPOSE</div><div class="foundation-icon" aria-hidden="true">◎</div>
+              <h3>What is this money for?</h3>
+              <p>Connect each investment to a goal and a timeline. Money needed soon may call for a different approach from money set aside for a distant milestone.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">02 / LIQUIDITY</div><div class="foundation-icon" aria-hidden="true">↔</div>
+              <h3>When might you need it?</h3>
+              <p>Consider regular expenses, liabilities and access to cash before deciding how much can reasonably be committed for the longer term.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">03 / RISK</div><div class="foundation-icon" aria-hidden="true">⌁</div>
+              <h3>Can you live with the downside?</h3>
+              <p>Your comfort with market fluctuations and your financial ability to absorb a loss are different questions. Both deserve attention.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">04 / PORTFOLIO</div><div class="foundation-icon" aria-hidden="true">◫</div>
+              <h3>How does it fit with what you own?</h3>
+              <p>Look at your overall mix, concentration and overlap—not just how an individual investment looks on its own.</p>
+            </article>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="scroll-mt-24 py-24 bg-brand-navy text-white relative">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
-                
-                <!-- Contact Info -->
-                <div class="lg:col-span-5 space-y-8">
-                    <div>
-                        <span class="text-xs uppercase tracking-[0.25em] font-sans text-brand-gold font-bold">Get in Touch</span>
-                        <h2 class="font-serif text-3xl md:text-5xl text-white mt-2 font-bold">Contact Us</h2>
-                        <p class="text-gray-300 font-light text-sm leading-relaxed mt-4">
-                            Ready to start planning your financial future? Reach out to our team today to schedule an initial consultation.
-                        </p>
-                    </div>
-
-                    <div class="space-y-6 pt-4 border-t border-brand-gold/20">
-                        <div class="flex items-start gap-4">
-                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-phone"></i></div>
-                            <div>
-                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Phone</h4>
-                                <p class="font-serif text-lg text-white mt-1">+91 84828 40502</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-envelope"></i></div>
-                            <div>
-                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Email</h4>
-                                <p class="font-serif text-lg text-white mt-1">contact@one8finserv.com</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div class="text-brand-gold text-lg mt-1"><i class="fa-solid fa-location-dot"></i></div>
-                            <div>
-                                <h4 class="text-xs uppercase tracking-wider text-gray-400 font-sans font-semibold">Office Address</h4>
-                                <p class="font-sans text-sm text-gray-300 mt-1 leading-relaxed">
-                                    G-03, Jakar Plaza, <br>
-                                    Igatpuri, Nashik, India
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Contact Form -->
-                <div class="lg:col-span-7">
-                    <form onsubmit="handleFormSubmission(event)" class="space-y-6 bg-white/5 border border-white/10 p-8 md:p-10 relative">
-                        <!-- Success Banner -->
-                        <div id="form-success-banner" class="hidden absolute inset-0 bg-brand-navy flex flex-col items-center justify-center text-center p-6 z-10">
-                            <div class="w-16 h-16 rounded-full border border-brand-gold flex items-center justify-center text-brand-gold text-2xl mb-4">
-                                <i class="fa-solid fa-check"></i>
-                            </div>
-                            <h3 class="font-serif text-2xl text-white">Message Sent</h3>
-                            <p class="text-xs text-gray-300 mt-2 max-w-sm leading-relaxed">Thank you. Our team will get back to you shortly.</p>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="space-y-2">
-                                <label for="full-name" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
-                                <input id="full-name" name="fullName" required type="text" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
-                            </div>
-                            <div class="space-y-2">
-                                <label for="phone-number" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number</label>
-                                <input id="phone-number" name="phoneNumber" required type="tel" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
-                            </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <label for="email-address" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
-                            <input id="email-address" name="emailAddress" required type="email" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all">
-                        </div>
-
-                        <div class="space-y-2">
-                            <label for="message" class="text-[10px] uppercase tracking-widest text-brand-gold font-bold">How can we help?</label>
-                            <textarea id="message" name="message" rows="4" class="w-full bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-all"></textarea>
-                        </div>
-
-                        <button type="submit" class="w-full bg-brand-gold text-white text-xs uppercase tracking-[0.25em] font-sans font-bold py-4 hover:bg-brand-goldLight hover:text-brand-navy transition-all">
-                            Send Message
-                        </button>
-                    </form>
-                </div>
-
+      <section class="section foundation-section" id="difference">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">The One8 difference</div><h2>Research-led portfolio analysis</h2></div>
+            <p>We use modern research and portfolio tools to examine the detail, then explain what it could mean for you—without unnecessary jargon or promises about market returns.</p>
+          </div>
+          <div class="difference-track">
+            <div class="foundation-grid difference-grid">
+              <article class="foundation-card difference-card reveal active"><div class="foundation-no">01 / INSIGHT</div><div class="foundation-icon" aria-hidden="true">◎</div><h3>Look beyond the obvious.</h3><p>Consider portfolio mix, overlap, concentration and risk—not just a glance at past returns. Analysis helps surface better questions and potential opportunities to explore.</p></article>
+              <article class="foundation-card difference-card reveal"><div class="foundation-no">02 / CLARITY</div><div class="foundation-icon" aria-hidden="true">↗</div><h3>Make complexity understandable.</h3><p>We turn detailed information into practical choices and trade-offs, so you know what deserves attention and why it matters.</p></article>
+              <article class="foundation-card difference-card reveal"><div class="foundation-no">03 / PEOPLE</div><div class="foundation-icon" aria-hidden="true">◇</div><h3>Advice with your life in mind</h3><p>Your finances are personal. Your questions deserve time, context and a real conversation—not a one-size-fits-all answer.</p></article>
+              <article class="foundation-card difference-card reveal"><div class="foundation-no">04 / SERVICE</div><div class="foundation-icon" aria-hidden="true">☎</div><h3>Someone to turn to</h3><p>When you need help, speak with a person who understands the context and can guide you through the next step.</p></article>
             </div>
+          </div>
+          <div class="foundation-note reveal"><span aria-hidden="true">✳</span><span><strong>A promise about service, not market outcomes</strong> We aim to be accessible, responsive and clear. Investment values can rise or fall, and no analysis can guarantee returns or identify every opportunity.</span></div>
         </div>
-    </section>
+      </section>
 
-    <!-- Footer -->
-    <footer class="bg-brand-bg py-10 border-t border-brand-navy/10">
-        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-gray-500 font-sans uppercase tracking-widest">
+      <section class="section people-section" id="people">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">A relationship that lasts</div><h2>Good advice starts<br>with listening</h2></div>
+            <p>Your finances are personal. We take time to understand the bigger picture, explain your options clearly and help you make decisions with confidence.</p>
+          </div>
+          <div class="people-layout">
+            <aside class="people-portrait reveal" aria-label="Devesh Chandak, Head of Operations at One8 Finserv">
+              <img src="data:image/webp;base64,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" alt="Devesh Chandak, Head of Operations at One8 Finserv">
+              <div class="people-caption"><span>Here to make things simpler</span><h3>Devesh Chandak</h3><p>Head of Operations · One8 Finserv</p></div>
+            </aside>
             <div>
-                Copyright © 2026 One8 Finserv. All rights reserved.
+              <div class="people-story-track">
+              <div class="people-story">
+                <article class="people-story-card active"><div class="people-story-number">01</div><div><h3>We look deeper.</h3><p>Portfolio mix, overlap, concentration and risk deserve more attention than a headline return alone. Our analysis helps surface the right questions and potential opportunities to explore.</p></div></article>
+                <article class="people-story-card"><div class="people-story-number">02</div><div><h3>We make it understandable.</h3><p>No jargon for the sake of it. We explain the trade-offs, what the numbers can tell you, what they cannot, and why a decision might matter for your goals.</p></div></article>
+                <article class="people-story-card"><div class="people-story-number">03</div><div><h3>Advice with context.</h3><p>Your financial life has context no dashboard can capture. We make room for your questions and keep the conversation practical and respectful.</p></div></article>
+              </div>
+              </div>
+              <div class="people-promise reveal"><div><small>Our service promise</small><h3>A real person when it matters</h3><p>Questions, updates or a second opinion — reach out and speak with someone who knows your journey.</p></div><a class="button button-dark" href="tel:+918482840502">Call One8 <span class="arrow">↗</span></a></div>
             </div>
+          </div>
         </div>
+      </section>
+
+      <section class="section" id="approach">
+        <div class="container approach-grid">
+          <div class="approach-intro reveal">
+            <div class="eyebrow">Our approach</div>
+            <h2>Less noise.<br>More intention.</h2>
+            <p>We begin by understanding the person behind the portfolio. Then we make the choices, trade-offs and next steps easier to see.</p>
+            <a class="button button-dark" href="#contact" style="margin-top:17px">Plan a conversation <span class="arrow">↗</span></a>
+          </div>
+          <div class="approach-track">
+          <div class="approach-steps reveal">
+            <article class="step active"><div class="step-num">01</div><div><h3>Understand your starting point</h3><p>Discuss your goals, current finances, family commitments, time horizon and comfort with investment risk.</p></div></article>
+            <article class="step"><div class="step-num">02</div><div><h3>Shape a practical plan</h3><p>Explore suitable options and set priorities you can follow—without assuming one solution fits everyone.</p></div></article>
+            <article class="step"><div class="step-num">03</div><div><h3>Invest with perspective</h3><p>Make informed decisions with a view of the purpose behind each investment, its risks and where it fits.</p></div></article>
+            <article class="step"><div class="step-num">04</div><div><h3>Review as life changes</h3><p>Revisit progress and the plan as your circumstances, priorities or market conditions change.</p></div></article>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section about-section" id="about">
+        <div class="container">
+          <div class="about-band reveal">
+            <div class="about-copy">
+              <div class="eyebrow">Who we are</div>
+              <h2>About One8 Finserv</h2>
+              <p>One8 Finserv is a mutual fund distribution and wealth advisory firm focused on helping people invest with greater clarity. Whether you are starting your first SIP, planning for retirement or looking at an existing portfolio, the conversation begins with your goals—not a ready-made product list.</p>
+              <div class="about-pills"><span>Goal-based planning</span><span>Investor education</span><span>Ongoing portfolio reviews</span></div>
+            </div>
+            <div class="about-feature">
+              <div class="mini-label">The One8 point of view</div>
+              <div class="big-quote">Your money should work towards the life you want to build.</div>
+              <div class="leader"><div class="leader-avatar">DC</div><div><strong>Devesh Chandak</strong><span>Head of Operations</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container faq-layout">
+          <div class="reveal"><div class="eyebrow">A few useful answers</div><h2>Frequently asked questions</h2><p>Clear information is part of a better financial decision. Here are a few things you may be wondering.</p></div>
+          <div class="faq-list reveal">
+            <details><summary>Do I need a large amount to start investing?</summary><div class="faq-answer">Not necessarily. The right starting point depends on your income, savings, existing commitments and goals. A conversation can help you understand what is realistic for your situation.</div></details>
+            <details><summary>How do I know which mutual fund is suitable for me?</summary><div class="faq-answer">Suitability depends on factors such as your investment objective, time horizon, risk tolerance, liquidity needs and existing portfolio. Past returns alone are not a reliable basis for choosing an investment.</div></details>
+            <details><summary>Can I get help reviewing investments I already have?</summary><div class="faq-answer">Yes. A portfolio review can help organise your current holdings against your stated goals and highlight questions or areas to consider. Any change should account for product features, costs, tax implications and your circumstances.</div></details>
+            <details><summary>Are the calculator results guaranteed?</summary><div class="faq-answer">No. The calculator is only a mathematical illustration based on an assumed return. Actual market-linked investments can perform differently, including losing value. The results are not a prediction or a promise of returns.</div></details>
+            <details><summary>How do I begin with One8 Finserv?</summary><div class="faq-answer">Share your goals through the contact form or reach out directly by phone or email. The first step is to understand what you want your money to help you achieve.</div></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact-section" id="contact">
+        <div class="container">
+          <div class="contact-panel reveal">
+            <div class="contact-info">
+              <div class="eyebrow">Let's talk about your goals</div>
+              <h2>Talk to One8 Finserv</h2>
+              <p>No pressure to have every answer ready. Start with what you want to achieve, and take the next step from there.</p>
+              <div class="contact-details">
+                <div class="contact-detail"><span class="detail-icon" aria-hidden="true">↗</span><div><span>CALL US</span><a href="tel:+918482840502">+91 84828 40502</a></div></div>
+                <div class="contact-detail"><span class="detail-icon" aria-hidden="true">＠</span><div><span>EMAIL</span><a href="mailto:contact@one8finserv.com">contact@one8finserv.com</a></div></div>
+                <div class="contact-detail"><span class="detail-icon" aria-hidden="true">⌖</span><div><span>VISIT</span><strong>G-03, Jakar Plaza,<br>Igatpuri, Nashik, India</strong></div></div>
+              </div>
+            </div>
+            <form class="contact-form" id="contactForm" novalidate>
+              <h3>Tell us a little about yourself.</h3><p>Fill in the details below and choose what you would like to discuss.</p>
+              <div class="form-grid">
+                <div class="form-field"><label for="fullName">FULL NAME *</label><input id="fullName" name="fullName" placeholder="Your name" autocomplete="name" required></div>
+                <div class="form-field"><label for="phone">PHONE NUMBER *</label><input id="phone" name="phone" type="tel" placeholder="Your phone number" autocomplete="tel" required></div>
+                <div class="form-field full"><label for="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+                <div class="form-field full"><label for="interest">WHAT WOULD YOU LIKE TO DISCUSS?</label><select id="interest" name="interest"><option value="">Choose a topic</option><option>Investment planning</option><option>Mutual funds / SIPs</option><option>Retirement planning</option><option>Insurance and protection</option><option>Fixed deposits / debt management</option><option>Portfolio review</option><option>Something else</option></select></div>
+                <div class="form-field full"><label for="message">ANYTHING ELSE WE SHOULD KNOW?</label><textarea id="message" name="message" placeholder="Tell us what you are planning for (optional)"></textarea></div>
+              </div>
+              <p class="form-error" id="formError" role="alert">Please enter your name and a valid phone number. Add a valid email if you include one.</p>
+              <button class="button button-dark form-submit" type="submit">Send an enquiry <span class="arrow">↗</span></button>
+              <p class="contact-footnote">By submitting, you agree to be contacted about your enquiry. Avoid sharing account numbers or other sensitive financial information here.</p>
+              <div class="form-message" id="formMessage" role="status">Thanks — your email app should now open with your enquiry ready to send. If it doesn't, please email us at contact@one8finserv.com or call +91 84828 40502.</div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-top">
+          <a href="#home" class="brand"><span class="brand-mark"><img class="brand-logo" alt="One8 Finserv logo" src="data:image/webp;base64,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"></span></a>
+          <div class="footer-links"><a href="#services">Services</a><a href="#approach">Our approach</a><a href="#about">About</a><a href="#faq">FAQs</a><a href="#contact">Contact</a><a href="mailto:contact@one8finserv.com">Email us ↗</a></div>
+        </div>
+        <div class="footer-bottom"><p>One8 Finserv — Mutual Fund Distributor, ARN-303016. Mutual fund investments are subject to market risks; read all scheme-related documents carefully. Illustrations on this page are hypothetical, do not represent actual returns and are not a recommendation to invest in any product.</p><span>© <span id="yearNow">2026</span> One8 Finserv <a class="to-top" href="#home">Back to top <span>↑</span></a></span></div>
+      </div>
     </footer>
+  </div>
+  <script>
+    (() => {
+      const $ = (selector, parent = document) => parent.querySelector(selector);
+      const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
 
-    <!-- Interactive JavaScript Logic -->
-    <script>
-        // Interest rates for different strategies over 10 years
-        const rates = {
-            preservation: { rate: 0.07, pathId: 'path-preservation', subtitle: '~7% Return' },
-            conservative: { rate: 0.12, pathId: 'path-conservative', subtitle: '~12% Return' },
-            growth:       { rate: 0.15, pathId: 'path-growth',       subtitle: '~15% Return' }
-        };
+      // Reading progress gives visitors a quiet sense of place on a long page.
+      const progressFill = $('#scrollProgress');
+      const updateScrollProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable * 100 : 0;
+        progressFill.style.width = Math.min(100, Math.max(0, progress)) + '%';
+      };
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      window.addEventListener('resize', updateScrollProgress);
+      updateScrollProgress();
 
-        let currentStrategy = 'conservative';
+      // Mobile navigation: open/close and close after a section is selected.
+      const menuToggle = $('#menuToggle');
+      const mobileMenu = $('#mobileMenu');
+      menuToggle.addEventListener('click', () => {
+        const open = mobileMenu.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        menuToggle.textContent = open ? '×' : '☰';
+      });
+      $$('#mobileMenu a').forEach(link => link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        menuToggle.textContent = '☰';
+      }));
 
-        // Format number to Indian Rupees format
-        function formatINR(number) {
-            return new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency: 'INR',
-                maximumFractionDigits: 0
-            }).format(number);
+      // Service cards expand inline, without navigating away from the page.
+      $$('.service-toggle').forEach(button => button.addEventListener('click', () => {
+        const card = button.closest('.service-card');
+        const open = card.classList.toggle('open');
+        button.setAttribute('aria-expanded', String(open));
+        button.innerHTML = open ? 'Show less <span>↗</span>' : 'Explore service <span>↗</span>';
+      }));
+
+      // Illustrative SIP calculator; not financial advice and no market forecast.
+      const amountInput = $('#monthlyAmount');
+      const yearsRange = $('#yearsRange');
+      const amountOutput = $('#amountOutput');
+      const yearsOutput = $('#yearsOutput');
+      const rateOutput = $('#rateOutput');
+      const futureValue = $('#futureValue');
+      const investedValue = $('#investedValue');
+      const gainValue = $('#gainValue');
+      const periodCopy = $('#periodCopy');
+      const investedBar = $('#investedBar');
+      const gainBar = $('#gainBar');
+      let selectedRate = 10;
+      const formatINR = value => '₹' + Math.round(value).toLocaleString('en-IN');
+      function calculate() {
+        const principal = Math.min(500000, Math.max(500, Number(amountInput.value) || 500));
+        amountInput.value = principal;
+        const years = Number(yearsRange.value);
+        const months = years * 12;
+        const monthlyRate = Math.pow(1 + selectedRate / 100, 1 / 12) - 1;
+        const totalInvested = principal * months;
+        const projected = monthlyRate === 0 ? totalInvested : principal * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+        const gains = Math.max(0, projected - totalInvested);
+        amountOutput.textContent = formatINR(principal);
+        yearsOutput.textContent = years + (years === 1 ? ' year' : ' years');
+        rateOutput.textContent = selectedRate + '%';
+        futureValue.textContent = formatINR(projected);
+        investedValue.textContent = formatINR(totalInvested);
+        gainValue.textContent = formatINR(gains);
+        periodCopy.textContent = years + (years === 1 ? ' year' : ' years');
+        const total = Math.max(projected, 1);
+        investedBar.style.width = Math.max(1, totalInvested / total * 100) + '%';
+        gainBar.style.width = Math.max(0, gains / total * 100) + '%';
+      }
+      amountInput.addEventListener('input', calculate);
+      yearsRange.addEventListener('input', calculate);
+      $$('.scenario').forEach(button => button.addEventListener('click', () => {
+        selectedRate = Number(button.dataset.rate);
+        $$('.scenario').forEach(item => {
+          const active = item === button;
+          item.classList.toggle('active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+        calculate();
+      }));
+      calculate();
+
+      // Goal-priority tabs update the supporting copy and action in one place.
+      const goalContent = {
+        wealth: { icon: '↗', title: 'Make progress you can measure.', body: 'Put a clear purpose behind your investments. Define what you are working towards, then build a contribution and review rhythm around your time horizon and comfort with risk.', points: ['Clear priorities', 'Investment horizon', 'Regular reviews'] },
+        retirement: { icon: '⌁', title: 'Make room for the life after work.', body: 'Estimate the lifestyle you want, consider future income needs and build a plan around the distance between where you are today and when you hope to retire.', points: ['Retirement timeline', 'Income needs', 'Progress checkpoints'] },
+        family: { icon: '◇', title: 'Keep the people you love in the picture.', body: 'Bring family commitments, emergency needs and protection considerations into the same conversation as saving and investing.', points: ['Family priorities', 'Protection needs', 'Liquidity planning'] },
+        portfolio: { icon: '⟳', title: 'Give existing investments a clearer role.', body: 'Take stock of what you own, why you own it and how it fits your present goals. A review can help identify decisions to investigate before making changes.', points: ['Holdings overview', 'Goal alignment', 'Review actions'] }
+      };
+      $$('.goal-tab').forEach(button => button.addEventListener('click', () => {
+        const content = goalContent[button.dataset.goal];
+        $$('.goal-tab').forEach(tab => {
+          const active = tab === button;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+        $('#goalIcon').textContent = content.icon;
+        $('#goalTitle').textContent = content.title;
+        $('#goalDescription').textContent = content.body;
+        $('#goalPoints').replaceChildren(...content.points.map(point => {
+          const chip = document.createElement('span'); chip.textContent = point; return chip;
+        }));
+      }));
+
+      // Decorative chart toggle changes the curve shape; no user data is collected.
+      const chartViews = [
+        { line: 'M8 160 C50 158, 55 144, 93 145 S145 125, 174 130 S220 105, 249 108 S300 76, 328 79 S365 51, 412 22', point: [412,22] },
+        { line: 'M8 160 C48 150, 65 155, 92 135 S142 143, 171 112 S220 129, 248 87 S300 95, 332 58 S378 43, 412 22', point: [412,22] }
+      ];
+      let chartIndex = 0;
+      $('#changeView').addEventListener('click', () => {
+        chartIndex = 1 - chartIndex;
+        const curve = chartViews[chartIndex];
+        $('#heroLine').setAttribute('d', curve.line);
+        $('#heroArea').setAttribute('d', curve.line + ' L412 176 L8 176 Z');
+        $('#heroPoint').setAttribute('cx', curve.point[0]);
+        $('#heroPoint').setAttribute('cy', curve.point[1]);
+        $('#changeView').textContent = chartIndex ? '↘' : '↗';
+      });
+
+      // Contact form validates locally, then opens the visitor's email app with the enquiry pre-filled.
+      const form = $('#contactForm');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = $('#fullName').value.trim();
+        const phone = $('#phone').value.replace(/[^0-9+]/g, '');
+        const email = $('#email').value.trim();
+        const phoneDigits = phone.replace(/\D/g, '');
+        const emailValid = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const valid = name.length >= 2 && phoneDigits.length >= 10 && phoneDigits.length <= 15 && emailValid;
+        $('#formError').style.display = valid ? 'none' : 'block';
+        if (!valid) {
+          $('#formMessage').style.display = 'none';
+          (!name || name.length < 2 ? $('#fullName') : phoneDigits.length < 10 || phoneDigits.length > 15 ? $('#phone') : $('#email')).focus();
+          return;
         }
+        const interest = $('#interest').value;
+        const message = $('#message').value.trim();
+        const subject = encodeURIComponent('New inquiry from ' + name);
+        const body = encodeURIComponent(
+          'Name: ' + name + '\n' +
+          'Phone: ' + $('#phone').value.trim() + '\n' +
+          'Email: ' + email + '\n' +
+          'Topic: ' + (interest || 'Not specified') + '\n\n' +
+          'Message:\n' + (message || 'No message provided.')
+        );
+        window.location.href = 'mailto:contact@one8finserv.com?cc=vedant@one8finserv.com&subject=' + subject + '&body=' + body;
+        $('#formMessage').style.display = 'block';
+        $('#formMessage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
 
-        // Calculate and display wealth based on user input and selected strategy
-        function calculateReturns() {
-            const inputField = document.getElementById('initial-investment');
-            let principal = parseFloat(inputField.value);
-            
-            // Default to 0 if input is empty or invalid
-            if (isNaN(principal)) principal = 0;
+      // Stage the actual copy as well as the larger cards and section blocks.
+      const stagedTextSelectors = [
+        '.section-heading .eyebrow', '.section-heading h2', '.section-heading > p',
+        '.service-card .service-number', '.service-card .service-icon', '.service-card h3', '.service-card p', '.service-card .service-detail',
+        '.services-note', '.calculator-controls h3', '.calculator-controls > p', '.control-block', '.calc-output-top', '.calc-output > div > p', '.bar-item',
+        '.goal-tab', '.goal-icon', '.goal-display h3', '.goal-display p', '.goal-points', '.goal-cta',
+        '.foundation-card .foundation-no', '.foundation-card .foundation-icon', '.foundation-card h3', '.foundation-card p', '.foundation-note',
+        '.people-story-card h3', '.people-story-card p', '.people-promise h3', '.people-promise p',
+        '.approach-intro .eyebrow', '.approach-intro h2', '.approach-intro p', '.step h3', '.step p',
+        '.about-copy .eyebrow', '.about-copy h2', '.about-copy p', '.about-pills', '.about-feature > *',
+        '.faq-layout h2', '.faq-layout > div:first-child p', '.faq-list summary', '.faq-answer',
+        '.contact-info .eyebrow', '.contact-info h2', '.contact-info > p', '.contact-detail',
+        '.contact-form h3', '.contact-form > p', '.form-field', '.form-submit'
+      ].join(', ');
+      const stagedText = $$(stagedTextSelectors);
+      stagedText.forEach((item, index) => {
+        item.classList.add('text-reveal');
+        item.style.setProperty('--text-delay', `${(index % 5) * 55}ms`);
+      });
 
-            const rate = rates[currentStrategy].rate;
-            
-            // Formula for Compound Interest: A = P(1 + r/n)^(nt). Assuming annual compounding (n=1), over 10 years (t=10)
-            const futureValue = principal * Math.pow((1 + rate), 10);
-            
-            // Update the display text
-            document.getElementById('metric-wealth').textContent = formatINR(futureValue);
-        }
-
-        function toggleStrategy(stratKey) {
-            currentStrategy = stratKey;
-
-            // Reset all buttons visual state
-            document.querySelectorAll('.strategy-btn').forEach(btn => {
-                btn.classList.remove('bg-brand-gold', 'text-white', 'border-brand-gold');
-                btn.classList.add('border-brand-navy/10', 'text-brand-navy');
-                
-                // Reset subtitle colors
-                const span = btn.querySelector('span');
-                if(span) {
-                    span.classList.remove('text-white/80');
-                    span.classList.add('text-gray-400');
-                }
-            });
-
-            // Highlight selected button
-            const selectedBtn = document.getElementById(`btn-${stratKey}`);
-            selectedBtn.classList.remove('border-brand-navy/10', 'text-brand-navy');
-            selectedBtn.classList.add('bg-brand-gold', 'text-white', 'border-brand-gold');
-            
-            const selectedSpan = selectedBtn.querySelector('span');
-            if(selectedSpan) {
-                selectedSpan.classList.remove('text-gray-400');
-                selectedSpan.classList.add('text-white/80');
+      // Entrance treatment for blocks and individual text; content remains visible without motion support.
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+        $$('.reveal').forEach(item => observer.observe(item));
+        const textObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) { entry.target.classList.add('visible'); textObserver.unobserve(entry.target); }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+        stagedText.forEach(item => textObserver.observe(item));
+        const chapterObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('section-arrived'); }); }, { threshold: 0.08 });
+        $$('main > section:not(.hero)').forEach(section => chapterObserver.observe(section));
+      } else {
+        $$('.reveal').forEach(item => item.classList.add('visible'));
+        stagedText.forEach(item => item.classList.add('visible'));
+        $$('main > section:not(.hero)').forEach(section => section.classList.add('section-arrived'));
+      }
+      // Highlight the current main section as visitors move through the page.
+      if ('IntersectionObserver' in window) {
+        const navLinks = $$('.nav-link');
+        const navSections = $$('main section[id]').filter(section => navLinks.some(link => link.getAttribute('href') === '#' + section.id));
+        const navObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
             }
-
-            // Morph visible path on trajectory display
-            document.querySelectorAll('.chart-path').forEach(path => {
-                path.classList.add('hidden');
+          });
+        }, { rootMargin: '-25% 0px -65% 0px' });
+        navSections.forEach(section => navObserver.observe(section));
+      }
+      // Pace each story by scroll distance on larger screens; on compact layouts, follow the item nearest the viewport centre.
+      const storyGroups = [
+        { track: $('.difference-track'), panel: $('.difference-grid'), items: $$('.difference-card') },
+        { track: $('.people-story-track'), panel: $('.people-story'), items: $$('.people-story-card') },
+        { track: $('.approach-track'), panel: $('.approach-steps'), items: $$('.approach-steps .step') }
+      ];
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      function updateStoryHighlights() {
+        const compact = window.matchMedia('(max-width: 1000px)').matches;
+        storyGroups.forEach(group => {
+          if (!group.track || !group.panel || !group.items.length) return;
+          let activeIndex = 0;
+          if (compact) {
+            const center = window.innerHeight / 2;
+            let nearest = Infinity;
+            group.items.forEach((item, index) => {
+              const rect = item.getBoundingClientRect();
+              const distance = Math.abs((rect.top + rect.bottom) / 2 - center);
+              if (distance < nearest) { nearest = distance; activeIndex = index; }
             });
-            const targetPath = document.getElementById(rates[stratKey].pathId);
-            targetPath.classList.remove('hidden');
-
-            // Trigger re-draw transition
-            targetPath.style.strokeDashoffset = '1000';
-            setTimeout(() => {
-                targetPath.style.strokeDashoffset = '0';
-            }, 50);
-
-            // Recalculate and transition text count
-            const wealthEl = document.getElementById('metric-wealth');
-            wealthEl.classList.add('opacity-0', 'scale-95');
-            setTimeout(() => {
-                calculateReturns();
-                wealthEl.classList.remove('opacity-0', 'scale-95');
-            }, 300);
-        }
-
-        // Initialize calculation on page load
-        window.onload = calculateReturns;
-
-        // Handle contact form submission by opening the visitor's mail client with both target addresses
-        function handleFormSubmission(e) {
-            e.preventDefault();
-
-            const form = e.currentTarget;
-            const formData = new FormData(form);
-            const fullName = (formData.get('fullName') || '').toString().trim();
-            const phoneNumber = (formData.get('phoneNumber') || '').toString().trim();
-            const emailAddress = (formData.get('emailAddress') || '').toString().trim();
-            const message = (formData.get('message') || '').toString().trim();
-
-            const toAddress = 'contact@one8finserv.com';
-            const ccAddress = 'vedant@one8finserv.com';
-            const subject = encodeURIComponent(`New inquiry from ${fullName || 'Website Visitor'}`);
-            const body = encodeURIComponent(
-                `Name: ${fullName}\n` +
-                `Phone: ${phoneNumber}\n` +
-                `Email: ${emailAddress}\n\n` +
-                `Message:\n${message || 'No message provided.'}`
-            );
-
-            const mailtoLink = `mailto:${toAddress}?cc=${ccAddress}&subject=${subject}&body=${body}`;
-            window.location.href = mailtoLink;
-
-            const successBanner = document.getElementById('form-success-banner');
-            successBanner.classList.remove('hidden');
-            successBanner.classList.add('flex');
-        }
-    </script>
+          } else {
+            const trackTop = group.track.getBoundingClientRect().top + window.scrollY;
+            const travel = Math.max(1, group.track.offsetHeight - group.panel.offsetHeight);
+            const progress = clamp((window.scrollY - trackTop) / travel, 0, 0.999999);
+            activeIndex = Math.floor(progress * group.items.length);
+          }
+          group.items.forEach((item, index) => item.classList.toggle('active', index === activeIndex));
+        });
+      }
+      window.addEventListener('scroll', updateStoryHighlights, { passive: true });
+      window.addEventListener('resize', updateStoryHighlights);
+      updateStoryHighlights();
+      $('#yearNow').textContent = String(new Date().getFullYear());
+    })();
+  </script>
 </body>
 </html>
