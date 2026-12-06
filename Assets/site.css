@@ -138,9 +138,6 @@
     .service-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
     .service-footer button { border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .service-footer .round-arrow { border: 1px solid var(--line); width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; }
-    .services-note { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 17px 20px; border-radius: 14px; background: var(--panel-2); font-size: 12px; color: var(--muted); }
-    .services-note strong { color: var(--ink); }
-    .services-note .note-icon { font-size: 19px; }
 
     .calculator-section { background: var(--site-primary); color: #f5f5ee; position: relative; }
     .calculator-section .eyebrow { color: #d4d8c6; }

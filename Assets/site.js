@@ -29,6 +29,17 @@
         menuToggle.textContent = '☰';
       }));
 
+      // Client login: on Android, open the My Planner app (package com.ifa.now.app) when it is installed;
+      // if it isn't, Chrome falls back to the website. Other devices open the website.
+      if (/Android/i.test(navigator.userAgent)) {
+        const loginUrl = 'https://my-planner.in/login';
+        const appIntent = 'intent://my-planner.in/login#Intent;scheme=https;package=com.ifa.now.app;S.browser_fallback_url=' + encodeURIComponent(loginUrl) + ';end';
+        $$('a[href="' + loginUrl + '"]').forEach(link => {
+          link.href = appIntent;
+          link.removeAttribute('target');
+        });
+      }
+
       // Service cards expand inline, without navigating away from the page.
       $$('.service-toggle').forEach(button => button.addEventListener('click', () => {
         const card = button.closest('.service-card');
@@ -50,7 +61,7 @@
       const periodCopy = $('#periodCopy');
       const investedBar = $('#investedBar');
       const gainBar = $('#gainBar');
-      let selectedRate = 10;
+      let selectedRate = 12;
       const formatINR = value => '₹' + Math.round(value).toLocaleString('en-IN');
       function calculate() {
         const principal = Math.min(500000, Math.max(500, Number(amountInput.value) || 500));
@@ -187,7 +198,7 @@
       const stagedTextSelectors = [
         '.section-heading .eyebrow', '.section-heading h2', '.section-heading > p',
         '.service-card .service-number', '.service-card .service-icon', '.service-card h3', '.service-card p', '.service-card .service-detail',
-        '.services-note', '.calculator-controls h3', '.calculator-controls > p', '.control-block', '.calc-output-top', '.calc-output > div > p', '.bar-item',
+        '.calculator-controls h3', '.calculator-controls > p', '.control-block', '.calc-output-top', '.calc-output > div > p', '.bar-item',
         '.goal-tab', '.goal-icon', '.goal-display h3', '.goal-display p', '.goal-points', '.goal-cta',
         '.foundation-card .foundation-no', '.foundation-card .foundation-icon', '.foundation-card h3', '.foundation-card p', '.foundation-note',
         '.people-story-card h3', '.people-story-card p', '.people-promise h3', '.people-promise p',
