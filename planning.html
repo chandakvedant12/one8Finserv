@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ed">
+  <meta name="description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <title>Plan & invest — One8 Finserv</title>
+  <link rel="canonical" href="https://one8finserv.com/planning.html">
+  <link rel="icon" type="image/png" href="Assets/fevicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="One8 Finserv">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="Plan & invest — One8 Finserv">
+  <meta property="og:description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <meta property="og:url" content="https://one8finserv.com/planning.html">
+  <meta property="og:image" content="https://one8finserv.com/Assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="One8 Finserv — A clearer view of your wealth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Plan & invest — One8 Finserv">
+  <meta name="twitter:description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <meta name="twitter:image" content="https://one8finserv.com/Assets/og-image.jpg">
+  <link rel="stylesheet" href="Assets/site.css">
+</head>
+<body>
+  <div id="site-root">
+    <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a href="index.html" class="brand" aria-label="One8 Finserv home">
+          <span class="brand-mark"><img class="brand-logo" alt="One8 Finserv logo" src="Assets/one8-logo.webp" width="136" height="67"></span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a class="nav-link" href="index.html#services">What we do</a>
+          <a class="nav-link active" aria-current="page" href="planning.html">Plan &amp; invest</a>
+          <a class="nav-link" href="about.html">About us</a>
+          <a class="nav-link" href="contact.html#faq">FAQs</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="button button-login" href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer">Client login <span class="arrow">↗</span></a>
+          <a class="button button-dark" href="contact.html">Let's talk <span class="arrow">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+        </div>
+      </div>
+      <nav class="container mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+        <a href="index.html">Home ↗</a>
+        <a href="index.html#services">What we do ↗</a>
+        <a href="planning.html">Plan &amp; invest ↗</a>
+        <a href="#calculator">SIP calculator ↗</a>
+        <a href="about.html">About us ↗</a>
+        <a href="about.html#approach">Our approach ↗</a>
+        <a href="contact.html#faq">FAQs ↗</a>
+        <a href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer">Client login ↗</a>
+        <a href="contact.html">Let's talk ↗</a>
+      </nav>
+    </header>
+
+    <main>      <section class="section goal-section" id="goals">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">Built around your life</div><h2>Plan around your priorities</h2></div>
+            <p>Finances are not an end in themselves. They help make the important things in your life more achievable.</p>
+          </div>
+          <div class="goal-layout reveal">
+            <div class="goal-tabs" role="tablist" aria-label="Choose your financial priority">
+              <button class="goal-tab active" role="tab" aria-selected="true" data-goal="wealth"><span>Build long-term wealth</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="retirement"><span>Prepare for retirement</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="family"><span>Protect my family</span><span>↗</span></button>
+              <button class="goal-tab" role="tab" aria-selected="false" data-goal="portfolio"><span>Review my investments</span><span>↗</span></button>
+            </div>
+            <article class="goal-display" role="tabpanel" aria-live="polite">
+              <div class="goal-display-inner">
+                <div class="goal-icon" id="goalIcon" aria-hidden="true">↗</div>
+                <h3 id="goalTitle">Make progress you can measure.</h3>
+                <p id="goalDescription">Put a clear purpose behind your investments. Define what you are working towards, then build a contribution and review rhythm around your time horizon and comfort with risk.</p>
+                <div class="goal-points" id="goalPoints"><span>Clear priorities</span><span>Investment horizon</span><span>Regular reviews</span></div>
+                <a class="goal-cta" href="contact.html">Talk through your goals <span>↗</span></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section calculator-section" id="calculator">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">Try the calculator</div><h2>SIP growth calculator</h2></div>
+            <p>See how a regular monthly investment could add up over time. Change the numbers and explore different hypothetical return assumptions.</p>
+          </div>
+          <div class="calculator-grid reveal">
+            <div class="calculator-controls">
+              <h3>Make it your example.</h3><p>Adjust the monthly amount, timeframe and assumed return. This is an illustration—not a forecast.</p>
+              <div class="control-block">
+                <div class="control-head"><label for="monthlyAmount">Monthly SIP amount</label><output id="amountOutput" for="monthlyAmount">₹5,000</output></div>
+                <div class="amount-input-wrap"><span>₹</span><input id="monthlyAmount" type="number" min="500" max="500000" step="500" value="5000" inputmode="numeric" aria-label="Monthly SIP amount in rupees"></div>
+              </div>
+              <div class="control-block">
+                <div class="control-head"><label for="yearsRange">Investment period</label><output id="yearsOutput" for="yearsRange">10 years</output></div>
+                <input id="yearsRange" type="range" min="1" max="35" step="1" value="10">
+                <div class="range-labels"><span>1 year</span><span>35 years</span></div>
+              </div>
+              <div class="control-block">
+                <div class="control-head"><label>Illustrative annual return</label><output id="rateOutput">10%</output></div>
+                <div class="scenario-group" role="group" aria-label="Illustrative annual return assumption">
+                  <button class="scenario" data-rate="7" aria-pressed="false"><strong>7%</strong><span>Scenario A</span></button>
+                  <button class="scenario active" data-rate="10" aria-pressed="true"><strong>10%</strong><span>Scenario B</span></button>
+                  <button class="scenario" data-rate="12" aria-pressed="false"><strong>12%</strong><span>Scenario C</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="calc-output" aria-live="polite">
+              <div>
+                <div class="calc-output-top"><div><span>Illustrative future value</span><strong id="futureValue">₹10,24,000</strong></div><div class="calc-stamp" aria-hidden="true">↗</div></div>
+                <p>Potential value at the end of <strong id="periodCopy">10 years</strong> based on monthly contributions and the selected annual assumption.</p>
+              </div>
+              <div class="calc-bars">
+                <div class="bar-item"><div class="bar-label"><span>Total invested</span><strong id="investedValue">₹6,00,000</strong></div><div class="bar-track"><div class="bar-fill" id="investedBar" style="width:58%"></div></div></div>
+                <div class="bar-item"><div class="bar-label"><span>Illustrative growth</span><strong id="gainValue">₹4,24,000</strong></div><div class="bar-track"><div class="bar-fill" id="gainBar" style="width:42%; opacity:.45"></div></div></div>
+                <div class="calc-disclaimer">Illustration assumes monthly contributions and a steady annual rate converted to a monthly rate. Actual mutual fund returns are market-linked, fluctuate over time and are not guaranteed. Taxes, fees and timing effects are excluded.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section foundation-section" id="foundations">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">A more considered starting point</div><h2>What to consider before<br>choosing an investment</h2></div>
+            <p>A product is only one part of a financial decision. The context around it matters just as much.</p>
+          </div>
+          <div class="foundation-grid">
+            <article class="foundation-card reveal">
+              <div class="foundation-no">01 / PURPOSE</div><div class="foundation-icon" aria-hidden="true">◎</div>
+              <h3>What is this money for?</h3>
+              <p>Connect each investment to a goal and a timeline. Money needed soon may call for a different approach from money set aside for a distant milestone.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">02 / LIQUIDITY</div><div class="foundation-icon" aria-hidden="true">↔</div>
+              <h3>When might you need it?</h3>
+              <p>Consider regular expenses, liabilities and access to cash before deciding how much can reasonably be committed for the longer term.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">03 / RISK</div><div class="foundation-icon" aria-hidden="true">⌁</div>
+              <h3>Can you live with the downside?</h3>
+              <p>Your comfort with market fluctuations and your financial ability to absorb a loss are different questions. Both deserve attention.</p>
+            </article>
+            <article class="foundation-card reveal">
+              <div class="foundation-no">04 / PORTFOLIO</div><div class="foundation-icon" aria-hidden="true">◫</div>
+              <h3>How does it fit with what you own?</h3>
+              <p>Look at your overall mix, concentration and overlap—not just how an individual investment looks on its own.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-top">
+          <a href="index.html" class="brand" aria-label="One8 Finserv home"><span class="brand-mark"><img class="brand-logo" alt="One8 Finserv logo" src="Assets/one8-logo.webp"></span></a>
+          <div class="footer-links"><a href="index.html#services">Services</a><a href="planning.html">Plan &amp; invest</a><a href="about.html">About</a><a href="contact.html#faq">FAQs</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="mailto:contact@one8finserv.com">Email us ↗</a></div>
+        </div>
+        <div class="footer-bottom"><p>One8 Finserv — Mutual Fund Distributor, ARN-303016. Mutual fund investments are subject to market risks; read all scheme-related documents carefully. Illustrations on this page are hypothetical, do not represent actual returns and are not a recommendation to invest in any product.</p><span>© <span id="yearNow">2026</span> One8 Finserv <a class="to-top" href="#site-root">Back to top <span>↑</span></a></span></div>
+      </div>
+    </footer>
+  </div>
+  <a class="wa-float" href="https://wa.me/918482840502?text=Hi%20One8%20Finserv%2C%20I'd%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with One8 Finserv on WhatsApp" title="Chat on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 28.8l6.85-1.8a12.7 12.7 0 0 0 5.99 1.52h.01c7.03 0 12.74-5.7 12.74-12.73 0-3.4-1.33-6.6-3.73-9A12.66 12.66 0 0 0 16.04 3Zm0 23.36h-.01a10.57 10.57 0 0 1-5.39-1.48l-.39-.23-4.06 1.07 1.08-3.96-.25-.41a10.55 10.55 0 0 1-1.62-5.62c0-5.85 4.76-10.6 10.62-10.6 2.83 0 5.5 1.1 7.5 3.11a10.53 10.53 0 0 1 3.1 7.5c0 5.85-4.76 10.62-10.58 10.62Zm5.81-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1 1.24-.19.21-.37.24-.69.08-.32-.16-1.34-.5-2.56-1.58a9.6 9.6 0 0 1-1.77-2.2c-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.71-1.71-.98-2.34-.26-.62-.52-.53-.71-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65 0 1.56 1.14 3.07 1.3 3.28.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.14-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37Z"/></svg></a>
+  <script src="Assets/site.js"></script>
+</body>
+</html>
