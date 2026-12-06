@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
-  <meta name="description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <meta name="description" content="Choose your financial priority, see what to consider before choosing an investment.">
   <title>Plan & invest — One8 Finserv</title>
   <link rel="canonical" href="https://one8finserv.com/planning.html">
   <link rel="icon" type="image/png" href="Assets/fevicon.png">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="One8 Finserv">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="Plan & invest — One8 Finserv">
-  <meta property="og:description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <meta property="og:description" content="Choose your financial priority, see what to consider before choosing an investment.">
   <meta property="og:url" content="https://one8finserv.com/planning.html">
   <meta property="og:image" content="https://one8finserv.com/Assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="One8 Finserv — A clearer view of your wealth">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Plan & invest — One8 Finserv">
-  <meta name="twitter:description" content="Choose your financial priority, try the SIP growth calculator and see what to consider before choosing an investment.">
+  <meta name="twitter:description" content="Choose your financial priority, see what to consider before choosing an investment.">
   <meta name="twitter:image" content="https://one8finserv.com/Assets/og-image.jpg">
   <link rel="stylesheet" href="Assets/site.css">
 </head>
@@ -34,9 +34,11 @@
         </a>
         <nav class="nav-links" aria-label="Main navigation">
           <a class="nav-link" href="index.html#services">What we do</a>
+          <a class="nav-link" href="index.html#calculator">SIP calculator</a>
           <a class="nav-link active" aria-current="page" href="planning.html">Plan &amp; invest</a>
           <a class="nav-link" href="about.html">About us</a>
           <a class="nav-link" href="contact.html#faq">FAQs</a>
+          <a class="nav-link nav-link-compact" href="contact.html">Contact</a>
         </nav>
         <div class="nav-actions">
           <a class="button button-login" href="https://my-planner.in/login" target="_blank" rel="noopener noreferrer">Client login <span class="arrow">↗</span></a>
@@ -48,7 +50,7 @@
         <a href="index.html">Home ↗</a>
         <a href="index.html#services">What we do ↗</a>
         <a href="planning.html">Plan &amp; invest ↗</a>
-        <a href="#calculator">SIP calculator ↗</a>
+        <a href="index.html#calculator">SIP calculator ↗</a>
         <a href="about.html">About us ↗</a>
         <a href="about.html#approach">Our approach ↗</a>
         <a href="contact.html#faq">FAQs ↗</a>
@@ -79,48 +81,6 @@
                 <a class="goal-cta" href="contact.html">Talk through your goals <span>↗</span></a>
               </div>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section calculator-section" id="calculator">
-        <div class="container">
-          <div class="section-heading reveal">
-            <div><div class="eyebrow">Try the calculator</div><h2>SIP growth calculator</h2></div>
-            <p>See how a regular monthly investment could add up over time. Change the numbers and explore different hypothetical return assumptions.</p>
-          </div>
-          <div class="calculator-grid reveal">
-            <div class="calculator-controls">
-              <h3>Make it your example.</h3><p>Adjust the monthly amount, timeframe and assumed return. This is an illustration—not a forecast.</p>
-              <div class="control-block">
-                <div class="control-head"><label for="monthlyAmount">Monthly SIP amount</label><output id="amountOutput" for="monthlyAmount">₹5,000</output></div>
-                <div class="amount-input-wrap"><span>₹</span><input id="monthlyAmount" type="number" min="500" max="500000" step="500" value="5000" inputmode="numeric" aria-label="Monthly SIP amount in rupees"></div>
-              </div>
-              <div class="control-block">
-                <div class="control-head"><label for="yearsRange">Investment period</label><output id="yearsOutput" for="yearsRange">10 years</output></div>
-                <input id="yearsRange" type="range" min="1" max="35" step="1" value="10">
-                <div class="range-labels"><span>1 year</span><span>35 years</span></div>
-              </div>
-              <div class="control-block">
-                <div class="control-head"><label>Illustrative annual return</label><output id="rateOutput">12%</output></div>
-                <div class="scenario-group" role="group" aria-label="Illustrative annual return assumption">
-                  <button class="scenario" data-rate="9" aria-pressed="false"><strong>9%</strong><span>Scenario A</span></button>
-                  <button class="scenario active" data-rate="12" aria-pressed="true"><strong>12%</strong><span>Scenario B</span></button>
-                  <button class="scenario" data-rate="15" aria-pressed="false"><strong>15%</strong><span>Scenario C</span></button>
-                </div>
-              </div>
-            </div>
-            <div class="calc-output" aria-live="polite">
-              <div>
-                <div class="calc-output-top"><div><span>Illustrative future value</span><strong id="futureValue">₹10,24,000</strong></div><div class="calc-stamp" aria-hidden="true">↗</div></div>
-                <p>Potential value at the end of <strong id="periodCopy">10 years</strong> based on monthly contributions and the selected annual assumption.</p>
-              </div>
-              <div class="calc-bars">
-                <div class="bar-item"><div class="bar-label"><span>Total invested</span><strong id="investedValue">₹6,00,000</strong></div><div class="bar-track"><div class="bar-fill" id="investedBar" style="width:58%"></div></div></div>
-                <div class="bar-item"><div class="bar-label"><span>Illustrative growth</span><strong id="gainValue">₹4,24,000</strong></div><div class="bar-track"><div class="bar-fill" id="gainBar" style="width:42%; opacity:.45"></div></div></div>
-                <div class="calc-disclaimer">Illustration assumes monthly contributions and a steady annual rate converted to a monthly rate. Actual mutual fund returns are market-linked, fluctuate over time and are not guaranteed. Taxes, fees and timing effects are excluded.</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
