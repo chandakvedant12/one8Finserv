@@ -189,7 +189,7 @@ function clean_files() {
 
 /* ---------- requests ---------- */
 if (server_var('REQUEST_METHOD') === 'GET') {
-    out(200, array('ok' => true, 'configured' => (bool) read_rec('owner.php'), 'store' => store_kind()));
+    out(200, array('ok' => true, 'configured' => (bool) read_rec('owner.php'), 'approvalOpen' => (bool) approval(), 'store' => store_kind()));
 }
 if (server_var('REQUEST_METHOD') !== 'POST') fail(405, 'method');
 if (!is_https() && !is_local()) fail(403, 'https');
