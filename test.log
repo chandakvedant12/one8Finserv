@@ -1,0 +1,25 @@
+TEST start
+TEST launched, loading http://localhost:8123/curativecare/
+TEST navigation type -1 to http://localhost/curativecare
+TEST page loaded http://localhost:8123/curativecare/
+TEST step bridge true
+TEST step install button hidden true
+TEST step signed in
+TEST step patient added
+TEST step backup asked
+TEST print asked
+TEST RESULT bridge true; install button hidden true; signed in; patient added; backup asked
+exit 0
+TEST start
+TEST launched, loading https://one8finserv.com/curativecare/
+TEST navigation type -1 to https://one8finserv.com/curativecare
+TEST page loaded https://one8finserv.com/curativecare/
+TEST navigation type -1 to https://one8finserv.com/curativecare
+TEST page loaded https://one8finserv.com/curativecare/
+TEST step bridge true
+TEST step install button hidden true
+TEST step first screen: Sign in
+TEST RESULT bridge true; install button hidden true; first screen: Sign in
+exit 0
+localspeechrecognition-2026-12-15-045058.ips
+Retired

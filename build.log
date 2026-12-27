@@ -1,0 +1,4 @@
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.j3e4MOfTTh/dmg/Curative Care.app: valid on disk
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.j3e4MOfTTh/dmg/Curative Care.app: satisfies its Designated Requirement
+Architectures in the fat file: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.j3e4MOfTTh/dmg/Curative Care.app/Contents/MacOS/CurativeCare are: x86_64 arm64 
+-rw-r--r--@ 1 runner  staff  883388 Dec 27 12:34 /Users/runner/work/one8Finserv/one8Finserv/results/CurativeCare.dmg
