@@ -67,6 +67,9 @@ function tapText(pattern) {
   return false;
 }
 const start = () => sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
+const cookies = async () => ((await send('Network.getCookies', { urls: ['http://localhost:8123/curativecare/api.php'] })).result.cookies || [])
+  .map(c => `${c.name} path=${c.path} session=${c.session} expires=${Math.round(c.expires)} sameSite=${c.sameSite}`).join('; ') || 'none';
+const stored = () => { try { return sh(`adb shell "run-as ${PKG} sh -c 'ls -l app_webview/Default/Cookies*'"`).trim().replace(/\s+/g, ' '); } catch (e) { return 'cannot list'; } };
 const serverState = () => { const t = fs.readFileSync(process.env.CC_DATA + '/data.php', 'utf8'); return JSON.parse(JSON.parse(t.slice(t.indexOf('\n') + 1)).state); };
 
 async function main() {
@@ -87,8 +90,11 @@ async function main() {
   check('a patient added on the phone reaches the server', serverState().patients.some(p => p.name === 'Android Test Person'));
 
   // signed in still, after the app is closed and opened again
+  console.log('cookies before closing:', await cookies());
   ws.close(); sh('adb shell input keyevent KEYCODE_HOME'); await wait(2500); sh(`adb shell am force-stop ${PKG}`); await wait(2000); start(); await connect();
-  check('still signed in after closing and reopening', await until('document.querySelector("header.top")'));
+  const back = await until('document.querySelector("header.top") || document.querySelector("#cc-login")') && await js('return !!document.querySelector("header.top")');
+  console.log('cookies after reopening:', await cookies(), '| files:', stored());
+  check('still signed in after closing and reopening', back);
 
   // the phone's Back button moves inside the app
   await press('button[data-act="tab"][data-t="patients"]');
