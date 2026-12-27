@@ -143,7 +143,9 @@ async function main() {
   if (!top().includes(PKG)) { start(); await wait(1500); }
 
   // a WhatsApp link leaves the app instead of loading inside it
-  await js(`const a=document.createElement('a');a.href='https://wa.me/919812345670';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click()`);
+  // the same kind of link the app uses, pressed like a person would
+  await js(`const a=document.createElement('a');a.id='cc-test-link';a.href='https://wa.me/919812345670?text=test';a.target='_blank';a.rel='noopener';a.textContent='Test link';a.style.cssText='position:absolute;left:24px;z-index:99999;background:#fff;padding:24px;top:'+(window.scrollY+220)+'px';document.body.appendChild(a)`);
+  await tap('#cc-test-link');
   await wait(6000);
   shot('6-link');
   check('outside links open outside the app', !top().split('\n')[0].includes(PKG), top().slice(0, 160));
