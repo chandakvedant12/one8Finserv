@@ -1,0 +1,5 @@
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.lMnj5j4y69/dmg/Curative Care.app: replacing existing signature
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.lMnj5j4y69/dmg/Curative Care.app: valid on disk
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.lMnj5j4y69/dmg/Curative Care.app: satisfies its Designated Requirement
+Architectures in the fat file: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.lMnj5j4y69/dmg/Curative Care.app/Contents/MacOS/CurativeCare are: x86_64 arm64 
+-rw-r--r--@ 1 runner  staff  868810 Dec 27 12:35 /Users/runner/work/one8Finserv/one8Finserv/results/CurativeCare.dmg
