@@ -1,0 +1,23 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+{"app":"cc","ok":true}
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.one8finserv.curativecare/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.one8finserv.curativecare/.MainActivity
+TotalTime: 4972
+WaitTime: 5119
+Complete
+8123
+Performing Streamed Install
+Success
+PASS sign-in screen opens
+PASS app bridge is there
+PASS no "install on this device" button inside the app
+PASS owner signs in
+PASS a patient added on the phone reaches the server
+cookies before closing: cc_session path=/curativecare/ session=false expires=1800966968 sameSite=Strict
+FAIL test run [Cannot read properties of undefined (reading 'exceptionDetails')]

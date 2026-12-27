@@ -1,0 +1,6 @@
+PASS sign-in screen opens
+PASS app bridge is there
+PASS no "install on this device" button inside the app
+PASS owner signs in
+PASS a patient added on the phone reaches the server
+FAIL test run [Cannot read properties of undefined (reading 'exceptionDetails')]
