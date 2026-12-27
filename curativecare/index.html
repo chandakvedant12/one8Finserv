@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Curative Care"><script src="cloud.js"></script><meta name="robots" content="noindex,nofollow,noarchive"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Curative Care Physiotherapy</title>
 <meta name="theme-color" content="#E9EEF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101D27" media="(prefers-color-scheme: dark)">
@@ -2142,90 +2142,14 @@ const alertsOf=p=>once('al '+p.id,()=>alertsFor(p)),alertsNow=()=>once('alerts',
 /* a date in words is the same every time, and making it is slow */
 const dateWords=new Map();
 const sayDate=(d,loc,o)=>{const k=d+loc+(o?JSON.stringify(o):'');let v=dateWords.get(k);if(v===undefined){if(dateWords.size>4000)dateWords.clear();dateWords.set(k,v=new Date(d+'T00:00:00').toLocaleDateString(loc,o))}return v};
-/* ============ sample patients ============
-   Made-up people, so every page has something to show on the first day. They carry a demo mark and can be removed in one press.
-   Their visits are laid out around today, on days their branch is open, so the schedule always looks like a normal week.
-   at: usual time. was: finished visits, counted in open days back from today. next: booked visits, counted forward (0 is today).
-   pk: package size, price, paid so far, how. pain: first and latest. */
-const SAMPLE=[
- {id:'p1',name:'Ramesh Patil',age:58,lang:'mr',branch:'b1',area:'knee',side:'right',condition:'Right knee osteoarthritis',history:'Pain on stairs for 8 months. Diabetic, on tablets.',ref:'Family doctor',at:'10:45',was:[-17,-15,-13,-10,-8,-5,-3],next:[0,3],pk:[10,7000,3500,'UPI'],pain:[6,3],tx:['Hot pack','IFT','Exercise therapy'],
-  notes:{0:'Pain on stairs and after sitting. Bends to 100 degrees, mild swelling, weak quadriceps. Plan: heat, IFT, quadriceps work.',2:'Less morning stiffness. Bends to 110. Started small squats with support.',4:'Climbed two floors holding the rail. A little ache in the evening, so kept the same load.',6:'Stairs are easier, one foot after the other going up. Bends to 118. Next: step-ups, then review at session 10.'},
-  rx:[['quad-set',-9],['slr',-9],['seated-ext',-9],['mini-squat',-5]],did:.85,dia:[5,5,4,4,4,3,3],sco:[['rom-flex',0,100],['womac',0,48],['sts30',0,8],['rom-flex',3,110],['rom-flex',6,118],['womac',6,37],['sts30',6,11]]},
- {id:'p2',name:'Sunita Sharma',age:34,lang:'hi',branch:'b1',area:'knee',side:'left',condition:'Left knee, ACL reconstruction',history:'Hamstring graft. The surgeon wants range of motion first.',ref:'Surgeon',at:'10:45',was:[-12,-10,-8,-6,-4,-2],next:[0,2,4],pk:[15,9750,9750,'Card'],pain:[5,3],tx:['Ice pack','Mobilisation','Exercise therapy'],
-  notes:{0:'3 weeks after surgery, brace on. Bends to 70, lacks 5 degrees of straightening.',2:'Straightens fully today. Quadriceps still slow to fire, worked on that.',5:'Bends to 105. Walks at home without a stick. Next: closed chain work, check swelling first.'},
-  rx:[['quad-set',-12],['heel-slide',-12],['slr',-10],['mini-squat',-3]],did:1,dia:[5,4,4,4,3,3,3],sco:[['rom-flex',0,70],['koos-pain',0,58],['rom-flex',3,92],['rom-flex',5,105],['koos-pain',5,72]]},
- {id:'p3',name:'Aarav Mehta',age:24,lang:'en',branch:'b3',area:'knee',side:'right',condition:'Runner\'s knee (patellofemoral pain)',history:'Runs 25 km a week.',ref:'Found us online',at:'17:45',was:[-8,-5,-2],next:[0],due:1,pain:[6,3],tx:['Taping','Exercise therapy'],
-  notes:{0:'Pain at the front of the knee going downhill. Weak hip abductors, the knee falls in on a step-down.',1:'Tape helped. Step-down is steadier with a mirror.',2:'Step-down pain 3 of 10. Runs 3 km on the flat. Next: hills after two runs without pain.'},rx:[['seated-ext',-6],['mini-squat',-6]],did:0},
- {id:'p4',name:'Kavita Joshi',age:66,lang:'mr',branch:'b2',area:'knee',side:'right',condition:'Right total knee replacement',history:'Operated 3 weeks ago. Lives with family, uses a walker. High blood pressure, controlled.',ref:'Surgeon',at:'09:00',was:[-12,-11,-9,-8,-6,-5,-3,-2],next:[0,1,3],pk:[15,9750,9750,'Bank transfer'],pain:[7,4],tx:['Ice pack','Mobilisation','Gait training'],
-  notes:{0:'Day 8 after surgery. Bends to 70, wound clean, walker. Leg lift lags by 10 degrees.',3:'Bends to 85. Lifts the leg straight without a lag.',7:'Bends to 95. Walks to the gate and back. Next: sit to stand from a lower chair.'},
-  proto:['pr-tkr',-17],did:.8,dia:[4,4,3,3,4,6,7],urgent:['u3'],sco:[['rom-flex',0,70],['tug',0,24],['rom-flex',3,85],['rom-flex',7,95],['tug',7,16]]},
- {id:'p5',name:'Imran Shaikh',age:49,lang:'hi',branch:'b1',area:'shoulder',side:'right',condition:'Right frozen shoulder',history:'Diabetic for 6 years.',ref:'A friend',at:'10:00',was:[-9,-6,-4,-2],next:[0,2],pk:[10,7000,7000,'UPI'],pain:[7,5],tx:['Hot pack','Mobilisation','Manual therapy'],
-  notes:{0:'Stiff for 4 months, worse at night. Lifts sideways to 70 degrees, turns out 10.',3:'Sleeps better. Lifts sideways to 95 after mobilisation. Next: deeper glides, stick work at home.'},rx:[['pendulum',-9],['table-slide',-9],['wand-er',-4],['wall-walk',-4]],did:.6,dia:[6,6,6,5,5,5,5],sco:[['rom-abd',0,70],['spadi',0,64],['rom-abd',3,95]]},
- {id:'p6',name:'Meera Deshpande',age:47,lang:'mr',branch:'b1',area:'neck',side:'',condition:'Neck pain and headaches, desk work',history:'',ref:'',at:'17:00',was:[-11,-8,-5,-2],next:[0],pk:[5,3750,3750,'Cash'],pain:[5,2],tx:['Hot pack','Manual therapy','Exercise therapy'],
-  notes:{0:'Long laptop hours, headaches twice a week. Tight upper shoulders, nothing in the arms.',3:'No headache this week. Raised her screen. Next: strengthening, then once a week.'},rx:[['chin-tuck',-11],['scap-squeeze',-11],['upper-trap-stretch',-8],['neck-rotation',-8]],did:1,dia:[4,3,3,3,2,2,2],sco:[['ndi',0,19],['ndi',3,9]]},
- {id:'p7',name:'Rohan Kulkarni',age:29,lang:'en',branch:'b1',area:'ankle',side:'left',condition:'Left ankle sprain',history:'Plays football on weekends.',ref:'A friend',at:'17:45',was:[-7,-4],open:-1,miss:-6,ask:2,pain:[6,3],tx:['Ice pack','Taping','Exercise therapy'],
-  notes:{0:'Rolled it at football. Can put weight on it. Swollen on the outside, no bone pain.',1:'Swelling is down. Started band work and standing on one leg.'},rx:[['ankle-alphabet',-7],['ev-band',-4],['balance',-4]],did:.7,dia:[4,4,3,3,3]},
- {id:'p8',name:'Fatima Khan',age:52,lang:'hi',branch:'b1',area:'back',side:'left',condition:'Lower back pain with sciatica',history:'',ref:'Family doctor',at:'11:30',was:[-15,-12,-9,-7,-5],next:[],pk:[10,7000,7000,'Cash'],pain:[7,3],tx:['Hot pack','Traction','Exercise therapy'],
-  notes:{0:'Pain down the left leg to the calf for 6 weeks. No numbness, no bladder trouble.',4:'Leg pain only to the thigh now. Walks 20 minutes. Next: core work, less traction.'},rx:[['pelvic-tilt',-15],['cat-camel',-15],['prone-press-up',-9]],did:.7,sco:[['odi',0,46],['odi',4,24]]},
- {id:'p9',name:'Vijay Rao',age:71,lang:'en',branch:'b1',area:'hip',side:'right',condition:'Right hip fracture, fixed with a nail',history:'Lives with his son. Uses a walker outdoors.',ref:'Surgeon',alert:'Pacemaker: no IFT, TENS or ultrasound.',at:'11:30',was:[-13,-11,-8,-6,-3,-1],next:[0,2],pk:[10,7000,7000,'Bank transfer'],pain:[5,2],tx:['Hot pack','Gait training','Exercise therapy'],
-  notes:{0:'6 weeks after surgery. Weak hip abductors, walks 10 metres with the walker.',5:'Walks 30 metres with a stick. Sits and stands 6 times without using his hands. Next: steps.'},rx:[['ankle-pump',-13],['glute-set',-13],['sit-stand',-6]],did:.9,sco:[['tug',0,31],['tug',5,19],['berg',5,41]]},
- {id:'p10',name:'Ananya Iyer',age:23,lang:'en',branch:'b1',area:'wrist',side:'right',condition:'Right wrist pain, typing',history:'',ref:'Found us online',at:'17:00',was:[],next:[0],pain:[0,0],tx:[],notes:{},rx:[],fresh:1},
- {id:'p11',name:'Suresh Gaikwad',age:60,lang:'mr',branch:'b2',area:'back',side:'',condition:'Stiff lower back',history:'Drives a taxi.',ref:'',at:'16:00',was:[-12,-9,-7,-4],next:[0],pk:[5,3750,3750,'Cash'],pain:[5,2],tx:['Hot pack','Mobilisation','Exercise therapy'],
-  notes:{0:'Stiff in the mornings, worse after driving. Bends to mid shin, no leg pain.',3:'Reaches his ankles. Drives an hour without pain. Next: one more session, then a plan for home.'},rx:[['pelvic-tilt',-12],['bird-dog',-7],['bridge',-7]],did:.6},
- {id:'p12',name:'Priya Nair',age:38,lang:'en',branch:'b2',area:'elbow',side:'right',condition:'Right tennis elbow',history:'',ref:'Husband is a patient',at:'09:45',was:[-6,-3],next:[0],pain:[6,4],tx:['Ultrasound','Taping'],
-  notes:{0:'Pain when lifting and typing. Grip 14 kg on the right, 24 on the left.',1:'Grip is 17 kg. The tape helped. Next: slow lowering with a light weight.'},rx:[['wrist-ext-stretch',-6],['ecc-wrist-ext',-3]],did:.8,sco:[['grip',0,14],['grip',1,17]]},
- {id:'p13',name:'Sanjay Pawar',age:45,lang:'mr',branch:'b3',area:'ankle',side:'right',condition:'Right heel pain (plantar fasciitis)',history:'Stands all day at work.',ref:'',at:'10:00',was:[-9,-7,-4],open:-1,next:[1],pk:[5,3750,3750,'UPI'],pain:[6,4],tx:['Ultrasound','Taping','Exercise therapy'],
-  notes:{0:'Pain with the first steps of the morning for 3 months.',2:'First steps hurt less. Stretches every night. Next: heel raises with load.'},rx:[['pf-toe-stretch',-9],['towel-scrunch',-9],['step-calf-stretch',-7]],did:.7},
- {id:'p14',name:'Neha Gupta',age:31,lang:'hi',branch:'b3',area:'back',side:'',condition:'Back pain after childbirth',history:'Baby is 5 months old.',ref:'Gynaecologist',at:'11:30',was:[-10,-8,-6,-3],next:[0,2],pk:[10,7000,5000,'UPI'],pain:[5,2],tx:['Hot pack','Exercise therapy'],
-  notes:{0:'Low back pain since the birth. Weak deep stomach muscles, nothing worrying found.',3:'Lifts the baby without pain. Next: one video visit, then once a week.'},rx:[['ab-brace',-10],['pelvic-tilt',-10],['bridge',-6],['clamshell',-6]],did:.9,dia:[3,3,3,2,2,2,2]},
- {id:'p15',name:'Lata Bhosale',age:55,lang:'mr',branch:'b3',area:'shoulder',side:'right',condition:'Right shoulder impingement',history:'',ref:'',at:'10:45',was:[-40,-38,-36,-33,-31],next:[],pk:[5,3750,3750,'Cash'],pain:[6,1],tx:['Ultrasound','Exercise therapy'],
-  notes:{0:'Pain lifting the arm between 80 and 120 degrees.',4:'Full range without pain. Discharged with a plan for home.'},rx:[],out:-31}];
+/* ============ first day ============
+   The app starts empty: the clinic's set-up only, with no patients, visits or payments. */
 function seed(){
-  const t=today(),nd=new Date(),now=nd.getHours()*60+nd.getMinutes(),M=x=>+x.slice(0,2)*60+ +x.slice(3),br={},TH={b1:'s2',b2:'s3',b3:'s5'};CLINIC.forEach(c=>{br[c.id]=c});
-  const open=(b,d)=>br[b].days.indexOf(new Date(d+'T00:00:00').getDay())>-1,stamp=(d,x)=>new Date(d+'T'+x+':00').getTime();
-  /* the nth open day of a branch from today: 0 is today, or the next open day when it is closed today */
-  const on=(b,n)=>{let d=t;while(n>=0&&!open(b,d))d=addDays(d,1);for(let i=Math.abs(n);i>0;i--)do{d=addDays(d,n<0?-1:1)}while(!open(b,d));return d};
-  const usual=['Same plan as last time, no new complaints.','Did well. Added one more set.','A little sore at the start, easier by the end.','Good session. The exercises at home are going well.'];
-  const appts=[],ledger=[],protocols=JSON.parse(JSON.stringify(PROTO_SEED)),reviewed=['quad-set','slr','heel-slide','seated-ext','mini-squat','ankle-pump','short-arc','seated-flex'];
-  const patients=SAMPLE.map((s,k)=>{
-    const th=TH[s.branch],desk=s.branch==='b1'?'s4':th,all=s.was.map(n=>on(s.branch,n)),first=all[0]||t;
-    const p={id:s.id,demo:1,name:s.name,mobile:String(9000000001+k),age:s.age,lang:s.lang,branch:s.branch,condition:s.condition,area:s.area,side:s.side,history:s.history,ref:s.ref,alert:s.alert||'',consent:!s.fresh,delReq:false,remindTime:'08:00',since:first,notes:[],rx:[],diary:[],fb:[],urgent:[],acks:{},uploads:[],sc:[],sco:[],done:{},doneU:{}};
-    if(!s.fresh)p.txOk={by:th,date:first};
-    const led=(date,type,desc,o)=>ledger.push(Object.assign({id:'l'+(ledger.length+1),pid:p.id,branch:s.branch,date,type,desc,sessions:0,billed:0,paid:0,mode:'',receipt:'',by:desk},o));
-    if(s.pk){led(first,'package',s.pk[0]+'-session package',{sessions:s.pk[0],billed:s.pk[1]});led(first,'payment',s.pk[2]<s.pk[1]?'Part payment':'Package payment',{paid:s.pk[2],mode:s.pk[3]})}
-    const put=(date,o)=>{const a=Object.assign({id:'a'+(appts.length+1),pid:p.id,branch:s.branch,date,time:s.at,mode:'Clinic',status:'Confirmed',note:'',by:desk,told:1},o);appts.push(a);return a};
-    const finish=(a,i)=>{
-      const n=Math.max(1,s.was.length-1),end=stamp(a.date,a.time)+45*6e4,day=fmt(a.date,{day:'numeric',month:'short'});
-      Object.assign(a,{status:'Done',prev:'Confirmed',doneBy:th,th,doneAt:end,pain:Math.round(s.pain[0]+(s.pain[1]-s.pain[0])*Math.min(1,i/n)),tx:s.tx.slice()});
-      p.notes.push({id:'n'+a.id,date:a.date,branch:s.branch,by:th,at:end,apId:a.id,S:s.notes[i]||usual[(i+k)%4],O:'',A:'',P:''});
-      if(s.pk)led(a.date,'session','Session used ('+day+' '+a.time+')',{apId:a.id,sessions:-1});
-      else{led(a.date,'bill','Visit fee ('+day+')',{apId:a.id,billed:800});if(!(s.due&&i===s.was.length-1))led(a.date,'payment','Visit fee paid',{apId:a.id,paid:800,mode:i%2?'Cash':'UPI'})}
-    };
-    all.forEach((d,i)=>finish(put(d),i));
-    if(s.miss)put(on(s.branch,s.miss),{status:'No-show'});
-    if(s.open)put(on(s.branch,s.open),{arr:stamp(on(s.branch,s.open),s.at)-3*6e4});
-    (s.next||[]).forEach((n,i)=>{
-      const d=on(s.branch,n),a=put(d,{mode:s.id==='p14'&&i?'Video':'Clinic'});if(s.fresh||s.id==='p11')delete a.told;
-      if(d===t){if(M(s.at)+45<=now&&!s.fresh)finish(a,s.was.length);else if(M(s.at)<=now)a.arr=stamp(d,s.at)-4*6e4}
-    });
-    if(s.ask)put(on(s.branch,s.ask),{status:'Requested',told:0,by:''});
-    if(s.out)p.discharged=on(s.branch,s.out);
-    /* what the patient did at home */
-    (s.rx||[]).forEach(r=>{p.rx.push(Object.assign({exId:r[0],start:addDays(t,r[1]),note:'',noteHi:'',noteMr:''},exById(r[0]).def,{days:42}));if(reviewed.indexOf(r[0])<0)reviewed.push(r[0])});
-    if(s.proto){const pr=protocols.find(x=>x.id===s.proto[0]);applyProtocol(p,pr,addDays(t,s.proto[1]));pr.phases.slice(0,2).forEach(h=>h.items.forEach(x=>{if(reviewed.indexOf(x.exId)<0)reviewed.push(x.exId)}))}
-    if(s.did)for(let i=1;i<8;i++){const d=addDays(t,-i);p.rx.forEach((r,j)=>{if(r.start>d||addDays(r.start,r.days-1)<d)return;const n=Math.round((r.perDay||1)*s.did+((i*7+j*3+k)%5-2)*.12);if(n>0)(p.done[d]=p.done[d]||{})[r.exId]=Math.min(r.perDay||1,n)})}
-    (s.dia||[]).forEach((v,i)=>p.diary.push({date:addDays(t,i-s.dia.length),pain:v,note:s.urgent&&i===s.dia.length-1?'The calf hurts when I walk':''}));
-    if(s.urgent)p.urgent.push({ts:Date.now()-2*36e5,date:addDays(t,-1),items:s.urgent});
-    (s.sco||[]).forEach(x=>{if(p.sc.indexOf(x[0])<0)p.sc.push(x[0]);p.sco.push({k:x[0],date:all[x[1]],v:x[2],by:th,note:''})});
-    return p;
-  });
-  /* receipt numbers in the order the money came in */
-  const seq={};CLINIC.forEach(c=>{seq[c.code]=0});
-  ledger.filter(l=>l.type==='payment').sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{const c=br[l.branch].code;l.receipt='R-'+c+'-'+String(++seq[c]).padStart(4,'0')});
+  const protocols=JSON.parse(JSON.stringify(PROTO_SEED)),seq={};CLINIC.forEach(c=>{seq[c.code]=0});
   return normalize({v:2,clinic:{name:'Curative Care Physiotherapy'},billV7:1,branchV11:1,
-   branches:CLINIC.map(c=>({id:c.id,name:c.name,code:c.code,whatsapp:'919000000000',meet:'https://meet.google.com/',slots:c.slots,days:c.days.slice(),beds:c.beds,mins:45})),
+   branches:CLINIC.map(c=>({id:c.id,name:c.name,code:c.code,whatsapp:'',meet:'',slots:c.slots,days:c.days.slice(),beds:c.beds,mins:45})),
    staff:[{id:'s1',name:'Owner',role:'owner',branch:'all',user:'',hash:''},{id:'s2',name:'Physio, Baner',role:'physio',branch:'b1',user:'',hash:''},{id:'s3',name:'Physio, Balewadi',role:'physio',branch:'b2',user:'',hash:''},{id:'s5',name:'Physio, Wakad',role:'physio',branch:'b3',user:'',hash:''},{id:'s4',name:'Reception, Baner',role:'reception',branch:'b1',user:'',hash:''}],
-   reviewed,revInfo:{},protocols,patients,appts,ledger,seq,rlog:{},dl:{}},true);
+   reviewed:[],revInfo:{},protocols,patients:[],appts:[],ledger:[],seq,rlog:{},dl:{}});
 }
 /* takes out the made-up patients and everything that belongs to them. Receipts start at 0001 again if none of your own are left. */
 function clearDemo(){
@@ -2236,16 +2160,17 @@ function clearDemo(){
   if(!S.ledger.some(l=>l.receipt)&&!S.voided.some(v=>v.entry.receipt))S.branches.forEach(b=>{S.seq[b.code]=0});
   S.demo=0;ui.sel=null;ui.billP=null;ui.payF='';
 }
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===2&&o.patients&&o.branches)return normalize(o)}}catch(e){}return seed()}
-let S=load();
+const CC=window.CCCloud;
+let S=seed();
 /* Translations: patients see Hindi or Marathi text for an exercise only after a person approves it; otherwise English is shown. */
 function applyTrEdits(){Object.keys(S.trEdit).forEach(id=>{const ex=exById(id);if(!ex)return;Object.keys(S.trEdit[id]).forEach(l=>{const t=S.trEdit[id][l];if(t.name)ex.name[l]=t.name;if(t.steps&&t.steps.length)ex.steps[l]=t.steps;if(t.caution)ex.caution[l]=t.caution})})}
 applyTrEdits();
 const trApproved=(id,l)=>l==='en'||!!(S.trOk[id]&&S.trOk[id][l]);
 const LX=(ex,l)=>(l==='en'||trApproved(ex.id,l)||S.settings.showDraft)?l:'en';
-let STORE_OK=true;
-try{localStorage.setItem('__cc_t','1');localStorage.removeItem('__cc_t')}catch(e){STORE_OK=false}
-function save(){fresh();try{localStorage.setItem(KEY,JSON.stringify(S));STORE_OK=true;return true}catch(e){STORE_OK=false;return false}}
+const STORE_OK=true;
+function save(){fresh();if(CC)CC.changed();return true}
+/* data that arrived from the server, or was merged with it. Passwords of the old in-browser staff sign-in are not used online. */
+function setData(o){S=normalize(o);S.staff.forEach(x=>{x.hash='';x.salt='';x.must=false});applyTrEdits();fresh()}
 
 
 /* ============ sign-in helpers (prototype) ============
@@ -3119,7 +3044,7 @@ function reminders(){
   if(can('clin'))patientsList().filter(p=>pInBr(p)&&!p.discharged).forEach(p=>{
     const key='ex:'+p.id+':'+t;if(S.rlog[key])return;
     const act=p.rx.filter(r=>isRev(r.exId)&&r.start<=addDays(t,-1)&&addDays(r.start,r.days-1)>=t);
-    if(act.length&&!anyDone(p,t,true)&&!anyDone(p,addDays(t,-1),true))items.push({key,p,kind:'No exercises logged yesterday or today',text:rmsg('ex',p.lang,{n:first(p.name),c:S.clinic.name})});
+    if(act.length&&Object.keys(p.done).length&&!anyDone(p,t,true)&&!anyDone(p,addDays(t,-1),true))items.push({key,p,kind:'No exercises logged yesterday or today',text:rmsg('ex',p.lang,{n:first(p.name),c:S.clinic.name})});
   });
   return items;
 }
@@ -3154,7 +3079,7 @@ function needs(){
   if(me().role==='owner'){
     G.push(needG('del','Asked for their data to be deleted',patientsList().filter(p=>p.delReq),p=>todo(p,'Open the record to check it, then erase it.','')));
     const own=patientsList().filter(p=>!p.demo).length,since=S.lastBackup||S.v13;
-    if(own&&dBetween(since,t)>=7&&!S.rlog['bk:'+t])G.push(needG('bk','Back up your data',[1],()=>'<div class="item"><div><p>'+(S.lastBackup?'The last backup was on '+fmt(S.lastBackup)+'.':'There is no backup yet.')+' Everything is kept only in this browser, so save a copy once a week.</p></div><div class="row">'+btn('backup',{},'Download backup','sm primary')+btn('rsent',{key:'bk:'+t},'Not today','sm quiet')+'</div></div>'));
+    if(own&&dBetween(since,t)>=7&&!S.rlog['bk:'+t])G.push(needG('bk','Back up your data',[1],()=>'<div class="item"><div><p>'+(S.lastBackup?'The last backup was on '+fmt(S.lastBackup)+'.':'There is no backup yet.')+' A copy of your own is worth having, so save one once a week.</p></div><div class="row">'+btn('backup',{},'Download backup','sm primary')+btn('rsent',{key:'bk:'+t},'Not today','sm quiet')+'</div></div>'));
   }
   return G.filter(Boolean);
 }
@@ -3753,6 +3678,7 @@ function entryRows(l,full){
   return '<div class="tablewrap"><table class="fold"><thead><tr><th>Date</th><th>Entry</th><th class="r">Sessions</th><th class="r">Billed</th><th class="r">Paid</th></tr></thead><tbody>'+l.map(x=>'<tr><td class="nowrap">'+fmt(x.date,full?{day:'numeric',month:'short',year:'numeric'}:undefined)+'</td><td>'+esc(x.desc||PTYPES[x.type])+(x.mode?', '+esc(x.mode):'')+(x.receipt?' <button type="button" class="link nowrap" data-act="receipt" data-id="'+x.id+'">'+esc(x.receipt)+'</button>':'')+'</td><td class="r"'+(x.sessions?' data-l="Sessions"':'')+'>'+(x.sessions?(x.sessions>0?'+':'')+x.sessions:'')+'</td><td class="r"'+(x.billed?' data-l="Billed"':'')+'>'+(x.billed?money(x.billed):'')+'</td><td class="r"'+(x.paid?' data-l="Paid"':'')+'>'+(x.paid?money(x.paid):'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function openUpload(p,u){
+  if(u&&/^file:/.test(u.data||'')){CC.getFile(u.data.slice(5)).then(d=>openUpload(p,Object.assign({},u,{data:d})),()=>toast('Could not load the file. Check the internet and try again.'));return}
   if(!u||!/^data:(image\/jpeg|application\/pdf);/.test(u.data||''))return;
   const img=u.data.indexOf('data:image')===0;
   openDlg({wide:img,title:u.name,sub:esc(p.name)+', '+fmt(u.date),body:(img?'<img src="'+esc(u.data)+'" alt="'+esc(u.name)+'" style="max-width:100%;height:auto;border-radius:6px">':'<p>This is a PDF. Download it to read it.</p>')+'<div><a class="btn" href="'+esc(u.data)+'" download="'+esc(img?u.name.replace(/\.\w+$/,'')+'.jpg':u.name)+'">Download</a></div>'});
@@ -4020,10 +3946,8 @@ function billSettings(){
    '<table style="max-width:460px"><thead><tr><th>Package</th><th>Sessions</th><th>Price (₹)</th></tr></thead><tbody>'+[0,1,2].map(i=>{const x=pk[i]||{n:'',price:''};return '<tr><td style="vertical-align:middle">'+(i+1)+'</td><td><input name="n'+(i+1)+'" type="number" min="1" value="'+x.n+'" aria-label="Package '+(i+1)+', sessions"></td><td><input name="p'+(i+1)+'" type="number" min="0" step="any" value="'+x.price+'" aria-label="Package '+(i+1)+', price"></td></tr>'}).join('')+'</tbody></table><div><button class="btn primary" type="submit">Save billing settings</button></div></form>';
 }
 function staffSection(){
-  const free=noOwnerPw();
-  return '<div class="stack">'+(free?'<div class="note info between"><p style="flex:1 1 320px">Nobody has to sign in yet: on this device the app opens as the owner. Before other people use it, set your own password. Then you can give each person a username and password here.</p>'+btn('mypw',{},'Set a password','sm')+'</div>':'')+
-   '<div class="sheet"><div class="tablewrap"><table class="fold"><thead><tr><th>Name</th><th>Role</th><th>Branch</th>'+(free?'':'<th>Username</th><th>Sign in</th>')+'<th></th></tr></thead><tbody>'+S.staff.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.id===ui.user?' <span class="muted">(you)</span>':'')+'</td><td>'+ROLE[x.role]+'</td><td>'+(x.branch==='all'?'All branches':esc(brPub(x.branch)))+'</td>'+(free?'':'<td>'+(x.user?esc(x.user):'<span class="muted">None</span>')+'</td><td>'+(x.off?mark('no','Disabled'):x.hash?mark('ok','Can sign in'):mark('ask','No password yet'))+'</td>')+'<td class="r"><div class="row" style="justify-content:flex-end">'+(free&&x.id!==ui.user&&!x.off?btn('viewas',{id:x.id},'See what they see','sm quiet','aria-label="See what '+esc(x.name)+' sees"'):'')+btn('stedit',{id:x.id},'Edit','sm','aria-label="Edit '+esc(x.name)+'"')+'</div></td></tr>').join('')+'</tbody></table></div></div>'+
-   (free?'':'<form class="sheet stack" data-form="staffadd"><h3 style="margin:0">Add a staff member</h3><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))">'+fld('Name','<input name="name" required>')+fld('Role','<select name="role">'+opt('physio','Physiotherapist')+opt('reception','Reception')+opt('owner','Owner')+'</select>')+fld('Branch','<select name="branch">'+opt('all','All branches')+S.branches.map(b=>opt(b.id,b.name)).join('')+'</select>')+fld('Username','<input name="user" required autocapitalize="none">')+fld('Temporary password','<input name="pw" type="text" required autocomplete="off">')+'</div>'+errP()+'<div class="row"><button class="btn primary" type="submit">Add staff member</button><span class="muted small">They choose their own password when they first sign in.</span></div></form>')+'</div>';
+  return '<div class="stack"><div class="sheet"><div class="tablewrap"><table class="fold"><thead><tr><th>Name</th><th>Role</th><th>Branch</th><th></th></tr></thead><tbody>'+S.staff.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.id===ui.user?' <span class="muted">(you)</span>':'')+(x.off?' <span class="muted">(left)</span>':'')+'</td><td>'+ROLE[x.role]+'</td><td>'+(x.branch==='all'?'All branches':esc(brPub(x.branch)))+'</td><td class="r"><div class="row" style="justify-content:flex-end">'+(x.id!==ui.user&&!x.off?btn('viewas',{id:x.id},'See what they see','sm quiet','aria-label="See what '+esc(x.name)+' sees"'):'')+btn('stedit',{id:x.id},'Edit','sm','aria-label="Edit '+esc(x.name)+'"')+'</div></td></tr>').join('')+'</tbody></table></div></div>'+
+   '<form class="sheet stack" data-form="staffadd"><h3 style="margin:0">Add a staff member</h3><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))">'+fld('Name','<input name="name" required>')+fld('Role','<select name="role">'+opt('physio','Physiotherapist')+opt('reception','Reception')+opt('owner','Owner')+'</select>')+fld('Branch','<select name="branch">'+opt('all','All branches')+S.branches.map(b=>opt(b.id,b.name)).join('')+'</select>')+'</div>'+errP()+'<div class="row"><button class="btn primary" type="submit">Add staff member</button></div></form></div>';
 }
 /* holidays and other days a branch is shut. Days in a row are shown as one line. */
 function closedDays(){
@@ -4040,10 +3964,10 @@ function viewSettings(){
    setSec('Closed days','Holidays and days off. The day shows as closed, and patients cannot ask for it. Staff can still type in a time if somebody has to come.',closedDays())+
    setSec('Treatments','The list to tap from when a visit is written up. One on each line.','<form class="sheet stack" data-form="txset"><textarea name="tx" rows="8" aria-label="Treatments" style="max-width:420px">'+esc(txList().join('\n'))+'</textarea><div><button class="btn primary" type="submit">Save treatments</button></div></form>')+
    setSec('Billing','The fee for a visit without a package, and the packages staff can sell. Only the owner can go over the largest staff discount.',billSettings())+
-   setSec('Staff','The owner sees everything. Physiotherapists work with patients, exercises, visits and billing. Reception sees contact details, visits and billing, but no clinical notes. Nobody can read a password; you can only set a new one.',staffSection())+
+   setSec('Staff','Names are used to record who treated a visit. Only your owner login opens the app for now.',staffSection())+
    setSec('Patient language','','<div class="sheet">'+'<label class="tick"><input type="checkbox" data-act="setdraft"'+(S.settings.showDraft?' checked':'')+'><span>Show Hindi and Marathi text to patients before it is approved. Not recommended: a wrong instruction could hurt someone.</span></label></div>')+
-   setSec('Your data','Everything you enter is kept in this browser, on this device. Another phone or computer starts with its own copy, and nothing is sent anywhere.','<div class="sheet stack"><div class="row">'+btn('backup',{},'Download backup')+'<input id="impf" type="file" accept="application/json" class="sr"><label class="btn" for="impf">Restore from a backup</label></div><p class="muted">'+(S.lastBackup?'Last backup: '+fmt(S.lastBackup)+'.':'No backup yet.')+' A backup file holds everything, so keep it somewhere safe.</p></div>')+
-   setSec('Sample patients',S.patients.some(p=>p.demo)?'The app came with made-up patients to try things on. Remove them before you enter real ones. Patients you added yourself stay.':'The sample patients have been removed.','<div class="sheet"><div class="row">'+(S.patients.some(p=>p.demo)?btn('cleardemo',{},'Remove the sample patients'):'')+btn('reset',{},'Erase everything and start again','quiet warn')+'</div></div>');
+   setSec('Your data','Everything is kept on your One8 server and is the same on every device you sign in on. It needs the internet.','<div class="sheet stack"><div class="row">'+btn('backup',{},'Download backup')+'<input id="impf" type="file" accept="application/json" class="sr"><label class="btn" for="impf">Restore from a backup</label></div><p class="muted">'+(S.lastBackup?'Last backup: '+fmt(S.lastBackup)+'.':'No backup yet.')+' A backup file holds everything, so keep it somewhere safe.</p></div>')+
+   (S.patients.some(p=>p.demo)?setSec('Sample patients','A restored backup holds made-up patients from the trial.','<div class="sheet"><div class="row">'+btn('cleardemo',{},'Remove the sample patients')+'</div></div>'):'');
 }
 /* ============ staff: sign in, accounts, patient app access ============ */
 const pwFld=(name,label,ac)=>fld(label,'<input name="'+name+'" type="password" required autocomplete="'+ac+'">');
@@ -4069,9 +3993,7 @@ function openMyPw(){
   openDlg({title:'Change password',form:'mypw',data:{},body:pwFld('cur','Current password','current-password')+pwFld('pw','New password (at least 8 characters)','new-password')+pwFld('pw2','Type the new password again','new-password')+'<button class="btn primary block" type="submit">Save password</button>'});
 }
 function accessCard(p){
-  const L=p.login||{},now=Date.now(),live=L.codeHash&&L.codeExp>now;
-  const st=L.blocked?mark('no','Blocked'):L.pinHash?mark('ok','Signed up with a PIN'):live?mark('go','Code given, valid until '+fmtDT(L.codeExp)):L.codeHash?mark('ask','The code has expired'):mark('ask','No access yet');
-  return '<section class="sheet"><h3>Patient app</h3><p>'+st+'</p><p class="muted small" style="margin:8px 0 14px">'+(L.by?'Last code given by '+esc(L.by)+' on '+fmtDT(L.at)+'.':'The patient needs a code from the clinic to open the app. It works once and lasts '+CODE_HOURS+' hours.')+'</p><div class="row">'+btn('seeapp',{pid:p.id},'See what they see','sm')+(L.blocked?'':btn('pcode',{pid:p.id},L.pinHash?'Give a new code to reset the PIN':L.codeHash?'Give a new code':'Give a login code','sm'))+(L.blocked||L.pinHash||L.codeHash?btn('pblock',{pid:p.id},L.blocked?'Allow access again':'Block access','sm'+(L.blocked?'':' quiet warn')):'')+'</div></section>';
+  return '<section class="sheet"><h3>Patient view</h3><p class="muted small" style="margin:8px 0 14px">Patients cannot sign in on their own phones yet. You can see what their screen would show.</p><div class="row">'+btn('seeapp',{pid:p.id},'See what they see','sm')+'</div></section>';
 }
 function issueCode(p){
   const code=randStr(8,CODE_ALPHA);
@@ -4241,7 +4163,7 @@ const branchSel=()=>'<select data-sel="branch" aria-label="Branch">'+opt('all','
 function acctMenu(u){
   const as=noOwnerPw()?S.staff.filter(s=>!s.off&&s.id!==u.id):[];
   return '<div class="drop"><p><b>'+esc(u.name)+'</b><br><span class="muted">'+ROLE[u.role]+', '+(u.branch==='all'?'all branches':esc(brPub(u.branch)))+'</span></p>'+(slim()?'<div class="field"><span class="flabel">Branch</span>'+branchSel()+'</div>':'')+
-   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+btn('mode',{m:'patient'},'Patient sign-in page')+(u.hash?btn('mypw',{},'Change password')+btn('stout',{},'Sign out'):u.role==='owner'?btn('mypw',{},'Set a password'):'')+'</div>';
+   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+(CC.installed()?'':btn('ccinstall',{},'Install on this device'))+btn('ccpw',{},'Change password')+btn('ccout',{},'Sign out')+'</div>';
 }
 function renderStaff(){
   const gate=!me().id?viewStaffLogin:me().must?viewMustChange:null;
@@ -4258,6 +4180,7 @@ function renderStaff(){
 }
 /* draws the page. quiet: only the page behind the panel, so nothing being typed is touched */
 function render(quiet){
+  if(!CC||!CC.ready())return;
   fresh();
   const y=window.scrollY,key=placeKey(document.activeElement);
   if(!me().id){if(noOwnerPw())ui.user=ownerId();else if(ui.mode==='staff')ui.user=null}
@@ -4313,6 +4236,9 @@ const sayBad=m=>{toast(m);return true};
 const keepTime=(d,ex)=>{if(d.time&&freeTimes(d.pid||'',d.branch,d.date,ex).indexOf(d.time)<0)d.time=''};
 const ACTS={
   menu(){ui.menu=!ui.menu;render()},
+  ccpw(){ui.menu=false;render();CC.changePassword()},
+  ccout(){ui.menu=false;closePanel();CC.signOut()},
+  ccinstall(){ui.menu=false;render();CC.install()},
   tab(d){if(ui.modal)closeModal();closePanel();Object.assign(ui,{tab:d.t,prec:false,menu:false});if(d.t==='today')ui.day=null;if(d.t!=='library')ui.rxFor=null;render();topNow()},
   mode(d){
     closePanel();stopSpeech();ui.menu=false;ui.mode=d.m;
@@ -4407,12 +4333,10 @@ const ACTS={
   restore2(){
     const o=ui.restore;ui.restore=null;closeModal();if(!o||!can('admin'))return;
     let n;try{n=normalize(o)}catch(_){toast('That backup could not be read. Nothing was changed.');return}
-    closePanel();S=n;applyTrEdits();Object.assign(ui,{sel:null,prec:false,day:'',billP:null});save();render();toast('Backup restored: '+plur(patientsList().length,'patient')+' and '+plur(S.appts.length,'visit'))},
-  backup(){S.lastBackup=today();save();download('curative-care-backup-'+today()+'.json',JSON.stringify(S),'application/json');render()},
+    closePanel();setData(n);Object.assign(ui,{sel:null,prec:false,day:'',billP:null});CC.replaceAll();render();toast('Backup restored: '+plur(patientsList().length,'patient')+' and '+plur(S.appts.length,'visit'))},
+  backup(){S.lastBackup=today();save();CC.fullCopy(S).then(o=>download('curative-care-backup-'+today()+'.json',JSON.stringify(o),'application/json'),()=>toast('Could not make the backup. Check the internet and try again.'));render()},
   cleardemo(){if(can('admin'))confirmDlg('Remove the sample patients, with their visits and payments? Patients you added yourself stay.','cleardemo2',{},'Remove them')},
   cleardemo2(){if(!can('admin'))return;closePanel();clearDemo();save();closeModal();ui.prec=false;render();toast('The sample patients are gone')},
-  reset(){if(can('admin'))confirmDlg('Erase everything in this browser, your own entries too, and start again with fresh sample patients? This cannot be undone.','reset2',{},'Erase and start again')},
-  reset2(){if(!can('admin'))return;ui.panel=null;drawPanel();S=seed();save();try{sessionStorage.removeItem('cc-user')}catch(_){}Object.assign(ps,{stage:'login',pid:null,ex:null});Object.assign(ui,{user:null,sel:null,prec:false,day:'',tab:'today',branch:'all',open:{},all:{}});closeModal();render();topNow();toast('Fresh sample patients are in')},
   /* exercises */
   peput(d){if(ui.pe)peAdd(+d.ph,d.ex)},
   /* the patient's own app */
@@ -4489,7 +4413,7 @@ document.addEventListener('change',e=>{
   if(s==='nbwho'){const id=t.value;if(id&&ui.panel&&ui.panel.k==='book')pick(x=>{x.pid=id;if(!x.set){const z=lastDone(id);x.branch=z?z.branch:pById(id).branch}if(x.date)keepTime(x)});return}
   if(t.id==='upst'&&t.files&&t.files[0]){
     const fl=t.files[0],p=pById(t.dataset.pid);
-    readUpload(fl).then(x=>{p.uploads.push({date:today(),name:fl.name,data:x,by:ui.user});if(save()){render();toast('File added')}else{p.uploads.pop();save();toast('There is no room left in this browser for that file.')}},()=>toast('Use a photo, or a PDF of up to 600 KB.'));
+    readUpload(fl).then(x=>{const now=pById(p.id);if(!now)return;now.uploads.push({date:today(),name:fl.name,data:x,by:ui.user});save();render();toast('File added')},()=>toast('Use a photo, or a PDF of up to 600 KB.'));
   }
 });
 document.addEventListener('click',e=>{
@@ -4736,7 +4660,7 @@ document.addEventListener('change',e=>{
     readUpload(fl).then(x=>{if(ps.file===fl.name)ps.fileData=x},()=>{if(ps.file===fl.name)ps.file='';t.value='';toast(tr('fileBig'))});return}
   if(t.id==='rt'){pById(ps.pid).remindTime=t.value;save();toast(tr('savedMsg'));return}
   if(t.id==='impf'&&t.files&&t.files[0]){
-    const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o&&o.v===2&&o.patients&&o.branches){if(!can('admin'))return;ui.restore=o;confirmDlg('Replace everything here with this backup? It holds '+plur(o.patients.filter(p=>!p.deleted).length,'patient')+' and '+plur((o.appts||[]).length,'visit')+(o.lastBackup?', saved on '+fmt(o.lastBackup,{day:'numeric',month:'short',year:'numeric'}):'')+'. What is in this browser now will be gone.','restore2',{},'Replace everything')}else toast('That file is not a backup from this app')}catch(err){toast('Could not read that file')}};rd.readAsText(t.files[0]);t.value='';return}
+    const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o&&o.v===2&&o.patients&&o.branches){if(!can('admin'))return;ui.restore=o;confirmDlg('Replace everything here with this backup? It holds '+plur(o.patients.filter(p=>!p.deleted).length,'patient')+' and '+plur((o.appts||[]).length,'visit')+(o.lastBackup?', saved on '+fmt(o.lastBackup,{day:'numeric',month:'short',year:'numeric'}):'')+'. What is saved now, on every device, will be replaced.','restore2',{},'Replace everything')}else toast('That file is not a backup from this app')}catch(err){toast('Could not read that file')}};rd.readAsText(t.files[0]);t.value='';return}
   const sel=t.dataset&&t.dataset.sel;if(!sel)return;
   if(sel==='branch'){ui.branch=t.value;render()}
   else if(sel==='paymonthsel'){ui.payMonth=t.value;render()}
@@ -4897,12 +4821,10 @@ function handleForm(f,sub){
     u.fails=0;ui.serr='';ui.sname='';ui.user=u.id;ui.branch=u.branch==='all'?'all':u.branch;ui.tab='today';ui.sel=null;try{sessionStorage.setItem('cc-user',u.id)}catch(_){}
     save();render();return}
   if(k==='staffadd'){
-    if(!can('admin'))return;if(noOwnerPw()){toast('Set your own password first.');return}
-    const nm=str('name'),u=str('user').toLowerCase(),pw=String(fd.get('pw')||'');
-    const e=!nm?'Enter a name.':userErr(u,'')||pwErr(pw,u);
-    if(e){ui.serr=e;render();return}
-    const x={id:uid('s'),name:nm,role:str('role')||'physio',branch:str('branch')||'all',user:u,hash:'',must:true,off:false};setPw(x,pw);S.staff.push(x);
-    ui.serr='';save();render();toast('Added '+nm+'. Give them the username and the temporary password.');return}
+    if(!can('admin'))return;
+    const nm=str('name');if(!nm){ui.serr='Enter a name.';render();return}
+    S.staff.push({id:uid('s'),name:nm,role:str('role')||'physio',branch:str('branch')||'all',user:'',hash:'',must:false,off:false});
+    ui.serr='';save();render();toast('Added '+nm);return}
   if(k==='staffedit'){
     if(!can('admin'))return;
     const x=stById(f.dataset.id);if(!x)return;
@@ -4964,8 +4886,14 @@ function handleForm(f,sub){
       if(!save()){p.uploads.pop();save();ps.noteDraft='';toast(tr('fileBig'));renderPatient();return}}
     ps.noteDraft='';save();toast(ps.offline?tr('savedOff'):tr('savedMsg'));renderPatient();return}
 }
-try{const _u=sessionStorage.getItem('cc-user'),_s=_u&&stById(_u);if(_s&&_s.hash&&!_s.off){ui.user=_u;ui.mode='staff';ui.branch=_s.branch==='all'?'all':_s.branch}}catch(_){}
-render();
+const onlineApi={
+  get:()=>S,set:setData,seed,render:q=>render(q),shell:loginShell,dialog:openDlg,close:closeModal,toast,today,download,
+  modalOpen:()=>!!ui.modal,
+  busy:()=>!!(ui.modal||ui.panel||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))),
+  clash:a=>slotClash(a.pid,a.branch,a.date,a.time,a.id)
+};
+if(CC)CC.start(onlineApi);
+else document.getElementById('app').innerHTML='<p style="padding:24px">Curative Care could not load completely. Check the internet and reload the page.</p>';
 
 /* accessibility: tie every .field label to its control (screen readers, tap-on-label) */
 let _lid=0;

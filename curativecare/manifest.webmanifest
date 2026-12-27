@@ -1,0 +1,16 @@
+{
+  "name": "Curative Care Physiotherapy",
+  "short_name": "Curative Care",
+  "description": "Clinic schedule, patients and billing for Curative Care Physiotherapy.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E9EEF2",
+  "theme_color": "#E9EEF2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
