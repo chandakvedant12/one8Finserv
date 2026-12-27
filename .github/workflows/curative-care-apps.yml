@@ -1,0 +1,71 @@
+# Builds and tests the Curative Care Android and Mac apps. Runs only for the app branch.
+name: Curative Care apps
+on:
+  push:
+    branches: [curative-care-apps]
+concurrency:
+  group: curative-care-apps
+  cancel-in-progress: true
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build
+        run: |
+          mkdir -p results
+          native/android/build.sh results 2>&1 | tee results/build.log
+          native/android/build.sh testbuild http://localhost:8123/curativecare/ test > results/build-test.log 2>&1
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on an Android emulator
+        timeout-minutes: 30
+        run: native/android/test.sh results results/CurativeCare.apk testbuild/CurativeCare-test.apk 2>&1 | tee results/test.log
+      - name: Publish results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: native/publish.sh results apps-out-android
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          mkdir -p results
+          native/mac/build.sh results 2>&1 | tee results/build.log
+          native/mac/build.sh testbuild test > results/build-test.log 2>&1
+      - name: Test the app
+        run: |
+          command -v php >/dev/null || brew install php >/dev/null
+          site=$(mktemp -d)
+          native/testserver.sh "$site" > results/server.log 2>&1
+          bin="testbuild/Curative Care.app/Contents/MacOS/CurativeCare"
+          mkdir -p "$site/saved"
+          CC_URL=http://localhost:8123/curativecare/ CC_PASS=$(cat "$site/pass") CC_TEST_JS=native/mac/test.js \
+            CC_SAVE_DIR="$site/saved" CC_SNAPSHOT="$PWD/results/2-signed-in.png" perl -e 'alarm 180; exec @ARGV' "$bin" 2>&1 | tee results/test.log
+          {
+            if grep -q 'Mac Test Person' "$site/curativecare-data/data.php"; then echo 'PASS a patient added on the Mac reaches the server'; else echo 'FAIL patient not on the server'; fi
+            if grep -q 'Mac Test Person' "$site"/saved/curative-care-backup-*.json; then echo 'PASS the backup file is saved with the records in it'; else echo 'FAIL backup not saved'; fi
+          } | tee results/results.txt
+          CC_URL=https://one8finserv.com/curativecare/ CC_TEST_JS=native/mac/test.js CC_SNAPSHOT="$PWD/results/1-live.png" \
+            perl -e 'alarm 120; exec @ARGV' "$bin" 2>&1 | tee -a results/test.log
+      - name: Publish results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: native/publish.sh results apps-out-mac

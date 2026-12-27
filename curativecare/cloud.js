@@ -326,7 +326,7 @@ function flushNotices() {
 
 /* =================== the screens before the app =================== */
 const iosBrowser = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
-const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const standalone = () => !!window.CCNative || navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 function installHint() {
   if (standalone()) return '';
   if (installEvent) return '<button type="button" class="btn block" id="cc-install">Install on this device</button>';
@@ -477,6 +477,20 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 function install() {
   if (installEvent) { installEvent.prompt(); installEvent = null; return; }
   app.dialog({ title: 'Install on this device', body: '<ul class="steps"><li><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> in Chrome, open the menu, then Install app or Add to Home screen.</li><li><b>MacBook:</b> in Safari, File, then Add to Dock. In Chrome, use the install button at the end of the address bar.</li></ul>' });
+}
+
+/* inside the Android and Mac apps: saving a file and printing go through the app, which a web view cannot do by itself */
+if (window.CCNative) {
+  window.print = () => window.CCNative.print();
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[download]');
+    if (!a || !/^(data|blob):/.test(a.getAttribute('href') || '')) return;
+    e.preventDefault();
+    const name = a.getAttribute('download') || 'curative-care-file';
+    fetch(a.getAttribute('href')).then(r => r.blob()).then(b => new Promise((ok, no) => {
+      const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b);
+    })).then(data => window.CCNative.save(name, data)).catch(() => app && app.toast('Could not save the file'));
+  }, true);
 }
 
 const style = document.createElement('style');
