@@ -46,6 +46,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         web.load(URLRequest(url: startURL))
+        #if TESTING
+        print("TEST launched, loading \(startURL)")
+        // never hang the build: say where it got to, take the picture and quit
+        DispatchQueue.main.asyncAfter(deadline: .now() + 90) { print("TEST FAILED gave up waiting"); self.snapshot() }
+        #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
@@ -71,6 +76,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        #if TESTING
+        print("TEST load failed \(error.localizedDescription)")
+        #endif
         if (error as NSError).code == NSURLErrorCancelled { return }
         let page = """
         <meta name=viewport content='width=device-width,initial-scale=1'>
@@ -85,11 +93,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     // MARK: dialogs and file choosing
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        #if TESTING
+        print("TEST alert: \(message)")
+        #endif
         let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK")
         a.beginSheetModal(for: window) { _ in completionHandler() }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        #if TESTING
+        print("TEST confirm: \(message)")
+        #endif
         let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancel")
         a.beginSheetModal(for: window) { completionHandler($0 == .alertFirstButtonReturn) }
     }
@@ -106,6 +120,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let u = message.frameInfo.request.url, isOurs(u),
               let body = message.body as? [String: Any], let what = body["what"] as? String else { return }
+        #if TESTING
+        if what == "log" { print("TEST step \(body["text"] as? String ?? "")") }
+        #endif
         if what == "print" { printPage() }
         if what == "save", let name = body["name"] as? String, let data = body["data"] as? String { save(name: name, dataURL: data) }
     }
@@ -150,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     #if TESTING
     // the automated test: run a script inside the page, print what it says, take a picture, quit
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        print("TEST page loaded \(webView.url?.absoluteString ?? "")")
         guard !testStarted, let path = env["CC_TEST_JS"], let script = try? String(contentsOfFile: path, encoding: .utf8) else { return }
         testStarted = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -210,6 +228,10 @@ func makeMenu(_ delegate: AppDelegate) -> NSMenu {
     return main
 }
 
+#if TESTING
+setbuf(stdout, nil)   // so what was said is kept even if the test has to be stopped
+print("TEST start")
+#endif
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

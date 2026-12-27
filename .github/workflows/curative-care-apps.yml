@@ -55,12 +55,15 @@ jobs:
           mkdir -p "$site/saved"
           CC_URL=http://localhost:8123/curativecare/ CC_PASS=$(cat "$site/pass") CC_TEST_JS=native/mac/test.js \
             CC_SAVE_DIR="$site/saved" CC_SNAPSHOT="$PWD/results/2-signed-in.png" perl -e 'alarm 180; exec @ARGV' "$bin" 2>&1 | tee results/test.log
+          echo "exit ${PIPESTATUS[0]}" >> results/test.log
           {
             if grep -q 'Mac Test Person' "$site/curativecare-data/data.php"; then echo 'PASS a patient added on the Mac reaches the server'; else echo 'FAIL patient not on the server'; fi
             if grep -q 'Mac Test Person' "$site"/saved/curative-care-backup-*.json; then echo 'PASS the backup file is saved with the records in it'; else echo 'FAIL backup not saved'; fi
           } | tee results/results.txt
           CC_URL=https://one8finserv.com/curativecare/ CC_TEST_JS=native/mac/test.js CC_SNAPSHOT="$PWD/results/1-live.png" \
             perl -e 'alarm 120; exec @ARGV' "$bin" 2>&1 | tee -a results/test.log
+          echo "exit ${PIPESTATUS[0]}" >> results/test.log
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null >> results/test.log || true
       - name: Publish results
         if: always()
         env:

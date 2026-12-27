@@ -1,18 +1,20 @@
 // Runs inside the Mac app (test build). The body of an async function; "password" is passed in.
-const log = [], wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const log = [];
+const note = text => { log.push(text); try { window.webkit.messageHandlers.cc.postMessage({ what: 'log', text }); } catch (e) {} };
 const until = async (label, f) => { for (let i = 0; i < 150; i++) { const v = f(); if (v) return v; await wait(200); } throw new Error('waited in vain for ' + label + ' | ' + document.body.innerText.slice(0, 200)); };
 const q = s => document.querySelector(s);
 const visible = s => Array.from(document.querySelectorAll(s)).find(e => e.offsetParent !== null);
 const press = async (s, label) => { (await until(label || s, () => visible(s))).click(); await wait(400); };
 await until('a first screen', () => q('#cc-login') || q('#cc-setup'));
-log.push('bridge ' + !!window.CCNative);
-log.push('install button hidden ' + !q('#cc-install'));
-if (!password) { log.push('first screen: ' + (q('h1') || {}).textContent); return log.join('; '); }
+note('bridge ' + !!window.CCNative);
+note('install button hidden ' + !q('#cc-install'));
+if (!password) { note('first screen: ' + (q('h1') || {}).textContent); return log.join('; '); }
 q('#cc-login [name=user]').value = 'owner';
 q('#cc-login [name=pw]').value = password;
 q('#cc-login button[type=submit]').click();
 await until('the app', () => q('header.top'));
-log.push('signed in');
+note('signed in');
 await press('button[data-act="tab"][data-t="patients"]');
 await press('[data-act="addpt"]');
 const form = await until('the new patient form', () => q('[data-form="addp"]'));
@@ -20,12 +22,12 @@ form.querySelector('[name=name]').value = 'Mac Test Person';
 form.querySelector('[name=mobile]').value = '9812345670';
 form.querySelector('button[type=submit]').click();
 await wait(2500);
-log.push('patient added');
+note('patient added');
 await press('button[data-act="tab"][data-t="reports"]');
 await press('button[data-act="tab"][data-t="settings"]');
 await press('[data-act="backup"]');
 await wait(2500);
-log.push('backup asked');
+note('backup asked');
 window.print();
 await wait(500);
 return log.join('; ');
