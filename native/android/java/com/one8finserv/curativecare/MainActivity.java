@@ -138,23 +138,29 @@ public class MainActivity extends Activity {
             int semi = head.indexOf(';');
             String type = semi < 0 ? head : head.substring(0, semi);
             final String mime = type.isEmpty() ? "application/octet-stream" : type;
-            runOnUiThread(() -> {
-                toSave = bytes;
-                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType(mime).putExtra(Intent.EXTRA_TITLE, name);
-                try {
-                    startActivityForResult(i, SAVE_FILE);
-                } catch (ActivityNotFoundException e) {
-                    toast("No file manager found");
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    toSave = bytes;
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(mime).putExtra(Intent.EXTRA_TITLE, name);
+                    try {
+                        startActivityForResult(i, SAVE_FILE);
+                    } catch (ActivityNotFoundException e) {
+                        toast("No file manager found");
+                    }
                 }
             });
         }
 
         @JavascriptInterface
         public void print() {
-            runOnUiThread(() -> {
-                PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
-                pm.print("Curative Care", web.createPrintDocumentAdapter("Curative Care"), new PrintAttributes.Builder().build());
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                    pm.print("Curative Care", web.createPrintDocumentAdapter("Curative Care"), new PrintAttributes.Builder().build());
+                }
             });
         }
     }
