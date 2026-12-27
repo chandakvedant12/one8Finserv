@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Get Curative Care</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#E9EEF2;color:#17293A;line-height:1.5}
+  main{max-width:520px;margin:0 auto;padding:28px 18px 48px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  header img{width:56px;height:56px;border-radius:12px;background:#fff}
+  h1{font-size:1.5rem;margin:0}
+  header p{margin:0;color:#4E6172}
+  section{background:#fff;border-radius:12px;padding:20px;margin-bottom:14px}
+  section.first{order:-1}
+  h2{font-size:1.15rem;margin:0 0 12px}
+  .btn{display:block;text-align:center;background:#1F5C8E;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:8px}
+  .btn.quiet{background:#E9EEF2;color:#17293A}
+  ol{padding-left:20px;margin:14px 0 0}
+  li{margin-bottom:6px}
+  small{display:block;margin-top:10px;color:#4E6172}
+  .stack{display:flex;flex-direction:column}
+  footer{color:#4E6172;font-size:.9rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../icon-192.png" alt="">
+    <div><h1>Curative Care</h1><p>Get the app for your device</p></div>
+  </header>
+  <div class="stack">
+    <section id="android">
+      <h2>Android phone</h2>
+      <a class="btn" href="CurativeCare.apk" download>Download for Android</a>
+      <ol>
+        <li>Open the downloaded file.</li>
+        <li>If your phone asks, allow your browser to install apps, then go back.</li>
+        <li>Tap <b>Install</b>. If Play Protect asks to scan it, let it, or tap <b>More details</b> and <b>Install anyway</b>.</li>
+        <li>Open Curative Care and sign in.</li>
+      </ol>
+      <small>Android 7 or later.</small>
+    </section>
+    <section id="mac">
+      <h2>MacBook</h2>
+      <a class="btn" href="CurativeCare.dmg" download>Download for Mac</a>
+      <ol>
+        <li>Open the file and drag Curative Care into Applications.</li>
+        <li>Open the app once. macOS will block it, because it has no Apple developer signature.</li>
+        <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and click <b>Open Anyway</b>.</li>
+        <li>Click <b>Open</b>, then sign in.</li>
+      </ol>
+      <small>macOS 11 or later.</small>
+    </section>
+    <section id="iphone">
+      <h2>iPhone</h2>
+      <a class="btn quiet" href="../">Open the web app</a>
+      <ol>
+        <li>Open the link in Safari.</li>
+        <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+      </ol>
+    </section>
+  </div>
+  <footer>Records are on the clinic's server. They need the owner sign-in.</footer>
+</main>
+<script>
+  /* put this device's own download at the top */
+  var ua = navigator.userAgent, mine = /Android/.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) ? 'iphone' : /Mac OS X/.test(ua) ? 'mac' : '';
+  if (mine) document.getElementById(mine).classList.add('first');
+</script>
+</body>
+</html>
