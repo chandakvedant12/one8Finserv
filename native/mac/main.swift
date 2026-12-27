@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var window: NSWindow!
     var web: WKWebView!
     var testStarted = false
+    var testPending: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let config = WKWebViewConfiguration()
@@ -63,6 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     // MARK: moving between pages
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let u = action.request.url else { decisionHandler(.cancel); return }
+        #if TESTING
+        print("TEST navigation type \(action.navigationType.rawValue) to \(u.scheme ?? "")://\(u.host ?? "")\(u.path)")
+        #endif
         if u.scheme == "about" || isOurs(u) { decisionHandler(.allow); return }
         if action.targetFrame?.isMainFrame ?? true, ["https", "http", "tel", "mailto", "whatsapp"].contains(u.scheme ?? "") {
             NSWorkspace.shared.open(u)
@@ -89,7 +93,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         webView.loadHTMLString(page, baseURL: nil)
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.load(URLRequest(url: startURL)) }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        #if TESTING
+        print("TEST web process ended, loading again")
+        #endif
+        webView.load(URLRequest(url: startURL))
+    }
 
     // MARK: dialogs and file choosing
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
@@ -169,8 +178,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         print("TEST page loaded \(webView.url?.absoluteString ?? "")")
         guard !testStarted, let path = env["CC_TEST_JS"], let script = try? String(contentsOfFile: path, encoding: .utf8) else { return }
-        testStarted = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        // run once the page has stayed put for a while
+        testPending?.cancel()
+        let work = DispatchWorkItem {
+            self.testStarted = true
             let args: [String: Any] = ["password": env["CC_PASS"] ?? ""]
             webView.callAsyncJavaScript(script, arguments: args, in: nil, in: .page) { result in
                 switch result {
@@ -180,6 +191,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 self.snapshot()
             }
         }
+        testPending = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
     }
 
     func snapshot() {
