@@ -390,6 +390,7 @@ async function boot() {
 }
 async function enter(st) {
   key = st.key; user = st.user;
+  if (window.CCNative && window.CCNative.flush) window.CCNative.flush();
   lsDel(SETUP_TOKEN);
   const j = await call({ action: 'pull', rev: -1 });
   if (j.state) { app.set(JSON.parse(j.state)); base = j.state; rev = j.rev; }

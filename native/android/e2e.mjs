@@ -8,7 +8,12 @@ const sh = c => execSync(c, { encoding: 'utf8', maxBuffer: 64e6 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const shot = n => fs.writeFileSync(`${out}/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 64e6 }));
 const top = () => sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3').trim();
-const ui = () => { sh('adb shell uiautomator dump /sdcard/ui.xml'); return sh('adb shell cat /sdcard/ui.xml'); };
+const ui = () => {
+  for (let i = 0; ; i++) {
+    try { sh('adb shell uiautomator dump /sdcard/ui.xml'); return sh('adb shell cat /sdcard/ui.xml'); }
+    catch (e) { if (i >= 5) throw e; execSync('sleep 2'); }   // fails while something on screen is still moving
+  }
+};
 const results = [];
 const check = (name, ok, extra = '') => { const line = `${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' [' + extra + ']' : ''}`; results.push(line); console.log(line); };
 
@@ -54,9 +59,11 @@ async function tap(sel) {
   if (!await until(find(sel))) throw new Error('nothing to tap: ' + sel);
   await js(`${find(sel)}.scrollIntoView({block:'center'})`);
   await wait(1200);
-  const [x, y, ratio] = await js(`const b=${find(sel)}.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2,devicePixelRatio]`);
-  const m = ui().match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/);
-  sh(`adb shell input tap ${Math.round(Number(m ? m[1] : 0) + x * ratio)} ${Math.round(Number(m ? m[2] : 0) + y * ratio)}`);
+  // a press the page treats as the person's own (history entries and file pickers depend on that)
+  const [x, y] = await js(`const b=${find(sel)}.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  await wait(700);
 }
 function tapText(pattern) {
   const xml = ui();
@@ -97,11 +104,11 @@ async function main() {
   check('still signed in after closing and reopening', back);
 
   // the phone's Back button moves inside the app
-  await press('button[data-act="tab"][data-t="patients"]');
-  const before = await js('return location.href + "|" + JSON.stringify(history.state && history.state.tab)');
+  await tap('button[data-act="tab"][data-t="patients"]');
+  const before = await js('return String(history.state && history.state.tab)');
   sh('adb shell input keyevent KEYCODE_BACK'); await wait(1500);
-  const after = await js('return location.href + "|" + JSON.stringify(history.state && history.state.tab)');
-  check('Back goes to the page before', top().includes(PKG) && before !== after, `${before} -> ${after}`);
+  const after = await js('return String(history.state && history.state.tab)');
+  check('Back goes to the page before', top().includes(PKG) && before === 'patients' && after === 'today', `${before} -> ${after}`);
 
   // saving a backup opens Android's "save" screen and writes the file
   await press('button[data-act="tab"][data-t="reports"]');
@@ -115,7 +122,8 @@ async function main() {
   await wait(4000);
   const files = sh('adb shell ls /sdcard/Download || true');
   const saved = /curative-care-backup/.test(files) && sh('adb shell "cat /sdcard/Download/curative-care-backup-*"').includes('Android Test Person');
-  check('the backup file is saved with the records in it', saved, files.replace(/\s+/g, ' ').slice(0, 160));
+  check('the backup file is saved with the records in it', saved, sh('adb shell ls -l /sdcard/Download || true').replace(/\s+/g, ' ').slice(0, 200));
+  if (!saved) console.log('start of the saved file:', sh('adb shell "head -c 300 /sdcard/Download/curative-care-backup-* || true"'));
   if (!top().includes(PKG)) { start(); await wait(1500); }
 
   // choosing a file (restore from a backup) opens the file picker

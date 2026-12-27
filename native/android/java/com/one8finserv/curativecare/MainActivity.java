@@ -153,6 +153,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** write the sign-in cookie to disk now, so closing the app at once does not lose it */
+        @JavascriptInterface
+        public void flush() {
+            CookieManager.getInstance().flush();
+        }
+
         @JavascriptInterface
         public void print() {
             runOnUiThread(new Runnable() {
