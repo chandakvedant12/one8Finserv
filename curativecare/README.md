@@ -1,11 +1,13 @@
 # Curative Care (online)
 
-`index.html` is the clinic app (the v13 build) with changes made for the online version. Before replacing it
+`index.html` is the clinic app (the v14 build) with changes made for the online version. Before replacing it
 with a newer build, port those changes: a plain build would bring back the sample patients and stop saving to
 the server.
 
 - `cloud.js`: sign-in screens, sync between devices, merging, attached files.
 - `api.php`: owner sign-in and data storage. Data is kept outside the web root when the host allows it.
+- Patient logins: the clinic gives a one-time code from a patient's record. The patient opens `?me`, signs in
+  and chooses a PIN. `api.php` sends a patient only their own data (`project`) and checks each change (`apply_op`).
 - `get/`: download page with the Android app (`CurativeCare.apk`) and Mac app (`CurativeCare.dmg`). Their
   sources and the build that tests them are on the `curative-care-apps` branch, not here.
 - `setup-approval.json`: lets the holder of one setup code create (or reset) the owner login, until it expires.

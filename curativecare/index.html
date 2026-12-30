@@ -734,7 +734,7 @@ const PROG={'ankle-pump':'quad-set','quad-set':'slr','slr':'bridge','heel-slide'
 
 /* WhatsApp templates the clinic sends. {n} patient first name, {c} clinic, {d} date, {t} time. */
 const RMSG={
- code:{en:'Hello {n}, welcome to {c}. Your login code for the exercise app is {k}. Use it with your mobile number {m}. It works once and expires in {h} hours. Please do not share it with anyone.',hi:'नमस्ते {n}, {c} में आपका स्वागत है। व्यायाम ऐप के लिए आपका लॉगिन कोड {k} है। इसे अपने मोबाइल नंबर {m} के साथ इस्तेमाल करें। यह केवल एक बार चलता है और {h} घंटे में समाप्त हो जाता है। कृपया इसे किसी से साझा न करें।',mr:'नमस्कार {n}, {c} मध्ये आपले स्वागत आहे. व्यायाम ॲपसाठी तुमचा लॉगिन कोड {k} आहे. तो तुमच्या मोबाइल नंबर {m} सोबत वापरा. तो फक्त एकदा चालतो आणि {h} तासांत संपतो. कृपया तो कोणालाही सांगू नका.'},
+ code:{en:'Hello {n}, welcome to {c}. Your exercises and visits are here: {l}\nSign in with your mobile number {m} and this code: {k}\nYou then choose your own PIN. The code works once, for {h} hours. Please do not share it with anyone.',hi:'नमस्ते {n}, {c} में आपका स्वागत है। आपके व्यायाम और अपॉइंटमेंट यहाँ हैं: {l}\nअपने मोबाइल नंबर {m} और इस कोड से साइन इन करें: {k}\nफिर आप अपना PIN चुनेंगे। कोड केवल एक बार, {h} घंटे तक चलता है। कृपया इसे किसी से साझा न करें।',mr:'नमस्कार {n}, {c} मध्ये आपले स्वागत आहे. तुमचे व्यायाम आणि अपॉइंटमेंट इथे आहेत: {l}\nतुमचा मोबाइल नंबर {m} आणि हा कोड वापरून साइन इन करा: {k}\nमग तुम्ही स्वतःचा PIN निवडाल. कोड फक्त एकदा, {h} तास चालतो. कृपया तो कोणालाही सांगू नका.'},
  appt:{en:'Hello {n}, this is a reminder of your appointment at {c} on {d} at {t}. Please reply to confirm.',hi:'नमस्ते {n}, {c} में {d} को {t} बजे आपका अपॉइंटमेंट है। कृपया पुष्टि के लिए उत्तर दें।',mr:'नमस्कार {n}, {c} येथे {d} रोजी {t} वाजता तुमची अपॉइंटमेंट आहे. कृपया पुष्टीसाठी उत्तर द्या.'},
  ex:{en:'Hello {n}, this is {c}. We have not seen your exercise log for a few days. Please do today\'s exercises in the app. Message us if anything hurts.',hi:'नमस्ते {n}, यह {c} से संदेश है। पिछले कुछ दिनों से आपके व्यायाम का रिकॉर्ड नहीं दिख रहा। कृपया आज के व्यायाम ऐप में करें। कुछ दर्द करे तो हमें संदेश भेजें।',mr:'नमस्कार {n}, हा {c} कडून संदेश आहे. गेल्या काही दिवसांत तुमच्या व्यायामाची नोंद दिसली नाही. कृपया आजचे व्यायाम अ‍ॅपमध्ये करा. काही दुखत असल्यास आम्हाला संदेश पाठवा.'},
  alert:{en:'Hello {n}, this is {c}. We saw your latest update and would like to check how you are. Please reply when you can.',hi:'नमस्ते {n}, यह {c} से संदेश है। हमने आपका ताज़ा अपडेट देखा और जानना चाहते हैं कि आप कैसे हैं। कृपया समय मिलने पर उत्तर दें।',mr:'नमस्कार {n}, हा {c} कडून संदेश आहे. आम्ही तुमचे ताजे अपडेट पाहिले आणि तुम्ही कसे आहात हे जाणून घ्यायचे आहे. कृपया वेळ मिळेल तेव्हा उत्तर द्या.'},
@@ -748,6 +748,7 @@ const RMSG={
 
 /* Patient strings: [English, Hindi, Marathi]. Marathi and Hindi safety text needs a native-speaker review before real use. */
 const T={
+ again:['Try again','फिर कोशिश करें','पुन्हा प्रयत्न करा'],moreCode:['Too many wrong tries. Ask the clinic for a new code.','बहुत अधिक गलत प्रयास। क्लिनिक से नया कोड माँगें।','खूप चुकीचे प्रयत्न. क्लिनिककडून नवीन कोड मागा.'],tooMany:['You already have 3 requests waiting. The clinic will answer them first.','आपके 3 अनुरोध पहले से लंबित हैं। क्लिनिक पहले उनका जवाब देगा।','तुमच्या 3 विनंत्या आधीच प्रलंबित आहेत. क्लिनिक आधी त्यांना उत्तर देईल.'],notTaken:['That could not be saved. Please check it and try again.','यह सहेजा नहीं जा सका। कृपया जाँचकर फिर कोशिश करें।','हे जतन करता आले नाही. कृपया तपासून पुन्हा प्रयत्न करा.'],signAgain:['Please sign in again.','कृपया फिर से साइन इन करें।','कृपया पुन्हा साइन इन करा.'],
  codeOrPin:['Clinic code or PIN','क्लिनिक कोड या PIN','क्लिनिक कोड किंवा PIN'],signIn:['Sign in','साइन इन करें','साइन इन करा'],
  firstTimeHelp:['First time? Type the code the clinic gave you. Next time, use your PIN.','पहली बार? क्लिनिक का दिया हुआ कोड डालें। अगली बार अपना PIN इस्तेमाल करें।','पहिल्यांदा? क्लिनिकने दिलेला कोड टाका. पुढच्या वेळी तुमचा PIN वापरा.'],
  noCodeHelp:['No code, or forgot your PIN? Ask the clinic reception for a new code.','कोड नहीं है या PIN भूल गए? क्लिनिक रिसेप्शन से नया कोड माँगें।','कोड नाही किंवा PIN विसरलात? क्लिनिक रिसेप्शनकडून नवीन कोड मागा.'],
@@ -2027,6 +2028,132 @@ const BOX=[['rect',122,160,26,19]],LROLL=[['circle',56,112,5]];
 ['kneel-hold-tall',['Tall half-kneeling hold','एक घुटने पर सीधे रुकना','एका गुडघ्यावर ताठ थांबणे'],'kneel','Intermediate','balance',{t:0,ua:4,fa:4},{t:0,ua:90,ul:0.4,fa:90,fl:0.4},1500,4000,0,['core','balance','posture','stability'],'kn',
  ['Kneel on one knee with the other foot in front. Cross the arms and hold the body tall and still, with the stomach braced.','एक घुटने पर बैठें और दूसरा पैर सामने रखें। बांहें क्रॉस करें और पेट कसकर शरीर को सीधा और स्थिर रखें।','एका गुडघ्यावर बसा आणि दुसरा पाय समोर ठेवा. हात आडवे ठेवा आणि पोट घट्ट ठेवून शरीर ताठ आणि स्थिर ठेवा.'],'b','u','pillow',[3,1,30,1,14]],
 ].forEach(r=>N(r,'back'));
+/* v14: isometric holds (push or squeeze without moving) for every muscle group, from the jaw to the toes.
+   Holds that were already in the library are not repeated here: they carry the same tag and show up under the same filter. */
+CA.iso=['Breathe normally and never hold your breath. With high blood pressure or heart disease, ask your physio first. Stop if the pain becomes sharp.','सामान्य सांस लें, सांस कभी न रोकें। उच्च रक्तचाप या हृदय रोग हो तो पहले अपने फ़िज़ियो से पूछें। दर्द तेज़ हो तो रुक जाएं।','सामान्य श्वास घ्या, श्वास कधीही रोखू नका. उच्च रक्तदाब किंवा हृदयविकार असल्यास आधी तुमच्या फिजिओला विचारा. वेदना तीव्र झाल्यास थांबा.'];
+END.is=['Hold the push without any movement, relax slowly, then repeat on the other side.','बिना हिले दबाव बनाए रखें, धीरे से ढीला छोड़ें, फिर दूसरी तरफ़ दोहराएं।','न हलता दाब धरून ठेवा, हळूहळू सैल सोडा, मग दुसऱ्या बाजूने पुन्हा करा.'];
+STA.door=['Stand in a doorway with your feet hip-width apart.','पैरों को कूल्हों की चौड़ाई पर रखकर दरवाज़े की चौखट में खड़े हों।','पाय कुल्ल्यांच्या रुंदीएवढे ठेवून दाराच्या चौकटीत उभे राहा.'];
+QQ.paper=['Sheet of paper','काग़ज़ का पन्ना','कागदाचे पान'];
+QQ.cushion=['Pillow or cushion','तकिया या कुशन','उशी किंवा कुशन'];
+[
+/* ---- head, jaw and neck ---- */
+['head-press-pillow',['Lying head press into the pillow','लेटकर सिर तकिए में दबाना','झोपून डोके उशीत दाबणे'],'lieN','Beginner','strength',{nt:-86},{nt:-92},1200,1500,[['rect',4,150,22,7]],['isometric','neck extensors','head','back of the neck','early stage'],'lie',
+ ['With the chin slightly tucked, press the back of your head straight down into the pillow.','ठुड्डी को थोड़ा अंदर रखकर सिर के पिछले हिस्से को सीधे तकिए में दबाएं।','हनुवटी थोडी आत ठेवून डोक्याचा मागचा भाग सरळ उशीत दाबा.'],'i','n','pillow',[3,10,5,2,14],'neck'],
+['neck-diagonal-iso',['Diagonal head press into the hand','सिर को तिरछा हाथ में दबाना','डोके तिरके हातात दाबणे'],'sitN','Beginner','strength',mk(N0,HFH),mk(N0,mk(HFH,{nt:5})),1200,1500,0,['isometric','sternocleidomastoid','scm','front of the neck','head'],'sit',
+ ['Place your palm on one side of your forehead and press the head forwards and sideways into it.','हथेली को माथे के एक ओर रखें और सिर को आगे और तिरछा उसमें दबाएं।','तळहात कपाळाच्या एका बाजूला ठेवा आणि डोके पुढे व तिरके त्यात दाबा.'],'is','n','none',[3,8,5,2,14],'neck'],
+['chin-fist-iso',['Chin press down into the fist','ठुड्डी को मुट्ठी में नीचे दबाना','हनुवटी मुठीत खाली दाबणे'],'sitN','Beginner','strength',mk(N0,HCH),mk(N0,mk(HCH,{nt:4})),1200,1500,0,['isometric','deep neck flexors','front of the neck','head'],'sit',
+ ['Put your fist under your chin and press the chin gently down into it.','मुट्ठी को ठुड्डी के नीचे रखें और ठुड्डी को हल्के से उसमें नीचे दबाएं।','मूठ हनुवटीखाली ठेवा आणि हनुवटी हलकेच खाली त्यात दाबा.'],'i','n','none',[3,8,5,2,14],'neck'],
+['jaw-open-iso',['Jaw opening press against the fist','मुट्ठी के विरुद्ध जबड़ा खोलना','मुठीविरुद्ध जबडा उघडणे'],'sitN','Beginner','strength',mk(N0,mk(HCH,{nt:-3})),mk(N0,mk(HCH,{nt:-5})),1200,1500,0,['isometric','jaw','tmj','face','head'],'sit',
+ ['Put your fist under your chin and try to open your mouth slowly while the fist stops it.','मुट्ठी को ठुड्डी के नीचे रखें और धीरे से मुंह खोलने की कोशिश करें, मुट्ठी उसे रोके।','मूठ हनुवटीखाली ठेवा आणि हळूच तोंड उघडण्याचा प्रयत्न करा, मूठ त्याला रोखेल.'],'i',['Press lightly. Stop if the jaw clicks painfully or locks.','हल्का दबाव दें। जबड़े में दर्द के साथ आवाज़ आए या वह अटके तो रुक जाएं।','हलका दाब द्या. जबड्यात वेदनेसह आवाज आल्यास किंवा तो अडकल्यास थांबा.'],'none',[2,6,5,2,14],'neck'],
+['shrug-hold',['Shoulder shrug hold','कंधे उचकाकर रोकना','खांदे उचलून धरणे'],'stN','Beginner','strength',{sy:0,ua:2,fa:2},{sy:9,ua:2,fa:2},1400,2600,0,['isometric','upper trapezius','trapezius','top of the shoulder'],'st',
+ ['Lift both shoulders straight up towards your ears and keep them there.','दोनों कंधों को सीधे कानों की ओर उठाएं और वहीं रोकें।','दोन्ही खांदे सरळ कानांकडे उचला आणि तिथेच धरा.'],'r','n','none',[3,8,8,2,14],'neck'],
+/* ---- shoulder, chest and upper back ---- */
+['iso-overhead-press',['Overhead shoulder press hold in a doorway','चौखट में सिर के ऊपर शोल्डर प्रेस रोकना','दाराच्या चौकटीत डोक्यावर शोल्डर प्रेस धरणे'],'stN','Intermediate','strength',{ua:150,fa:184},{ua:155,fa:182},1200,2000,[['rect',84,-2,50,5]],['isometric','shoulder press','deltoid','front of the shoulder'],'door',
+ ['Place both palms under the top of the door frame, or on a low shelf, and press straight up.','दोनों हथेलियां चौखट के ऊपरी हिस्से या नीची शेल्फ़ के नीचे रखें और सीधे ऊपर दबाएं।','दोन्ही तळहात चौकटीच्या वरच्या भागाखाली किंवा खालच्या शेल्फखाली ठेवा आणि सरळ वर दाबा.'],'i','iso','door',[3,8,6,1,14],'shoulder'],
+['iso-side-squeeze',['Elbow squeeze into the side','कोहनी को बगल में दबाना','कोपर कुशीत दाबणे'],'stN','Beginner','strength',{ua:10,fa:92},{ua:4,fa:90},1200,1500,0,['isometric','adduction','pectorals','latissimus','rotator cuff','early stage'],'st',
+ ['Put a rolled towel between your elbow and your side, then squeeze it in with the elbow.','कोहनी और शरीर के बीच लपेटा हुआ तौलिया रखें, फिर उसे कोहनी से अंदर की ओर दबाएं।','कोपर आणि शरीराच्या मध्ये गुंडाळलेला टॉवेल ठेवा, मग तो कोपराने आत दाबा.'],'is','iso','bolster',[3,10,5,2,14],'shoulder'],
+['iso-palm-press',['Palm press in front of the chest','सीने के सामने हथेलियां दबाना','छातीसमोर तळहात एकमेकांत दाबणे'],'sitN','Beginner','strength',{ua:42,fa:122},{ua:47,fa:118},1200,1800,0,['isometric','chest','pectorals','chest press'],'sit',
+ ['Bring your palms together in front of your chest, elbows out, and press them firmly into each other.','सीने के सामने हथेलियां मिलाएं, कोहनियां बाहर रखें और उन्हें एक-दूसरे में मज़बूती से दबाएं।','छातीसमोर तळहात जोडा, कोपरे बाहेर ठेवा आणि ते एकमेकांत घट्ट दाबा.'],'i','iso','none',[3,10,5,2,14],'shoulder'],
+['iso-finger-pull',['Hooked finger pull-apart','उंगलियां फंसाकर बाहर खींचना','बोटे अडकवून बाहेर ओढणे'],'sitN','Beginner','strength',{ua:58,fa:112},{ua:48,fa:104},1200,1800,0,['isometric','rhomboids','rear deltoid','upper back','posture'],'sit',
+ ['Hook the fingers of both hands together in front of your chest and try to pull the elbows apart.','सीने के सामने दोनों हाथों की उंगलियां आपस में फंसाएं और कोहनियों को अलग खींचने की कोशिश करें।','छातीसमोर दोन्ही हातांची बोटे एकमेकांत अडकवा आणि कोपरे वेगळी ओढण्याचा प्रयत्न करा.'],'i','iso','none',[3,10,5,2,14],'shoulder'],
+['iso-table-press-down',['Straight-arm press down on a table','सीधी बांह से मेज़ को नीचे दबाना','सरळ हाताने टेबल खाली दाबणे'],'sitT','Beginner','strength',{ua:52,fa:54,wr:80,fg:8},{ua:50,fa:52,wr:82,fg:6},1200,1500,0,['isometric','latissimus','lats','side of the back'],['Sit facing a table with one arm straight and the palm resting on it.','मेज़ की ओर मुंह करके बैठें, एक बांह सीधी और हथेली मेज़ पर रखें।','टेबलाकडे तोंड करून बसा, एक हात सरळ आणि तळहात टेबलावर ठेवा.'],
+ ['Keep the elbow straight and press the palm down into the table.','कोहनी सीधी रखें और हथेली को मेज़ में नीचे दबाएं।','कोपर सरळ ठेवा आणि तळहात टेबलात खाली दाबा.'],'is','iso','table',[3,10,5,2,14],'shoulder'],
+['iso-wall-reach',['Straight-arm wall push','सीधी बांहों से दीवार धकेलना','सरळ हातांनी भिंत ढकलणे'],'stF','Beginner','strength',{hx:103,ua:90,fa:90},{hx:106,ua:90,fa:90},1200,1800,0,['isometric','serratus anterior','winged shoulder blade','side of the ribs'],'stF',
+ ['With both palms on the wall and the elbows straight, push the wall away so that the shoulder blades spread.','दोनों हथेलियां दीवार पर और कोहनियां सीधी रखकर दीवार को ऐसे धकेलें कि कंधे की हड्डियां फैलें।','दोन्ही तळहात भिंतीवर आणि कोपरे सरळ ठेवून भिंत अशी ढकला की खांद्याची हाडे पसरतील.'],'i','iso','wall',[3,10,5,2,14],'shoulder'],
+['iso-arm-raise-hold',['Arm raise hold at shoulder height','बांह कंधे की ऊंचाई पर रोकना','हात खांद्याच्या उंचीवर धरणे'],'stN','Intermediate','strength',{ua:8,fa:8},{ua:88,fa:88},1800,2800,0,['isometric','supraspinatus','deltoid','rotator cuff'],'st',
+ ['Lift one straight arm forwards and slightly out to shoulder height, thumb up, and keep it still.','एक सीधी बांह को आगे और थोड़ा बाहर कंधे की ऊंचाई तक उठाएं, अंगूठा ऊपर रहे, और स्थिर रखें।','एक सरळ हात पुढे आणि थोडा बाहेर खांद्याच्या उंचीपर्यंत उचला, अंगठा वर, आणि स्थिर धरा.'],'x','sh','none',[3,6,8,1,14],'shoulder'],
+['iso-hands-behind',['Hands lifted behind the back','पीठ के पीछे हाथ उठाकर रोकना','पाठीमागे हात उचलून धरणे'],'stN','Intermediate','strength',{ua:-10,fa:-6},{ua:-34,fa:-32},1500,2200,0,['isometric','rear deltoid','triceps','back of the shoulder','posture'],'st',
+ ['Clasp your hands behind your back, straighten the elbows and lift the hands away from the body.','पीठ के पीछे हाथ मिलाएं, कोहनियां सीधी करें और हाथों को शरीर से दूर उठाएं।','पाठीमागे हात जुळवा, कोपरे सरळ करा आणि हात शरीरापासून दूर उचला.'],'r','sh','none',[3,8,6,1,14],'shoulder'],
+/* ---- upper arm and forearm ---- */
+['iso-biceps-hand',['Elbow bend hold against the other hand','दूसरे हाथ के विरुद्ध कोहनी मोड़कर रोकना','दुसऱ्या हाताविरुद्ध कोपर वाकवून धरणे'],'sitN','Beginner','strength',{ua:8,fa:92},{ua:8,fa:97},1200,1500,0,['isometric','biceps','front of the upper arm','early stage'],'sit',
+ ['Bend the elbow to a right angle, put the other hand on top of the forearm and try to bend further against it.','कोहनी को समकोण तक मोड़ें, दूसरा हाथ अग्रबाहु पर रखें और उसके विरुद्ध और मोड़ने की कोशिश करें।','कोपर काटकोनात वाकवा, दुसरा हात पुढच्या हातावर ठेवा आणि त्याविरुद्ध आणखी वाकवण्याचा प्रयत्न करा.'],'is','iso','none',[3,10,5,2,14],'elbow'],
+['iso-triceps-hand',['Elbow straighten hold against the other hand','दूसरे हाथ के विरुद्ध कोहनी सीधी करके रोकना','दुसऱ्या हाताविरुद्ध कोपर सरळ करून धरणे'],'sitN','Beginner','strength',{ua:8,fa:86},{ua:8,fa:81},1200,1500,0,['isometric','triceps','back of the upper arm','early stage'],'sit',
+ ['Bend the elbow to a right angle, put the other hand under the forearm and try to straighten the elbow against it.','कोहनी को समकोण तक मोड़ें, दूसरा हाथ अग्रबाहु के नीचे रखें और उसके विरुद्ध कोहनी सीधी करने की कोशिश करें।','कोपर काटकोनात वाकवा, दुसरा हात पुढच्या हाताखाली ठेवा आणि त्याविरुद्ध कोपर सरळ करण्याचा प्रयत्न करा.'],'is','iso','none',[3,10,5,2,14],'elbow'],
+['iso-brachioradialis',['Thumb-up elbow bend hold','अंगूठा ऊपर रखकर कोहनी मोड़कर रोकना','अंगठा वर ठेवून कोपर वाकवून धरणे'],'sitN','Beginner','strength',{ua:16,fa:66},{ua:16,fa:71},1200,1500,0,['isometric','brachioradialis','brachialis','forearm','tennis elbow'],'sit',
+ ['With the thumb pointing up, press the thumb side of the wrist up into the palm of the other hand.','अंगूठा ऊपर रखकर कलाई का अंगूठे वाला हिस्सा दूसरे हाथ की हथेली में ऊपर की ओर दबाएं।','अंगठा वर ठेवून मनगटाची अंगठ्याकडची बाजू दुसऱ्या हाताच्या तळव्यात वर दाबा.'],'is','iso','none',[3,10,5,2,14],'elbow'],
+['iso-arm-back-wall',['Straight-arm press back into a wall','सीधी बांह पीछे दीवार में दबाना','सरळ हात मागे भिंतीत दाबणे'],'stW','Beginner','strength',{hx:101,ua:-16,fa:-16},{hx:101,ua:-18,fa:-18},1200,1500,0,['isometric','triceps','rear deltoid','back of the upper arm'],['Stand just in front of a wall with your back to it and your arms straight by your sides.','दीवार के ठीक आगे, उसकी ओर पीठ करके खड़े हों और बांहें बगल में सीधी रखें।','भिंतीच्या अगदी पुढे, तिच्याकडे पाठ करून उभे राहा आणि हात बाजूला सरळ ठेवा.'],
+ ['Keep the elbows straight and press both palms back into the wall.','कोहनियां सीधी रखें और दोनों हथेलियों को पीछे दीवार में दबाएं।','कोपरे सरळ ठेवा आणि दोन्ही तळहात मागे भिंतीत दाबा.'],'i','iso','wall',[3,10,5,2,14],'elbow'],
+/* ---- wrist and hand ---- */
+['iso-wrist-thumb-side',['Wrist press towards the thumb side','कलाई को अंगूठे की ओर दबाना','मनगट अंगठ्याच्या बाजूला दाबणे'],'sitT','Beginner','strength',{wr:92,fg:0},{wr:97,fg:0},1200,1500,0,['isometric','radial deviation','forearm','wrist stability'],'tabP',
+ ['With the thumb up, put the other hand on the thumb side of your hand and press up into it.','अंगूठा ऊपर रखें, दूसरा हाथ अपने हाथ के अंगूठे वाले हिस्से पर रखें और ऊपर की ओर दबाएं।','अंगठा वर ठेवा, दुसरा हात अंगठ्याच्या बाजूवर ठेवा आणि वर दाबा.'],'is','iso','table',[3,10,5,2,14],'wrist'],
+['iso-wrist-little-side',['Wrist press towards the little-finger side','कलाई को छोटी उंगली की ओर दबाना','मनगट करंगळीच्या बाजूला दाबणे'],'sitT','Beginner','strength',{wr:92,fg:0},{wr:87,fg:0},1200,1500,0,['isometric','ulnar deviation','forearm','wrist stability'],'tabP',
+ ['With the thumb up, press the little-finger side of your hand down into the table.','अंगूठा ऊपर रखें और हाथ के छोटी उंगली वाले हिस्से को नीचे मेज़ में दबाएं।','अंगठा वर ठेवा आणि हाताची करंगळीची बाजू खाली टेबलात दाबा.'],'is','iso','table',[3,10,5,2,14],'wrist'],
+['iso-towel-grip',['Towel grip hold','तौलिया मुट्ठी में कसकर रोकना','टॉवेल मुठीत घट्ट धरणे'],'sitT','Beginner','strength',{wr:90,fg:40},{wr:90,fg:110},1200,2000,0,['isometric','grip','finger flexors','forearm'],'tabP',
+ ['Close your hand around a rolled towel and squeeze it as firmly as is comfortable.','लपेटे हुए तौलिए को मुट्ठी में पकड़ें और जितना आराम से हो सके उतना कसकर दबाएं।','गुंडाळलेला टॉवेल मुठीत धरा आणि आरामात जमेल तितका घट्ट दाबा.'],'is','iso','bolster',[3,10,5,2,14],'wrist'],
+['iso-finger-lift',['Finger lift hold against the other hand','दूसरे हाथ के विरुद्ध उंगलियां उठाकर रोकना','दुसऱ्या हाताविरुद्ध बोटे उचलून धरणे'],'sitT','Beginner','strength',{wr:90,fg:0},{wr:90,fg:9},1200,1500,0,['isometric','finger extensors','back of the hand','tennis elbow'],'tabP',
+ ['With the palm down, put the other hand over the backs of your fingers and try to lift them.','हथेली नीचे रखें, दूसरा हाथ उंगलियों के ऊपर रखें और उंगलियां उठाने की कोशिश करें।','तळहात खाली ठेवा, दुसरा हात बोटांवर ठेवा आणि बोटे उचलण्याचा प्रयत्न करा.'],'is','iso','table',[3,10,5,2,14],'wrist'],
+['iso-paper-squeeze',['Paper squeeze between the fingers','उंगलियों के बीच काग़ज़ दबाना','बोटांमध्ये कागद दाबणे'],'sitT','Beginner','strength',{wr:92,fg:6},{wr:92,fg:0},1200,1500,0,['isometric','interossei','small hand muscles','finger control'],'tabP',
+ ['Hold a sheet of paper between two straight fingers and squeeze so that it cannot be pulled out.','दो सीधी उंगलियों के बीच काग़ज़ पकड़ें और ऐसे दबाएं कि वह खींचकर निकल न सके।','दोन सरळ बोटांमध्ये कागद धरा आणि तो ओढून निघणार नाही असा दाबा.'],'is','iso','paper',[2,8,5,2,14],'wrist'],
+['iso-thumb-out',['Thumb push-out hold','अंगूठा बाहर धकेलकर रोकना','अंगठा बाहेर ढकलून धरणे'],'sitT','Beginner','strength',{wr:94,fg:-6},{wr:94,fg:-10},1200,1500,0,['isometric','thumb abductors','thumb','de quervain'],'tabP',
+ ['Put the fingers of the other hand against the side of your thumb and push the thumb out into them.','दूसरे हाथ की उंगलियां अंगूठे के किनारे पर रखें और अंगूठे को उनमें बाहर की ओर धकेलें।','दुसऱ्या हाताची बोटे अंगठ्याच्या बाजूला ठेवा आणि अंगठा त्यांच्यात बाहेर ढकला.'],'is','iso','table',[3,8,5,2,14],'wrist'],
+/* ---- stomach, waist and back ---- */
+['iso-hand-knee',['Hands against the raised knee','उठे घुटने के विरुद्ध हाथ दबाना','उचललेल्या गुडघ्याविरुद्ध हात दाबणे'],'lieK','Beginner','strength',{th:188,sh:92,ft:180,ua:134,fa:134},{th:184,sh:90,ft:180,ua:131,fa:131},1200,1800,0,['isometric','abdominals','stomach','core'],'lieK',
+ ['Lift one knee above the hip, place both hands on the thigh and push the hands and the knee against each other.','एक घुटना कूल्हे के ऊपर उठाएं, दोनों हाथ जांघ पर रखें और हाथों व घुटने को एक-दूसरे के विरुद्ध दबाएं।','एक गुडघा कुल्ल्याच्या वर उचला, दोन्ही हात मांडीवर ठेवा आणि हात व गुडघा एकमेकांविरुद्ध दाबा.'],'is','iso','bed',[3,8,5,2,14],'back'],
+['iso-hand-knee-cross',['Opposite hand and knee press','विपरीत हाथ और घुटने का दबाव','विरुद्ध हात आणि गुडघा दाबणे'],'lieK','Intermediate','strength',{th:188,sh:92,ft:180,th2:196,sh2:96,ft2:180,ua:134,fa:134},{th:184,sh:90,ft:180,th2:192,sh2:94,ft2:180,ua:130,fa:130,t:-85},1200,1800,0,['isometric','obliques','waist','core'],'lieK',
+ ['Lift both knees above the hips, place one hand on the opposite thigh and press them into each other.','दोनों घुटने कूल्हों के ऊपर उठाएं, एक हाथ विपरीत जांघ पर रखें और दोनों को एक-दूसरे में दबाएं।','दोन्ही गुडघे कुल्ल्यांच्या वर उचला, एक हात विरुद्ध मांडीवर ठेवा आणि दोन्ही एकमेकांत दाबा.'],'is','iso','bed',[3,8,5,2,14],'back'],
+['iso-seated-abs',['Seated hand press on the thighs','बैठकर जांघों पर हाथ दबाना','बसून मांड्यांवर हात दाबणे'],'sitN','Beginner','strength',{ua:26,fa:62},{ua:28,fa:58,t:4},1200,1500,0,['isometric','abdominals','stomach','desk'],'sit',
+ ['Place your palms on your thighs, draw the stomach in and press the hands down.','हथेलियां जांघों पर रखें, पेट अंदर खींचें और हाथों को नीचे दबाएं।','तळहात मांड्यांवर ठेवा, पोट आत ओढा आणि हात खाली दाबा.'],'i','iso','chair',[3,10,5,2,14],'back'],
+['iso-side-wall-press',['Standing side press into a wall','खड़े होकर बगल से दीवार दबाना','उभे राहून कुशीने भिंत दाबणे'],'stF','Beginner','strength',{hx:136,ua:28,fa:158},{hx:138,ua:28,fa:158,t:3},1200,1500,0,['isometric','quadratus lumborum','obliques','side of the waist'],['Stand sideways to a wall with the forearm resting on it at elbow height.','दीवार के बगल में खड़े हों और अग्रबाहु को कोहनी की ऊंचाई पर दीवार पर टिकाएं।','भिंतीच्या बाजूला उभे राहा आणि पुढचा हात कोपराच्या उंचीवर भिंतीला टेकवा.'],
+ ['Keep the body straight and press the forearm and the hip into the wall.','शरीर सीधा रखें और अग्रबाहु व कूल्हे को दीवार में दबाएं।','शरीर सरळ ठेवा आणि पुढचा हात व कुल्ला भिंतीत दाबा.'],'is','iso','wall',[3,8,6,2,14],'back'],
+['iso-back-wall-press',['Standing back press into a wall','खड़े होकर पीठ दीवार में दबाना','उभे राहून पाठ भिंतीत दाबणे'],'stW','Beginner','strength',{hx:99,t:-2,th:4,th2:4,sh:4,sh2:4},{hx:98,t:-4,th:4,th2:4,sh:4,sh2:4},1200,1500,0,['isometric','back extensors','erector spinae','posture'],'stW',
+ ['Press your shoulder blades and buttocks evenly back into the wall, chin tucked.','ठुड्डी अंदर रखकर कंधे की हड्डियों और नितंबों को समान रूप से दीवार में दबाएं।','हनुवटी आत ठेवून खांद्याची हाडे आणि नितंब सारखेच भिंतीत दाबा.'],'i','iso','wall',[3,10,5,2,14],'back'],
+['iso-back-bed-press',['Lying arm and heel press into the bed','लेटकर बांहें और एड़ियां बिस्तर में दबाना','झोपून हात आणि टाचा अंथरुणात दाबणे'],'lieN','Beginner','strength',{ua:98,fa:98,ft:172,ft2:172},{ua:93,fa:93,ft:180,ft2:180},1200,1800,0,['isometric','back extensors','erector spinae','buttock','heel press','early stage'],'lie',
+ ['Press both arms and both heels down into the bed as if to lift the hips, without lifting them.','दोनों बांहों और दोनों एड़ियों को बिस्तर में ऐसे दबाएं जैसे कूल्हे उठाने हों, पर उठाएं नहीं।','दोन्ही हात आणि दोन्ही टाचा कुल्ले उचलायचे असल्यासारख्या अंथरुणात दाबा, पण कुल्ले उचलू नका.'],'i','iso','bed',[3,10,5,2,14],'back'],
+['iso-trunk-twist',['Seated twist hold against the knee','बैठकर घुटने के विरुद्ध धड़ घुमाकर रोकना','बसून गुडघ्याविरुद्ध धड वळवून धरणे'],'sitN','Beginner','strength',{ua:34,fa:74},{ua:38,fa:70,t:2},1200,1500,0,['isometric','obliques','trunk rotation','waist'],'sit',
+ ['Put one hand on the outside of the opposite knee and try to turn your body while the knee stops it.','एक हाथ विपरीत घुटने के बाहर रखें और शरीर घुमाने की कोशिश करें, घुटना उसे रोके।','एक हात विरुद्ध गुडघ्याच्या बाहेर ठेवा आणि शरीर वळवण्याचा प्रयत्न करा, गुडघा त्याला रोखेल.'],'is','iso','chair',[3,8,5,2,14],'back'],
+['pelvic-floor-hold',['Pelvic floor squeeze','पेल्विक फ़्लोर कसना','ओटीपोटाच्या तळाचे स्नायू घट्ट करणे'],'lieK','Beginner','strength',{ua:100,fa:100},{ua:100,fa:100,t:-91,th:127,th2:127},1400,2000,0,['isometric','pelvic floor','kegel','after childbirth','bladder control'],'lieK',
+ ['Tighten the muscles you would use to stop passing wind, and lift them up inside.','उन मांसपेशियों को कसें जिनसे आप गैस रोकते हैं और उन्हें अंदर ऊपर की ओर खींचें।','ज्या स्नायूंनी तुम्ही वायू रोखता ते घट्ट करा आणि आत वर ओढा.'],'i',['Breathe normally. Do not practise while passing urine.','सामान्य सांस लें। पेशाब करते समय इसका अभ्यास न करें।','सामान्य श्वास घ्या. लघवी करताना याचा सराव करू नका.'],'bed',[3,10,5,3,14],'back'],
+/* ---- hip, buttock and thigh ---- */
+['iso-knee-squeeze-sit',['Seated knee squeeze on a cushion','बैठकर घुटनों के बीच कुशन दबाना','बसून गुडघ्यांमध्ये उशी दाबणे'],'sitN','Beginner','strength',{dx:9},{dx:3},1200,1500,0,['isometric','adductors','inner thigh','groin'],'sit',
+ ['Put a cushion between your knees and squeeze it with both thighs.','घुटनों के बीच कुशन रखें और दोनों जांघों से उसे दबाएं।','गुडघ्यांमध्ये उशी ठेवा आणि दोन्ही मांड्यांनी ती दाबा.'],'i','iso','cushion',[3,10,5,2,14],'hip'],
+['iso-knee-push-out',['Seated knee push-out against the hands','बैठकर हाथों के विरुद्ध घुटने बाहर धकेलना','बसून हातांविरुद्ध गुडघे बाहेर ढकलणे'],'sitN','Beginner','strength',{ua:42,fa:66,t:8,dx:3},{ua:42,fa:66,t:8,dx:8},1200,1500,0,['isometric','abductors','gluteus medius','outer hip'],'sit',
+ ['Place your hands on the outside of your knees and push the knees out into them.','हाथ घुटनों के बाहर रखें और घुटनों को उनमें बाहर की ओर धकेलें।','हात गुडघ्यांच्या बाहेर ठेवा आणि गुडघे त्यांच्यात बाहेर ढकला.'],'i','iso','chair',[3,10,5,2,14],'hip'],
+['iso-ankle-squeeze',['Seated ankle squeeze (hip turning out)','बैठकर टखने दबाना (कूल्हा बाहर घुमाना)','बसून घोटे दाबणे (कुल्ला बाहेर वळवणे)'],'sitN','Beginner','strength',{sh:4,sh2:-8},{sh:1,sh2:-4},1200,1500,0,['isometric','external rotators','piriformis','deep hip muscles'],'sit',
+ ['Keep the knees apart, put a cushion between your ankles and squeeze it.','घुटने अलग रखें, टखनों के बीच कुशन रखें और उसे दबाएं।','गुडघे वेगळे ठेवा, घोट्यांमध्ये उशी ठेवा आणि ती दाबा.'],'i','hp','cushion',[3,10,5,2,14],'hip'],
+['iso-ankle-push-out',['Seated ankle push-out against a belt (hip turning in)','बैठकर बेल्ट के विरुद्ध टखने बाहर धकेलना (कूल्हा अंदर घुमाना)','बसून पट्ट्याविरुद्ध घोटे बाहेर ढकलणे (कुल्ला आत वळवणे)'],'sitN','Beginner','strength',{sh:2,sh2:-3},{sh:8,sh2:-9},1200,1500,0,['isometric','internal rotators','hip rotation'],'sit',
+ ['Keep the knees together, loop a belt around both ankles and push the feet apart against it.','घुटने साथ रखें, दोनों टखनों पर बेल्ट लगाएं और पंजों को उसके विरुद्ध अलग धकेलें।','गुडघे जवळ ठेवा, दोन्ही घोट्यांभोवती पट्टा लावा आणि पाऊले त्याविरुद्ध वेगळी ढकला.'],'i','hp','towel',[3,10,5,2,14],'hip'],
+['stand-glute-hold',['Standing buttock squeeze','खड़े होकर नितंब कसना','उभे राहून नितंब घट्ट करणे'],'stN','Beginner','strength',{hx:98,t:4},{hx:101,t:-2},1200,1800,0,['isometric','gluteus maximus','buttock','posture'],'st',
+ ['Squeeze both buttocks firmly and stand as tall as you can.','दोनों नितंबों को मज़बूती से कसें और जितना हो सके सीधे खड़े रहें।','दोन्ही नितंब घट्ट दाबा आणि शक्य तितके ताठ उभे राहा.'],'i','iso','none',[3,10,5,3,14],'hip'],
+['stand-heel-press-wall',['Standing heel press back into a wall','खड़े होकर एड़ी पीछे दीवार में दबाना','उभे राहून टाच मागे भिंतीत दाबणे'],'stW','Intermediate','strength',{hx:106,th:-8,sh:-24,ft:70,t:4},{hx:106,th:-9,sh:-26,ft:68,t:5},1200,1500,0,['isometric','heel press','gluteus maximus','hamstring','buttock'],['Stand with your back to a wall, holding a chair in front of you if you need it.','दीवार की ओर पीठ करके खड़े हों, ज़रूरत हो तो आगे कुर्सी पकड़ें।','भिंतीकडे पाठ करून उभे राहा, गरज असल्यास पुढे खुर्ची धरा.'],
+ ['Place one heel against the wall behind you and press it back.','एक एड़ी पीछे दीवार पर रखें और उसे पीछे की ओर दबाएं।','एक टाच मागे भिंतीला लावा आणि ती मागे दाबा.'],'is','iso','wall',[3,10,5,2,14],'hip'],
+['stand-knee-press-front',['Standing knee press forwards into a wall','खड़े होकर घुटना आगे दीवार में दबाना','उभे राहून गुडघा पुढे भिंतीत दाबणे'],'stF','Intermediate','strength',{hx:124,th:52,sh:-14,ft:76,ua:40,fa:130},{hx:125,th:54,sh:-14,ft:76,ua:40,fa:130},1200,1500,0,['isometric','hip flexors','iliopsoas','front of the hip'],['Stand facing a wall with both hands on it for balance.','संतुलन के लिए दोनों हाथ दीवार पर रखकर उसकी ओर मुंह करके खड़े हों।','तोल सांभाळण्यासाठी दोन्ही हात भिंतीवर ठेवून तिच्याकडे तोंड करून उभे राहा.'],
+ ['Lift one knee against a cushion on the wall and press it forwards.','एक घुटना उठाकर दीवार पर रखे कुशन से लगाएं और आगे की ओर दबाएं।','एक गुडघा उचलून भिंतीवरच्या उशीला लावा आणि पुढे दाबा.'],'is','iso','wall',[3,8,5,2,14],'hip'],
+/* ---- knee ---- */
+['iso-crossed-ankles',['Seated crossed-ankle push','बैठकर टखने क्रॉस करके दबाना','बसून घोटे ओलांडून दाबणे'],'sitN','Beginner','strength',{sh:24,ft:112,sh2:32,ft2:118},{sh:28,ft:114,sh2:31,ft2:118},1200,1500,0,['isometric','quadriceps','hamstring','front of thigh','desk'],'sit',
+ ['Cross your ankles. Try to straighten the back leg while the front leg stops it.','टखनों को क्रॉस करें। पीछे वाले पैर को सीधा करने की कोशिश करें, आगे वाला पैर उसे रोके।','घोटे एकमेकांवर ठेवा. मागचा पाय सरळ करण्याचा प्रयत्न करा, पुढचा पाय त्याला रोखेल.'],'is','iso','chair',[3,10,5,2,14],'knee'],
+['iso-heel-back-sofa',['Seated heel press back into the sofa','बैठकर एड़ी पीछे सोफ़े में दबाना','बसून टाच मागे सोफ्यात दाबणे'],'sitN','Beginner','strength',{sh:-14,ft:84},{sh:-18,ft:82},1200,1500,0,['isometric','heel press','hamstring','back of thigh'],'sit',
+ ['Place your heel against the front of a heavy chair or sofa and press it straight back.','एड़ी को भारी कुर्सी या सोफ़े के सामने वाले हिस्से से लगाएं और सीधे पीछे दबाएं।','टाच जड खुर्ची किंवा सोफ्याच्या पुढच्या भागाला लावा आणि सरळ मागे दाबा.'],'is','iso','sofa',[3,10,5,2,14],'knee'],
+['heel-press-towel',['Lying heel press on a rolled towel','लेटकर एड़ी से लपेटा तौलिया दबाना','झोपून टाचेने गुंडाळलेला टॉवेल दाबणे'],'lieS','Beginner','strength',{th:96,sh:96,ft:178},{th:93,sh:97,ft:180},1200,1500,[['rect',156,146,24,11]],['isometric','heel press','quadriceps','hamstring','post surgery','early stage'],'lie',
+ ['Rest your heel on a rolled towel, keep the knee straight and press the heel down into it.','एड़ी को लपेटे हुए तौलिए पर रखें, घुटना सीधा रखें और एड़ी को उसमें नीचे दबाएं।','टाच गुंडाळलेल्या टॉवेलवर ठेवा, गुडघा सरळ ठेवा आणि टाच त्यात खाली दाबा.'],'is','iso','bolster',[3,10,5,3,14],'knee'],
+['thigh-co-contract',['Front and back of thigh squeeze together','जांघ के आगे और पीछे के स्नायु साथ कसना','मांडीचे पुढचे आणि मागचे स्नायू एकत्र घट्ट करणे'],'lieS','Beginner','strength',{th:112,sh:68,ft:118},{th:110,sh:70,ft:120},1200,1500,0,['isometric','quadriceps','hamstring','knee stability','acl'],'lie',
+ ['Bend the knee slightly, press the heel into the bed and tighten the front of the thigh at the same time.','घुटना थोड़ा मोड़ें, एड़ी को बिस्तर में दबाएं और साथ ही जांघ का अगला हिस्सा कसें।','गुडघा थोडा वाकवा, टाच अंथरुणात दाबा आणि त्याच वेळी मांडीचा पुढचा भाग घट्ट करा.'],'is','iso','bed',[3,10,5,2,14],'knee'],
+/* ---- shin, calf and foot ---- */
+['seated-heel-press-floor',['Seated heel press into the floor','बैठकर एड़ियां ज़मीन में दबाना','बसून टाचा जमिनीत दाबणे'],'sitN','Beginner','strength',{ft:90},{ft:97},1200,1500,0,['isometric','heel press','shin','tibialis anterior','heel'],'sit',
+ ['Press both heels straight down into the floor and let the front of the feet go light.','दोनों एड़ियों को सीधे ज़मीन में दबाएं और पंजों के अगले हिस्से को हल्का रहने दें।','दोन्ही टाचा सरळ जमिनीत दाबा आणि पाऊलांचा पुढचा भाग हलका राहू द्या.'],'i','iso','chair',[3,10,5,2,14],'ankle'],
+['seated-forefoot-press',['Seated front-of-foot press into the floor','बैठकर पंजे ज़मीन में दबाना','बसून चवडे जमिनीत दाबणे'],'sitN','Beginner','strength',{sh:-4,ft:90},{sh:-4,ft:84},1200,1500,0,['isometric','soleus','calf','achilles'],'sit',
+ ['Press the balls of both feet into the floor without letting the heels lift.','एड़ियां उठाए बिना दोनों पंजों के अगले हिस्से को ज़मीन में दबाएं।','टाचा न उचलता दोन्ही चवडे जमिनीत दाबा.'],'i','iso','chair',[3,10,5,2,14],'ankle'],
+['heel-squeeze-stand',['Standing heel squeeze','खड़े होकर एड़ियां आपस में दबाना','उभे राहून टाचा एकमेकींत दाबणे'],'stC','Beginner','strength',{dx:7},{dx:1},1200,1500,0,['isometric','tibialis posterior','arch','flat foot','inner calf'],'stS',
+ ['With the heels touching and the toes slightly apart, press the heels firmly into each other.','एड़ियां मिली और पंजे थोड़े अलग रखकर दोनों एड़ियों को एक-दूसरे में मज़बूती से दबाएं।','टाचा जुळलेल्या आणि बोटे थोडी वेगळी ठेवून टाचा एकमेकींत घट्ट दाबा.'],'i','iso','support',[3,10,5,2,14],'ankle'],
+['big-toe-press',['Big toe press into the floor','पैर का अंगूठा ज़मीन में दबाना','पायाचा अंगठा जमिनीत दाबणे'],'sitN','Beginner','strength',{sh:6,ft:90},{sh:6,ft:86},1200,1500,0,['isometric','flexor hallucis','big toe','arch','plantar fasciitis'],'sit',
+ ['Keep the foot flat and press only the big toe down into the floor.','पंजा सपाट रखें और केवल अंगूठे को ज़मीन में दबाएं।','पाऊल सपाट ठेवा आणि फक्त अंगठा जमिनीत दाबा.'],'is','iso','chair',[3,10,5,2,14],'ankle'],
+['toe-lift-hold',['Toe lift hold','पैर की उंगलियां उठाकर रोकना','पायाची बोटे उचलून धरणे'],'sitN','Beginner','strength',{sh:10,ft:92},{sh:10,ft:100},1200,1800,0,['isometric','toe extensors','top of the foot','shin'],'sit',
+ ['Keep the heel and the ball of the foot down, lift all the toes and keep them up.','एड़ी और पंजे का अगला हिस्सा नीचे रखें, सभी उंगलियां उठाएं और ऊपर रोकें।','टाच आणि चवडा खाली ठेवा, सर्व बोटे उचला आणि वर धरा.'],'is','iso','chair',[3,10,5,2,14],'ankle'],
+['toe-curl-hold',['Toe curl hold','पैर की उंगलियां मोड़कर रोकना','पायाची बोटे वळवून धरणे'],'sitN','Beginner','strength',{sh:14,ft:94},{sh:14,ft:82},1200,1800,0,['isometric','toe flexors','sole of the foot','arch','plantar fasciitis'],'sit',
+ ['Curl the toes and press their tips into the floor.','उंगलियां मोड़ें और उनके सिरे ज़मीन में दबाएं।','बोटे वळवा आणि त्यांची टोके जमिनीत दाबा.'],'is','iso','chair',[3,10,5,2,14],'ankle']
+].forEach(r=>N(r.slice(0,17),r[17]));
+/* longer holds of positions that are already drawn */
+[
+['prone-t',['prone-t-hold',['Lying face-down T hold','पेट के बल T स्थिति में रोकना','पालथे झोपून T स्थितीत धरणे'],'Intermediate','strength',{hold:3000},['isometric','middle trapezius','rhomboids','between the shoulder blades'],'pr',['Lift both arms out to the sides, squeeze the shoulder blades and keep the arms up.','दोनों बांहें बगल में उठाएं, कंधे की हड्डियां पास लाएं और बांहें ऊपर रोकें।','दोन्ही हात बाजूला उचला, खांद्याची हाडे जवळ आणा आणि हात वर धरा.'],'r','iso','bed',[3,6,10,1,14]],'shoulder'],
+['prone-y',['prone-y-hold',['Lying face-down Y hold','पेट के बल Y स्थिति में रोकना','पालथे झोपून Y स्थितीत धरणे'],'Intermediate','strength',{hold:3000},['isometric','lower trapezius','shoulder blade'],'pr',['Lift both arms up and out in a Y, thumbs up, and keep them there.','दोनों बांहें Y आकार में ऊपर और बाहर उठाएं, अंगूठे ऊपर, और वहीं रोकें।','दोन्ही हात Y आकारात वर आणि बाहेर उचला, अंगठे वर, आणि तिथेच धरा.'],'r','iso','bed',[3,6,10,1,14]],'shoulder'],
+['wall-pushup',['wall-pushup-hold',['Wall push-up hold','दीवार पर पुश-अप रोकना','भिंतीवर पुश-अप धरणे'],'Intermediate','strength',{hold:3000},['isometric','chest','pectorals','triceps','chest press'],'stF',['Bend the elbows halfway towards the wall and stay there with the body straight.','कोहनियां दीवार की ओर आधी मोड़ें और शरीर सीधा रखकर वहीं रुकें।','कोपरे भिंतीकडे अर्धी वाकवा आणि शरीर सरळ ठेवून तिथेच थांबा.'],'r','iso','wall',[3,5,10,1,14]],'shoulder'],
+['bridge',['bridge-hold',['Bridge hold','ब्रिज में रोकना','ब्रिजमध्ये धरणे'],'Intermediate','strength',{hold:3000},['isometric','gluteus maximus','hamstring','buttock','heel press'],'lieK',['Press the heels down, lift the hips in line with the shoulders and knees, and keep them up.','एड़ियां नीचे दबाएं, कूल्हों को कंधों और घुटनों की सीध में उठाएं और ऊपर रोकें।','टाचा खाली दाबा, कुल्ले खांदे आणि गुडघ्यांच्या रेषेत उचला आणि वर धरा.'],'l','iso','bed',[3,5,15,1,14]],'hip'],
+['seated-ext',['seated-ext-hold',['Seated straight-leg hold','बैठकर पैर सीधा करके रोकना','बसून पाय सरळ करून धरणे'],'Beginner','strength',{hold:3000},['isometric','quadriceps','front of thigh'],'sit',['Straighten one knee fully, tighten the thigh and keep the leg up.','एक घुटना पूरा सीधा करें, जांघ कसें और पैर ऊपर रोकें।','एक गुडघा पूर्ण सरळ करा, मांडी घट्ट करा आणि पाय वर धरा.'],'x','iso','chair',[3,8,10,2,14]],'knee'],
+['mini-squat',['mini-squat-hold',['Mini squat hold','मिनी स्क्वाट में रोकना','मिनी स्क्वॉटमध्ये धरणे'],'Intermediate','strength',{hold:3000},['isometric','quadriceps','buttock','front of thigh'],'stS',['Bend the knees a little, weight on the heels, and stay there.','घुटने थोड़े मोड़ें, वज़न एड़ियों पर रखें और वहीं रुकें।','गुडघे थोडे वाकवा, वजन टाचांवर ठेवा आणि तिथेच थांबा.'],'up','kt','support',[3,5,15,1,14]],'knee'],
+['split-squat',['split-squat-hold',['Split squat hold','स्प्लिट स्क्वाट में रोकना','स्प्लिट स्क्वॉटमध्ये धरणे'],'Advanced','strength',{hold:3000},['isometric','quadriceps','gluteus maximus','single leg'],'stS',['Step one foot forwards, lower halfway and stay there with the front heel down.','एक पैर आगे रखें, आधा नीचे जाएं और आगे की एड़ी नीचे रखकर वहीं रुकें।','एक पाय पुढे ठेवा, अर्धे खाली जा आणि पुढची टाच खाली ठेवून तिथेच थांबा.'],'sd','kt','support',[3,4,15,1,14]],'knee']
+].forEach(r=>NV(r[0],r[1],r[2]));
+/* one filter finds every hold, old and new, whatever its goal */
+const isoIds=['quad-set','wall-sit','supine-ext-iso','supine-flex-iso','scap-squeeze','scap-set','ab-brace','plank','plank-knees','side-plank','side-plank-knees','hollow-hold','incline-plank','supine-arm-hold','prone-heel-squeeze','wall-ball-press','thumb-press-hold'];
+EX.forEach(e=>{if(e.tags.indexOf('isometric')>-1||isoIds.indexOf(e.id)>-1){e.iso=1;if(e.tags.indexOf('isometric')<0)e.tags.push('isometric');e.tags.push('hold')}});
 </script>
 <script>
 (function(){
@@ -2257,8 +2384,8 @@ function alertsFor(p){
     const f=fb[fb.length-1],ex=exById(f.exId);
     add('fb:'+f.date+f.exId,'fb',f.pain>=3?'high':'med',(f.pain>=3?'Sharp pain during ':'Swelling after ')+(ex?ex.name.en:'exercise'),fmt(f.date)+(f.pain>=3&&f.swell?', also reports more swelling':''));
   }
-  if(p.discharged)return out;
-  if(planEnd&&planEnd<t&&planEnd>=addDays(t,-30))add('planend:'+planEnd,'plan','med','Exercise plan has ended','Ended '+fmt(planEnd)+'. Give a new plan, or mark the patient as discharged');
+  if(finished(p))return out;
+  if(planEnd&&planEnd<t&&planEnd>=addDays(t,-30))add('planend:'+planEnd,'plan','med','Exercise plan has ended','Ended '+fmt(planEnd)+'. Give a new plan, or mark their treatment as finished');
   else if(planEnd&&planEnd>=t&&planEnd<=addDays(t,3))add('plansoon:'+planEnd,'plan','med','Exercise plan ends soon','Last day is '+fmt(planEnd));
   const need=p.rx.filter(r=>isRev(r.exId)&&r.start<=addDays(t,-3)&&addDays(r.start,r.days-1)>=t);
   if(need.length){
@@ -2432,7 +2559,7 @@ const figHTML=(id,cls,sty,u)=>'<svg class="fig '+(cls||'')+'" data-ex="'+id+'" d
 const mountAll=root=>(root||document).querySelectorAll('svg[data-ex]').forEach(mountFig);
 
 /* ============ ui state ============ */
-const ui={lf:{region:'',goal:'',level:'',pos:'',eq:'',rev:''},lpage:1,lsel:{},tf:{lang:'hi',st:'pending',q:'',page:1},mode:(/patient/.test(location.hash)?'patient':'staff'),tab:'today',q:'',sel:'p1',rxFor:null,modal:null,style:'3d',user:null,branch:'all',must:false,serr:'',sname:'',pq:'',apF:'upcoming',payMonth:iso(new Date()).slice(0,7),ho:null,pe:null,payF:'',bq:'',billP:null,day:'',prec:false,bbr:'',menu:false,open:{},all:{},panel:null,pf:'act',tl:'all'};
+const ui={lf:{region:'',goal:'',level:'',pos:'',eq:'',rev:''},lpage:1,lsel:{},tf:{lang:'hi',st:'pending',q:'',page:1},mode:(/patient/.test(location.hash)?'patient':'staff'),tab:'today',q:'',sel:'p1',rxFor:null,modal:null,style:'3d',user:null,branch:'all',must:false,serr:'',sname:'',pq:'',apF:'upcoming',payMonth:iso(new Date()).slice(0,7),ho:null,pe:null,payF:'',bq:'',billP:null,day:'',prec:false,bbr:'',menu:false,open:{},all:{},panel:null,pf:'all',tl:'all'};
 const ps={stage:'login',pid:null,mobile:'',err:'',tab:'today',ex:null,lang:'en',offline:false,pain:null,bk:{mode:'Clinic',branch:null,date:null,time:null,resched:null},file:'',fb:null,urg:{},urgSent:null,noteDraft:'',bkOpen:false,just:null,peek:null};
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2800)}
@@ -2509,7 +2636,7 @@ function search(q){
   const w=q.toLowerCase().split(/\s+/).filter(x=>x&&STOP.indexOf(x)<0),f=ui.lf;
   return EX.filter(e=>{
     if(f.region&&e.region!==f.region)return false;
-    if(f.goal&&e.goal!==f.goal)return false;
+    if(f.goal&&(f.goal==='iso'?!e.iso:e.goal!==f.goal))return false;
     if(f.level&&e.level!==f.level)return false;
     if(f.pos&&e.pos.en!==f.pos)return false;
     if(f.eq&&e.eq[0]!==f.eq)return false;
@@ -3034,14 +3161,14 @@ function reminders(){
   });
   if(can('pay')){
     const since=addDays(t,-30);
-    patientsList().filter(p=>pInBr(p)&&!p.discharged&&visitsOf(p.id).some(a=>a.date>=since&&a.status!=='Cancelled')).forEach(p=>{
+    patientsList().filter(p=>pInBr(p)&&!finished(p)&&visitsOf(p.id).some(a=>a.date>=since&&a.status!=='Cancelled')).forEach(p=>{
       const l=ledgerFor(p.id),s=ledgerSum(l),due=r2(s.billed-s.paid),pk=l.filter(x=>x.type==='package').length;
       const kd='due:'+p.id+':'+due+':'+t.slice(0,7),kl='low:'+p.id+':'+pk+':'+s.sessions;
       if(due>0&&!S.rlog[kd])items.push({key:kd,p,kind:'Payment due: '+money(due),text:rmsg('due',p.lang,{n:first(p.name),c:S.clinic.name,a:money(due)})});
       if(pk&&s.sessions<=1&&!S.rlog[kl])items.push({key:kl,p,kind:'Package sessions left: '+s.sessions,text:rmsg('low',p.lang,{n:first(p.name),c:S.clinic.name,s:s.sessions})});
     });
   }
-  if(can('clin'))patientsList().filter(p=>pInBr(p)&&!p.discharged).forEach(p=>{
+  if(can('clin'))patientsList().filter(p=>pInBr(p)&&!finished(p)).forEach(p=>{
     const key='ex:'+p.id+':'+t;if(S.rlog[key])return;
     const act=p.rx.filter(r=>isRev(r.exId)&&r.start<=addDays(t,-1)&&addDays(r.start,r.days-1)>=t);
     if(act.length&&Object.keys(p.done).length&&!anyDone(p,t,true)&&!anyDone(p,addDays(t,-1),true))items.push({key,p,kind:'No exercises logged yesterday or today',text:rmsg('ex',p.lang,{n:first(p.name),c:S.clinic.name})});
@@ -3051,7 +3178,7 @@ function reminders(){
 /* came in the last two months, still in treatment, and nothing is booked */
 function callBack(){
   const t=today();
-  return patientsList().filter(p=>pInBr(p)&&!p.discharged&&!nextOf(p.id)).map(p=>({p,a:lastDone(p.id)})).filter(x=>x.a&&x.a.date>=addDays(t,-60)&&dBetween(x.a.date,t)>=3&&!S.rlog['cb:'+x.p.id+':'+x.a.date]).map(x=>Object.assign(x,{left:Math.max(0,sessLeft(x.p.id)),days:dBetween(x.a.date,t)})).sort((a,b)=>(b.left>0)-(a.left>0)||a.days-b.days);
+  return patientsList().filter(p=>pInBr(p)&&!finished(p)&&!nextOf(p.id)).map(p=>({p,a:lastDone(p.id)})).filter(x=>x.a&&x.a.date>=addDays(t,-60)&&dBetween(x.a.date,t)>=3&&!S.rlog['cb:'+x.p.id+':'+x.a.date]).map(x=>Object.assign(x,{left:Math.max(0,sessLeft(x.p.id)),days:dBetween(x.a.date,t)})).sort((a,b)=>(b.left>0)-(a.left>0)||a.days-b.days);
 }
 /* the first free time on the day someone is waiting for */
 const waitFree=w=>{const b=brById(w.branch),t=today(),now=nowM();return slotsOf(b,w.date).filter(s=>w.date>t||(w.date===t&&s>now)).map(hm).find(x=>!slotClash(w.pid,w.branch,w.date,x))||''};
@@ -3068,11 +3195,11 @@ function needs(){
   if(clin)G.push(needG('notes','Notes to write',mine.filter(a=>a.status==='Done'&&a.doneAt&&a.date>=addDays(t,-14)&&!noteOf(a)&&!S.rlog['nn:'+a.id]).sort((a,b)=>byWhen(b,a)),a=>{const p=pById(a.pid);return todo(p,whenTxt(a),btn('visit',{id:a.id},'Write','sm primary',lab('Write the note',p))+btn('rsent',{key:'nn:'+a.id},'Not needed','sm quiet',lab('No note needed',p)))}));
   if(pay)G.push(needG('bill','Visits to bill',toBill(),a=>{const p=pById(a.pid);return todo(p,whenTxt(a)+', '+(sessLeft(p.id)>0?plur(sessLeft(p.id),'session')+' left':'no package'),btn('visit',{id:a.id},'Bill','sm primary',lab('Bill the visit',p)))}));
   G.push(needG('wait','Waiting for a time',S.wait.filter(w=>inBr(w)&&w.date>=t&&liveP(w)).sort((a,b)=>!waitFree(a)-!waitFree(b)||a.date.localeCompare(b.date)),w=>{const p=pById(w.pid),f=waitFree(w);return todo(p,(f?'<b>'+f+' is free</b> on '+shortDay(w.date):'Wants '+shortDay(w.date)+', still full')+', '+esc(brPub(w.branch))+(w.note?'<br>'+esc(w.note):''),btn('book',{pid:p.id,b:w.branch,d:w.date,t:f,w:w.id},f?'Book '+f:'Other day',f?'sm primary':'sm',lab('Book',p))+btn('waitdel',{id:w.id},'Remove','sm quiet',lab('Remove from the waiting list',p)))}));
-  G.push(needG('call','No next visit',callBack(),x=>todo(x.p,(x.left?'<b>'+plur(x.left,'session')+' left</b>, last came ':'Last came ')+(x.days<14?x.days+' days ago':'on '+fmt(x.a.date)),btn('book',{pid:x.p.id,b:x.a.branch},'Book','sm primary',lab('Book',x.p))+waBtn(x.p,rmsg('back',x.p.lang,{n:first(x.p.name),c:S.clinic.name,d:fmtL(x.a.date,x.p.lang,{day:'numeric',month:'short'})}),'WhatsApp','sm','cb:'+x.p.id+':'+x.a.date))));
+  G.push(needG('call','No next visit',callBack(),x=>todo(x.p,(x.left?'<b>'+plur(x.left,'session')+' left</b>, last came ':'Last came ')+(x.days<14?x.days+' days ago':'on '+fmt(x.a.date)),btn('book',{pid:x.p.id,b:x.a.branch},'Book','sm primary',lab('Book',x.p))+waBtn(x.p,rmsg('back',x.p.lang,{n:first(x.p.name),c:S.clinic.name,d:fmtL(x.a.date,x.p.lang,{day:'numeric',month:'short'})}),'WhatsApp','sm','cb:'+x.p.id+':'+x.a.date)+(can('clin')?btn('fin',{pid:x.p.id},'Finished','sm quiet','aria-label="Mark the treatment of '+esc(x.p.name)+' as finished"'):''))));
   G.push(needG('rem','Messages to send',reminders(),r=>todo(r.p,esc(r.kind),waBtn(r.p,r.text,'WhatsApp','sm primary',r.key)+btn('rsent',{key:r.key},'Mark sent','sm quiet',lab('Mark sent',r.p)))));
   if(clin)G.push(needG('plans','Exercise plans to look at',perP(plans),flagItem,{n:plans.length}));
   if(pay){
-    const dues=patientsList().filter(pInBr).map(p=>{const l=ledgerFor(p.id),s=ledgerSum(l);return {p,due:r2(s.billed-s.paid),left:s.sessions,pk:l.some(x=>x.type==='package')}}).filter(x=>x.due>0||(x.pk&&x.left<=1&&!x.p.discharged)).sort((a,b)=>b.due-a.due);
+    const dues=patientsList().filter(pInBr).map(p=>{const l=ledgerFor(p.id),s=ledgerSum(l);return {p,due:r2(s.billed-s.paid),left:s.sessions,pk:l.some(x=>x.type==='package')}}).filter(x=>x.due>0||(x.pk&&x.left<=1&&!finished(x.p))).sort((a,b)=>b.due-a.due);
     G.push(needG('due','Money due and packages ending',dues,x=>todo(x.p,[x.due>0?money(x.due)+' due':'',x.pk&&x.left<=1?(x.left<1?'no sessions':'1 session')+' left':''].filter(Boolean).join(', '),x.due>0?btn('billpay',{pid:x.p.id},'Take payment','sm',lab('Take payment',x.p)):btn('billpkg',{pid:x.p.id},'Sell a package','sm',lab('Sell a package',x.p)))));
   }
   G.push(needG('canc','Cancelled by patients',mine.filter(a=>a.status==='Cancelled'&&a.byPatient>=addDays(t,-1)&&a.date>=t&&!nextOf(a.pid)).sort(byWhen),a=>{const p=pById(a.pid);return todo(p,whenTxt(a),btn('book',{pid:p.id,b:a.branch},'Book again','sm',lab('Book again',p)))}));
@@ -3397,7 +3524,7 @@ function startNow(pid,bid){
   const p=pById(pid),t=today(),x=visitsOf(pid).filter(a=>a.date===t&&isOpen(a)).sort(byWhen)[0],b=bid||billBranch(p),time=hm(nowM());
   if(x){x.arr=x.arr||Date.now();if(x.status==='Requested'){x.status='Confirmed';swapOld(x)}save();render();openVisit(x.id);return}
   const full=bedsUsed(b,t,time)>=(brById(b).beds||1),a={id:uid('a'),pid,branch:b,date:t,time,mode:'Clinic',status:'Confirmed',note:'',walk:1,arr:Date.now(),by:ui.user,at:Date.now()};
-  S.appts.push(a);if(ui.tab==='today')goDay(t);save();render();openVisit(a.id);if(full)toast('Every bed at '+brPub(b)+' is in use now, so this visit is on top.');
+  delete p.discharged;S.appts.push(a);if(ui.tab==='today')goDay(t);save();render();openVisit(a.id);if(full)toast('Every bed at '+brPub(b)+' is in use now, so this visit is on top.');
 }
 /* a visit from an earlier day that nobody booked: it opens in the panel, to be finished like any other */
 function openRecSession(pid){
@@ -3494,6 +3621,7 @@ function bookGo(){
   if(!d.rep){const c=slotClash(d.pid||'',d.branch,d.date,d.time);if(c)return panelStop('when',c)}
   if(!l.length)return panelStop('opt','There is no free time on those days.');
   if(p.make)p=p.make();
+  delete p.discharged;/* a new booking starts treatment again */
   const a=l.map(x=>({id:uid('a'),pid:p.id,branch:d.branch,date:x.date,time:x.time,mode:d.mode,status:'Confirmed',note:'',by:ui.user,at:Date.now()}));
   a.forEach(x=>S.appts.push(x));if(P.w)S.wait=S.wait.filter(w=>w.id!==P.w);
   P.ok=a.map(x=>x.id);P.err=null;if(ui.tab==='today')goDay(a[0].date);
@@ -3521,8 +3649,21 @@ SCALES.push(
  {k:'berg',n:'Berg Balance Scale',u:'/56',min:0,max:56,dir:1,g:'Hip, ankle and balance',note:'56 = best'});
 
 /* ============ patients ============ */
-const PFS=[['act','In treatment'],['next','No next visit'],['due','Money due'],['out','Discharged'],['all','Everyone']];
-const pfHas={all:()=>true,act:p=>!p.discharged,next:p=>!p.discharged&&!nextOf(p.id),due:p=>dueOf(p.id)>0,out:p=>!!p.discharged};
+/* Who is in treatment is worked out from what happens, so nobody has to keep it up to date. Adding somebody, such as a patient
+   who recovered long ago, does not put them in treatment: a booked visit, a recent visit or package, or a running exercise plan does. */
+const CARE_DAYS=30;
+const finished=p=>!!p.discharged&&!visitsOf(p.id).some(a=>a.status==='Done'?a.date>p.discharged:isOpen(a)&&a.date>=p.discharged&&a.date>=today());
+const dayY=d=>fmt(d,d.slice(0,4)===today().slice(0,4)?undefined:{day:'numeric',month:'short',year:'numeric'});
+const careOf=p=>once('care '+p.id,()=>{
+  const t=today(),from=addDays(t,-CARE_DAYS),z=lastDone(p.id);
+  if(finished(p))return {k:'fin',t:'Treatment finished '+dayY(p.discharged),s:'treatment finished'};
+  if((z&&z.date>=from)||visitsOf(p.id).some(a=>isOpen(a)&&a.date>=from)||ledgerFor(p.id).some(l=>l.type==='package'&&l.date>=from)||p.rx.some(r=>r.start<=t&&addDays(r.start,r.days-1)>=t))return {k:'on',t:'In treatment',s:''};
+  return z?{k:'away',t:'Not in treatment, last came '+dayY(z.date),s:'has not come for '+CARE_DAYS+' days'}:{k:'new',t:'Not in treatment, no visits yet',s:'no visits yet'};
+});
+const inCare=p=>careOf(p).k==='on';
+const careLine=p=>{const c=careOf(p),l=(a,t)=>' <button type="button" class="link" data-act="'+a+'" data-pid="'+p.id+'">'+t+'</button>';return '<b>'+esc(c.t)+'</b>'+(can('clin')?c.k==='fin'?l('finundo','Undo'):l('fin','Mark as finished'):'')};
+const PFS=[['all','Everyone'],['act','In treatment'],['next','No next visit'],['due','Money due'],['out','Not in treatment']];
+const pfHas={all:()=>true,act:inCare,next:p=>inCare(p)&&!nextOf(p.id),due:p=>dueOf(p.id)>0,out:p=>!inCare(p)};
 /* a search looks at everybody, whatever the filter or the branch says */
 const patFound=()=>{const q=ui.pq.trim();return pMatch(q).filter(p=>q||(pInBr(p)&&pfHas[ui.pf](p)))};
 function plistHTML(){
@@ -3530,9 +3671,9 @@ function plistHTML(){
   if(!l.length)return '<p class="empty">'+(ui.pq.trim()?'Nobody matches. '+btn('addpt',{q:ui.pq.trim()},'Add '+ui.pq.trim()+' as a new patient','sm primary'):patientsList().length?'Nobody in this list'+(ui.branch==='all'?'':' at '+esc(brPub(ui.branch)))+'.':'No patients yet. Add the first one, or book a visit for them and they are added on the way.')+'</p>';
   return '<table class="fold pats"><thead><tr><th>Patient</th><th>Sessions</th><th>Last visit</th><th>Next visit</th>'+(pay?'<th class="r">Due</th>':'')+'</tr></thead><tbody>'+l.slice(0,cap).map(p=>{
     const c=card(p.id),z=lastDone(p.id),x=nextOf(p.id),d=pay?dueOf(p.id):0,f=clin?flagsOf(p).length:0;
-    return '<tr><td>'+nameBtn(p)+(f?' <span class="dot red" title="'+plur(f,'red flag')+'">'+f+'</span>':'')+'<br><span class="muted">'+(clin&&p.condition?esc(p.condition):'+91 '+esc(p.mobile))+(ui.branch==='all'?', '+esc(brPub(p.branch)):'')+(p.discharged?', discharged':'')+'</span></td>'+
+    return '<tr><td>'+nameBtn(p)+(f?' <span class="dot red" title="'+plur(f,'red flag')+'">'+f+'</span>':'')+'<br><span class="muted">'+(clin&&p.condition?esc(p.condition):'+91 '+esc(p.mobile))+(ui.branch==='all'?', '+esc(brPub(p.branch)):'')+(inCare(p)?'':', '+careOf(p).s)+'</span></td>'+
      '<td>'+(c.pk?segs(p.id)+'<span class="nowrap">'+c.left+' left</span>':'<span class="muted">Pays per visit</span>')+'</td><td class="nowrap" data-l="Last visit">'+(z?agoTxt(z.date).replace(/^on /,''):'<span class="muted">never</span>')+'</td>'+
-     '<td data-l="Next visit">'+(x?'<button type="button" class="link nowrap" data-act="visit" data-id="'+x.id+'">'+whenShort(x)+'</button>':p.discharged?'<span class="muted">none</span>':btn('book',{pid:p.id},'Book','sm','aria-label="Book a visit for '+esc(p.name)+'"'))+'</td>'+(pay?'<td class="r"'+(d>0?' data-l="Due"':'')+'>'+(d>0?'<b class="owes">'+money(d)+'</b>':'')+'</td>':'')+'</tr>';
+     '<td data-l="Next visit">'+(x?'<button type="button" class="link nowrap" data-act="visit" data-id="'+x.id+'">'+whenShort(x)+'</button>':finished(p)?'<span class="muted">none</span>':btn('book',{pid:p.id},'Book','sm','aria-label="Book a visit for '+esc(p.name)+'"'))+'</td>'+(pay?'<td class="r"'+(d>0?' data-l="Due"':'')+'>'+(d>0?'<b class="owes">'+money(d)+'</b>':'')+'</td>':'')+'</tr>';
   }).join('')+'</tbody></table>'+(l.length>cap?'<div class="row" style="justify-content:center;margin-top:12px">'+btn('needall',{k:'pats'},'Show all '+l.length)+'</div>':'');
 }
 /* the record on show */
@@ -3552,7 +3693,7 @@ function patientFields(p,pre){
   const top=grid(fld('Name','<input name="name" value="'+esc(v.name||'')+'" required autocomplete="off">')+fld('Mobile number, 10 digits','<input name="mobile" inputmode="numeric" maxlength="18" value="'+esc(v.mobile||'')+'" required autocomplete="off">'))+shareBox(v.mobile||'',p);
   const more=grid(fld('Age','<input name="age" type="number" min="1" max="110" value="'+esc(v.age||'')+'">')+fld('Language','<select name="lang">'+LANGS.map(l=>opt(l[0],l[2],l[0]===(v.lang||'en'))).join('')+'</select>')+fld('Home branch','<select name="branch">'+branchOpts(v.branch||defBranch())+'</select>')+fld('Referred by','<input name="ref" value="'+esc(v.ref||'')+'" autocomplete="off">'))+
    (clin?fld('Condition','<input name="condition" value="'+esc(v.condition||'')+'" placeholder="Such as knee osteoarthritis">')+
-    grid(fld('Where it hurts','<select name="area">'+opt('','Not noted',!v.area)+JOINTS.map(k=>opt(k,REG[k][0],v.area===k)).join('')+'</select>')+fld('Side','<select name="side">'+[['','Not noted'],['right','Right'],['left','Left'],['both','Both sides']].map(x=>opt(x[0],x[1],(v.side||'')===x[0])).join('')+'</select>')+(p?fld('Treatment','<select name="state">'+opt('active','In treatment',!p.discharged)+opt('done','Discharged',!!p.discharged)+'</select>'):''))+
+    grid(fld('Where it hurts','<select name="area">'+opt('','Not noted',!v.area)+JOINTS.map(k=>opt(k,REG[k][0],v.area===k)).join('')+'</select>')+fld('Side','<select name="side">'+[['','Not noted'],['right','Right'],['left','Left'],['both','Both sides']].map(x=>opt(x[0],x[1],(v.side||'')===x[0])).join('')+'</select>'))+
     fld('Take care: shown on every visit','<input name="alert" value="'+esc(v.alert||'')+'" placeholder="Such as a pacemaker">')+(p?fld('History','<textarea name="history">'+esc(p.history)+'</textarea>'):''):'');
   /* a name and a number are enough to start. The rest waits, folded away; editing shows all of it. */
   return top+(p?more:'<details class="more"><summary>More about them (you can add this later)</summary><div class="stack" style="margin-top:10px">'+more+'</div></details>');
@@ -3568,7 +3709,7 @@ const openPatientEdit=pid=>openDlg({title:'Edit details',sub:esc(pById(pid).name
 /* ============ one patient, on one page ============ */
 const areaTxt=p=>p.area&&REG[p.area]?(p.side==='both'?'Both sides, ':p.side?p.side[0].toUpperCase()+p.side.slice(1)+' ':'')+(p.side?REG[p.area][0].toLowerCase():REG[p.area][0]):'';
 function recHead(p){
-  const clin=can('clin'),ns=noShows(p.id),uns=unsyncedCount(p),l=[p.age?esc(p.age)+' years':'','<span class="n">+91 '+esc(p.mobile)+'</span>',LNAME[p.lang],esc(brPub(p.branch)),clin?esc(areaTxt(p)):'',p.ref?'Referred by '+esc(p.ref):'',ns?'Missed '+plur(ns,'visit'):'',p.discharged?'<b>Discharged '+fmt(p.discharged)+'</b>':'',clin&&uns?plur(uns,'entry','entries')+' still on their phone':''].filter(Boolean);
+  const clin=can('clin'),ns=noShows(p.id),uns=unsyncedCount(p),l=[p.age?esc(p.age)+' years':'','<span class="n">+91 '+esc(p.mobile)+'</span>',LNAME[p.lang],esc(brPub(p.branch)),clin?esc(areaTxt(p)):'',p.ref?'Referred by '+esc(p.ref):'',ns?'Missed '+plur(ns,'visit'):'',careLine(p),clin&&uns?plur(uns,'entry','entries')+' still on their phone':''].filter(Boolean);
   return '<div class="rhead"><div><h1>'+esc(p.name)+(p.demo?' <span class="tag">Sample</span>':'')+'</h1>'+(clin&&p.condition?'<p class="cond">'+esc(p.condition)+'</p>':'')+'<ul class="facts">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
    '<div class="row">'+(can('appt')?btn('book',{pid:p.id},'Book a visit','primary')+btn('startnow',{pid:p.id},'They are here now'):'')+waBtn(p,'','WhatsApp')+btn('pedit',{pid:p.id},'Edit details')+'</div></div>';
 }
@@ -3700,7 +3841,7 @@ function bodyMap(cur){
 }
 function filterBar(){
   const f=ui.lf,sel=(k,any,opts)=>'<select data-sel="lf-'+k+'" aria-label="'+any+'">'+opt('',any,!f[k])+opts.map(o=>opt(o[0],o[1],f[k]===o[0])).join('')+'</select>';
-  return '<div class="filters">'+sel('goal','Any goal',Object.keys(GOALS).map(k=>[k,GOALS[k]]))+sel('level','Any level',['Beginner','Intermediate','Advanced'].map(x=>[x,x]))+sel('pos','Any position',uniq(EX.map(e=>e.pos.en)).map(x=>[x,x]))+sel('eq','Any equipment',uniq(EX.map(e=>e.eq[0])).sort().map(x=>[x,x]))+sel('rev','Reviewed or not',[['rev','Reviewed'],['unrev','Not reviewed']])+'</div>';
+  return '<div class="filters">'+sel('goal','Any goal',[['iso','Isometric holds']].concat(Object.keys(GOALS).map(k=>[k,GOALS[k]])))+sel('level','Any level',['Beginner','Intermediate','Advanced'].map(x=>[x,x]))+sel('pos','Any position',uniq(EX.map(e=>e.pos.en)).map(x=>[x,x]))+sel('eq','Any equipment',uniq(EX.map(e=>e.eq[0])).sort().map(x=>[x,x]))+sel('rev','Reviewed or not',[['rev','Reviewed'],['unrev','Not reviewed']])+'</div>';
 }
 function resultsHTML(){
   /* the tick boxes are for reviewing in bulk, so they stay away while exercises are being chosen for a patient */
@@ -3723,7 +3864,7 @@ function viewLibrary(){
   const cur=ui.lf.region||'',un=EX.length-S.reviewed.length,row=(k,l,n)=>'<button type="button" data-act="lreg" data-reg="'+k+'" aria-pressed="'+(cur===k)+'">'+l+'<span>'+n+'</span></button>';
   return subNav()+ph('Exercise library',EX.length+' exercises'+(un>0?', '+un+' still to be reviewed. Patients only see an exercise after a physiotherapist has reviewed it.':', all reviewed.'),'<div class="seg" role="group" aria-label="Figures">'+[['3d','3D figures'],['stick','Stick figures']].map(x=>'<button type="button" data-act="fstyle" data-s="'+x[0]+'" aria-pressed="'+(ui.style===x[0])+'">'+x[1]+'</button>').join('')+'</div>')+
    '<div class="lib"><aside class="joints" aria-label="Joint">'+bodyMap(cur)+'<div class="jlist" role="group" aria-label="Joint">'+row('','All joints',EX.length)+JOINTS.map(k=>row(k,REG[k][0],EX.filter(e=>e.region===k).length)).join('')+'</div></aside>'+
-   '<div><input id="q" class="search" type="search" placeholder="Joint, goal or condition" value="'+esc(ui.q)+'" autocomplete="off" aria-label="Search exercises">'+filterBar()+'<div id="results">'+resultsHTML()+'</div>'+
+   '<div><input id="q" class="search" type="search" placeholder="Joint, goal or condition" value="'+esc(ui.q)+'" autocomplete="off" aria-label="Search exercises"><div class="opts" role="group" aria-label="Quick filter" style="margin-top:12px">'+pill('lfiso',{},'Isometric holds',ui.lf.goal==='iso',String(EX.filter(e=>e.iso&&(!cur||e.region===cur)).length))+'</div>'+filterBar()+'<div id="results">'+resultsHTML()+'</div>'+
    '<p class="muted small" style="margin-top:26px;max-width:70ch">All exercises are AI-drafted and need a physiotherapist\'s review. Hindi and Marathi text reaches patients only after it is approved under Translations; until then they see English. The ones the sample patients use start as reviewed and approved, so you can see how it works.</p></div></div>';
 }
 /* ---- Translations review ---- */
@@ -3992,15 +4133,26 @@ function openMyPw(){
   if(!u.hash){openDlg({title:'Set a password',sub:'From then on, the app asks for it every time it is opened in this browser. If you forget it, there is no way to get it back in this version, so write it down.',form:'mypw',data:{},body:'<div class="form-grid">'+fld('Your name','<input name="name" required autocomplete="name" value="'+esc(u.name==='Owner'?'':u.name)+'">')+fld('Username','<input name="user" required autocapitalize="none" autocomplete="username" value="'+esc(u.user||'')+'">')+'</div>'+pwFld('pw','Password (at least 8 characters)','new-password')+pwFld('pw2','Type it again','new-password')+'<button class="btn primary block" type="submit">Set password</button>'});return}
   openDlg({title:'Change password',form:'mypw',data:{},body:pwFld('cur','Current password','current-password')+pwFld('pw','New password (at least 8 characters)','new-password')+pwFld('pw2','Type the new password again','new-password')+'<button class="btn primary block" type="submit">Save password</button>'});
 }
+/* the server keeps the logins. The clinic only sees whether there is one and when it was last used. */
+const patientLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?me';
+const stamp=s=>{const d=new Date(s*1000),x=iso(d);return x===today()?'today at '+hm(d.getHours()*60+d.getMinutes()):dayY(x)};
 function accessCard(p){
-  return '<section class="sheet"><h3>Patient view</h3><p class="muted small" style="margin:8px 0 14px">Patients cannot sign in on their own phones yet. You can see what their screen would show.</p><div class="row">'+btn('seeapp',{pid:p.id},'See what they see','sm')+'</div></section>';
+  const a=CC.access()[p.id],now=Date.now()/1000,hid=p.rx.filter(r=>addDays(r.start,r.days-1)>=today()&&!isRev(r.exId)).length;
+  const say=!a?'They sign in on their own phone to see their exercises, note their pain and ask for visits. They see only their own record.':
+   a.off?'<b>Switched off.</b> They cannot sign in.':a.pin?'<b>They have a login.</b> Last opened '+stamp(a.seen)+'.':
+   a.dead?'<b>Stopped after too many wrong tries.</b> Give them a new code.':a.exp>now?'<b>Code given '+stamp(a.at)+', not used yet.</b> It works until '+stamp(a.exp).replace(/^today at/,'today,')+'.':'<b>The code ran out before it was used.</b> Give them a new one.';
+  return '<section class="sheet" id="plogin"><h3>Patient login</h3><p class="small" style="margin:8px 0 14px">'+say+'</p>'+(hid?'<p class="note small" style="margin-bottom:14px">'+(hid===1?'1 exercise in their plan is':hid+' exercises in their plan are')+' hidden from them until you mark '+(hid===1?'it':'them')+' as reviewed.</p>':'')+
+   '<div class="row">'+(a&&a.off?btn('pblock',{pid:p.id,off:'0'},'Switch on','sm primary'):btn('pcode',{pid:p.id},a?'Give a new code':'Give them a login',a&&a.pin?'sm':'sm primary'))+btn('seeapp',{pid:p.id},'See what they see','sm')+(a&&!a.off?btn('pblock',{pid:p.id,off:'1'},'Switch off','sm quiet'):'')+'</div></section>';
 }
+const loginFail=e=>{const m={net:'No internet. Try again.',refused:e&&e.code==='no_mobile'?'Add a 10-digit mobile number first.':'The record is not on the server yet. Try again in a moment.'};if(e&&e.kind!=='auth')toast(m[e.kind]||'The server did not answer. Try again.')};
+let coding=false;
 function issueCode(p){
-  const code=randStr(8,CODE_ALPHA);
-  p.login={codeSalt:newSalt(),codeHash:'',codeExp:Date.now()+CODE_HOURS*3600*1000,pinSalt:'',pinHash:'',fails:0,lockUntil:0,blocked:false,by:me().name,at:Date.now()};
-  p.login.codeHash=hashSecret(p.login.codeSalt,code,5000);save();
-  const msg=rmsg('code',p.lang||'en',{n:first(p.name),c:S.clinic.name,k:showCode(code),m:p.mobile,h:CODE_HOURS});
-  openDlg({title:'Login code',sub:esc(p.name)+', +91 '+esc(p.mobile),body:'<p class="code" id="codeshow">'+showCode(code)+'</p><p class="muted">Give it to the patient in person or on WhatsApp. It works once, for '+CODE_HOURS+' hours, and this is the only time you will see it.</p><div class="row">'+waBtn(p,msg,'Send on WhatsApp','primary')+btn('copycode',{k:showCode(code)},'Copy code')+'</div>'});
+  if(coding)return;coding=true;
+  CC.patientCode(p.id).then(code=>{
+    const l=patientLink(),msg=rmsg('code',p.lang||'en',{n:first(p.name),c:S.clinic.name,k:showCode(code),m:p.mobile,h:CODE_HOURS,l});
+    render();
+    openDlg({title:'Login for '+p.name,body:'<p class="code" id="codeshow">'+showCode(code)+'</p><div class="row">'+waBtn(p,msg,'Send on WhatsApp','primary')+btn('copycode',{k:msg},'Copy the message')+'</div><p><b>What they do</b></p><ol class="steps"><li>Open the link in the message: <span style="overflow-wrap:anywhere">'+esc(l)+'</span></li><li>Type their mobile number, '+esc(p.mobile)+', and this code.</li><li>Choose their own PIN. After that, they sign in with the number and the PIN.</li></ol><p class="muted small">The code works once, for '+CODE_HOURS+' hours. This is the only time you will see it. If they lose it or forget their PIN, give them a new one here.</p>'});
+  },loginFail).then(()=>{coding=false});
 }
 /* ============ exercise sheet (print or share) ============ */
 /* the clinic's WhatsApp number, or nothing while it is still the placeholder the app came with */
@@ -4058,7 +4210,7 @@ function pToday(p){
     return '<button type="button" class="prow'+(ok?' fin':'')+'" data-act="pex" data-id="'+r.exId+'" data-n="'+r.perDay+'" data-c="'+Math.min(c,r.perDay)+'"'+(no?' aria-disabled="true"':'')+'><span style="margin:0;color:inherit;min-width:0"><h3>'+esc(nm(exById(r.exId)))+'</h3><span>'+doseLine(r)+'</span><span class="c">'+(no?tr('needNet'):ok?tr('Done'):tr('todayCount',{a:c,b:r.perDay}))+'</span></span>'+figHTML(r.exId)+'</button>';
    }).join('')+'</div>'+
    '<section class="sheet stack" style="gap:12px"><div class="between"><h3>'+tr('weekProg')+'</h3><b class="n">'+weekStats(p).pct+'%</b></div>'+weekRow(p)+'<p>'+(sk?'<b>'+tr('streak',{n:sk})+'.</b> '+(st.did?tr(sk>=7?'msg2':sk>=3?'msg1':'msg0'):tr('streakKeep')):tr('streakStart'))+'</p></section>'+
-   (all?'<p class="muted small">'+tr('saved')+'</p>':'<button type="button" class="btn block" data-act="dlall">'+tr('dlAll')+' ('+kb(totalBytes(list))+')</button>');
+   (CC.patient()?'':all?'<p class="muted small">'+tr('saved')+'</p>':'<button type="button" class="btn block" data-act="dlall">'+tr('dlAll')+' ('+kb(totalBytes(list))+')</button>');
 }
 /* One vertebra for every set due today, beside its exercise. Drawn after layout, because rows grow with the text. */
 function drawSpine(){
@@ -4180,10 +4332,11 @@ function renderStaff(){
 }
 /* draws the page. quiet: only the page behind the panel, so nothing being typed is touched */
 function render(quiet){
-  if(!CC||!CC.ready())return;
+  if(!CC||!(CC.ready()||CC.patient()))return;
   fresh();
   const y=window.scrollY,key=placeKey(document.activeElement);
-  if(!me().id){if(noOwnerPw())ui.user=ownerId();else if(ui.mode==='staff')ui.user=null}
+  if(CC.patient()){ui.mode='patient';ui.user=null}
+  else if(!me().id){if(noOwnerPw())ui.user=ownerId();else if(ui.mode==='staff')ui.user=null}
   document.body.classList.toggle('staffon',ui.mode==='patient'&&!!me().id);
   if(ui.panel&&(ui.mode!=='staff'||!me().id)){flushDraft();ui.panel=null;drawPanel()}
   if(ui.mode==='staff')renderStaff();else renderPatient();
@@ -4335,6 +4488,19 @@ const ACTS={
     let n;try{n=normalize(o)}catch(_){toast('That backup could not be read. Nothing was changed.');return}
     closePanel();setData(n);Object.assign(ui,{sel:null,prec:false,day:'',billP:null});CC.replaceAll();render();toast('Backup restored: '+plur(patientsList().length,'patient')+' and '+plur(S.appts.length,'visit'))},
   backup(){S.lastBackup=today();save();CC.fullCopy(S).then(o=>download('curative-care-backup-'+today()+'.json',JSON.stringify(o),'application/json'),()=>toast('Could not make the backup. Check the internet and try again.'));render()},
+  /* treatment finished: recovered, or not coming back */
+  fin(d){
+    const p=pById(d.pid),n=p?visitsOf(p.id).filter(a=>isOpen(a)&&a.date>=today()).length:0;if(!p||!can('clin'))return;
+    if(n)confirmDlg(p.name+' still has '+plur(n,'visit')+' booked. Cancel '+(n>1?'them':'it')+' and mark the treatment as finished?','fin2',{pid:p.id},'Cancel '+(n>1?'the visits':'the visit')+' and finish');else ACTS.fin2(d)},
+  fin2(d){
+    const p=pById(d.pid),t=today();if(!p||!can('clin'))return;
+    visitsOf(p.id).filter(a=>isOpen(a)&&a.date>=t).forEach(a=>{a.status='Cancelled';a.note='Treatment finished';delete a.arr});
+    p.discharged=t;save();closeModal();render();toast('Treatment finished. Booking a visit starts it again.')},
+  finundo(d){const p=pById(d.pid);if(!p||!can('clin'))return;delete p.discharged;save();render();toast('No longer marked as finished')},
+  lfiso(){ui.lf.goal=ui.lf.goal==='iso'?'':'iso';ui.lpage=1;render()},
+  /* patient logins */
+  pcode(d){const p=pById(d.pid);if(!p||!me().id)return;const a=CC.access()[p.id];if(a&&a.pin&&!d.sure)confirmDlg('Give '+p.name+' a new code? Their old PIN stops working and their phone is signed out.','pcode',{pid:p.id,sure:'1'},'Give a new code');else issueCode(p)},
+  pblock(d){const p=pById(d.pid);if(!p||!me().id)return;CC.patientBlock(p.id,d.off==='1').then(()=>{render();toast(d.off==='1'?'Login switched off. Their phone is signed out.':'Login switched on again')},loginFail)},
   cleardemo(){if(can('admin'))confirmDlg('Remove the sample patients, with their visits and payments? Patients you added yourself stay.','cleardemo2',{},'Remove them')},
   cleardemo2(){if(!can('admin'))return;closePanel();clearDemo();save();closeModal();ui.prec=false;render();toast('The sample patients are gone')},
   /* exercises */
@@ -4359,7 +4525,7 @@ const FORMS={
     const p=pById(f.dataset.pid),m=tidyMob(str('mobile'));if(!p||!me().id)return;
     const e=str('name').length<2?'Type the patient\'s name.':m===p.mobile?'':mobileErr(m,fd.get('share'),p.id);if(e)return sayBad(e);
     Object.assign(p,{name:str('name'),mobile:m,age:str('age'),lang:str('lang')||p.lang,branch:str('branch')||p.branch});extraFields(p,fd);
-    if(can('clin')){p.condition=str('condition');p.history=str('history');if(str('state')==='done')p.discharged=p.discharged||today();else delete p.discharged}
+    if(can('clin')){p.condition=str('condition');p.history=str('history')}
     save();closeModal();render();toast('Details saved')},
   note(f,fd,str){
     if(!can('clin')||!str('S'))return;
@@ -4494,11 +4660,10 @@ document.addEventListener('click',e=>{
   if(a==='trun'){if(S.trOk[d.id])delete S.trOk[d.id][d.l];save();render();toast('Approval withdrawn');return}
   if(a==='setdraft'){S.settings.showDraft=b.checked;save();toast(b.checked?'Patients will now see unapproved translations':'Patients see English until a translation is approved');return}
   if(a==='fstyle'){ui.style=d.s;render();return}
-  if(a==='gostaff'){ui.mode='staff';ui.serr='';stopSpeech();render();return}
+  if(a==='gostaff'){if(CC.patient()){CC.toClinic();return}ui.mode='staff';ui.serr='';stopSpeech();render();return}
   if(a==='gopatient'){ui.mode='patient';ps.stage='login';ps.err='';stopSpeech();render();return}
   if(a==='stedit'){if(can('admin'))openStaffEdit(d.id);return}
-  if(a==='pcode'){const p=pById(d.pid);if(p&&me().id)issueCode(p);return}
-  if(a==='pblock'){const p=pById(d.pid);if(!p||!me().id)return;p.login=p.login||{codeSalt:'',codeHash:'',codeExp:0,pinSalt:'',pinHash:'',fails:0,lockUntil:0};p.login.blocked=!p.login.blocked;save();render();toast(p.login.blocked?'App access blocked':'App access allowed again');return}
+
   if(a==='copycode'){try{navigator.clipboard.writeText(d.k).then(()=>toast('Copied'),()=>toast('Could not copy. Select the code and copy it.'))}catch(_){toast('Could not copy. Select the code and copy it.')}return}
   if(a==='view'){openView(d.id);return}
   if(a==='rx'){if(!can('clin'))return;openRx(d.id);return}
@@ -4568,7 +4733,7 @@ document.addEventListener('click',e=>{
   if(a==='erase2'){closePanel();eraseP(d.pid);save();closeModal();ui.sel=null;ui.prec=false;render();toast('Patient data erased');return}
   if(a==='exp'){doExport(d.w);return}
   /* patient */
-  if(a==='lang'){ps.lang=d.l;stopSpeech();renderPatient();return}
+  if(a==='lang'){ps.lang=d.l;if(CC.patient())CC.lang(d.l);stopSpeech();renderPatient();return}
   if(a==='ptab'){ps.tab=d.t;ps.ex=null;ps.fb=null;ps.bkOpen=false;stopSpeech();renderPatient();window.scrollTo(0,0);return}
   if(a==='pex'){const p=pById(ps.pid);if(ps.offline&&dlList(p).indexOf(d.id)<0){toast(tr('needNetMsg'));return}ps.ex=d.id;renderPatient();window.scrollTo(0,0);return}
   if(a==='pback'){ps.ex=null;ps.fb=null;stopSpeech();renderPatient();window.scrollTo(0,0);return}
@@ -4581,10 +4746,10 @@ document.addEventListener('click',e=>{
     p.done[d2]=p.done[d2]||{};p.done[d2][ps.ex]=(p.done[d2][ps.ex]||0)+1;
     if(ps.offline){p.doneU=p.doneU||{};p.doneU[d2]=p.doneU[d2]||{};p.doneU[d2][ps.ex]=(p.doneU[d2][ps.ex]||0)+1}
     ps.fb={ex:ps.ex,pain:null,diff:null,swell:false};ps.just=ps.ex;stopSpeech();
-    save();toast(ps.offline?tr('savedOff'):tr('savedMsg'));renderPatient();return}
+    save();psend({op:'done',date:d2,ex:ps.ex,n:p.done[d2][ps.ex]});toast(ps.offline?tr('savedOff'):tr('savedMsg'));renderPatient();return}
   if(a==='undid'){
     const p=pById(ps.pid),d2=today(),o=p.done[d2]||{},u=(p.doneU||{})[d2]||{};
-    if(o[ps.ex]>0){o[ps.ex]--;if(!o[ps.ex])delete o[ps.ex];if(u[ps.ex]>0){u[ps.ex]--;if(!u[ps.ex])delete u[ps.ex]}ps.fb=null;save();toast(tr('undone'))}
+    if(o[ps.ex]>0){o[ps.ex]--;if(!o[ps.ex])delete o[ps.ex];if(u[ps.ex]>0){u[ps.ex]--;if(!u[ps.ex])delete u[ps.ex]}ps.fb=null;save();psend({op:'done',date:d2,ex:ps.ex,n:o[ps.ex]||0});toast(tr('undone'))}
     renderPatient();return}
   if(a==='fbpain'){ps.fb.pain=+d.v;renderPatient();return}
   if(a==='fbdiff'){ps.fb.diff=+d.v;renderPatient();return}
@@ -4593,7 +4758,7 @@ document.addEventListener('click',e=>{
     const p=pById(ps.pid),f=ps.fb;
     if(f.pain==null&&f.diff==null&&!f.swell){ps.fb=null;ps.ex=null;renderPatient();window.scrollTo(0,0);return}
     const e={date:today(),exId:f.ex,pain:f.pain==null?0:f.pain,diff:f.diff,swell:f.swell};if(ps.offline)e.u=1;
-    p.fb.push(e);ps.fb=null;ps.ex=null;save();toast(tr('fbThanks'));renderPatient();window.scrollTo(0,0);return}
+    p.fb.push(e);ps.fb=null;ps.ex=null;save();psend({op:'fb',date:e.date,ex:e.exId,pain:e.pain,diff:e.diff,swell:e.swell,ts:Date.now()});toast(tr('fbThanks'));renderPatient();window.scrollTo(0,0);return}
   if(a==='pain'){ps.pain=+d.v;const n=$('#dn');ps.noteDraft=n?n.value:'';renderPatient();return}
   if(a==='bkmode'){ps.bk.mode=d.v;renderPatient();return}
   if(a==='bkbranch'){ps.bk.branch=d.v;ps.bk.date=null;ps.bk.time=null;renderPatient();return}
@@ -4601,7 +4766,7 @@ document.addEventListener('click',e=>{
   if(a==='bktime'){ps.bk.time=d.v;renderPatient();return}
   if(a==='bkre'){const x=S.appts.find(z=>z.id===d.id);ps.bk={mode:x.mode,branch:x.branch,date:null,time:null,resched:x.id};renderPatient();window.scrollTo(0,0);return}
   if(a==='bkcancel'){ps.bk={mode:ps.bk.mode,branch:null,date:null,time:null,resched:null};renderPatient();return}
-  if(a==='apcancel'){if(ps.offline){toast(tr('needNetMsg'));return}const x=S.appts.find(z=>z.id===d.id);x.status='Cancelled';x.note='Cancelled by patient';x.byPatient=today();S.appts.forEach(z=>{if(z.replaces===x.id&&z.status==='Requested')delete z.replaces});save();toast(tr('cancelledMsg'));renderPatient();return}
+  if(a==='apcancel'){if(ps.offline){toast(tr('needNetMsg'));return}const x=S.appts.find(z=>z.id===d.id);x.status='Cancelled';x.note='Cancelled by patient';x.byPatient=today();S.appts.forEach(z=>{if(z.replaces===x.id&&z.status==='Requested')delete z.replaces});save();psend({op:'cancel',appt:x.id});toast(tr('cancelledMsg'));renderPatient();return}
   if(a==='bkgo'){
     if(ps.offline){toast(tr('needNetMsg'));return}
     if(!ps.bk.date||!ps.bk.time){toast(tr('pickBoth'));return}
@@ -4614,14 +4779,15 @@ document.addEventListener('click',e=>{
       if(old.status==='Confirmed'){nw.replaces=old.id;nw.note='Wants to move from '+fmt(old.date)+' '+old.time+'. The old time is kept until you confirm.'}
       else{if(old.replaces)nw.replaces=old.replaces;old.status='Cancelled';old.note='Rescheduled by patient';nw.note='Reschedule request'}}
     S.appts.push(nw);
-    const was=!!ps.bk.resched;
+    const was=!!ps.bk.resched;psend({op:'book',appt:nw.id,branch:nw.branch,date:nw.date,time:nw.time,mode:nw.mode,move:ps.bk.resched||''});
     ps.bk={mode:ps.bk.mode,branch:null,date:null,time:null,resched:null};ps.bkOpen=false;save();toast(tr(was?'reschedSent':'reqSent'));renderPatient();window.scrollTo(0,0);return}
   if(a==='urgsend'){
     const p=pById(ps.pid),items=Object.keys(ps.urg).filter(k=>ps.urg[k]);
     if(!items.length){toast(tr('urgPick'));return}
     const u={ts:Date.now(),date:today(),items};if(ps.offline)u.u=1;
-    p.urgent.push(u);ps.urgSent={emerg:items.indexOf('u5')>-1,queued:!!ps.offline};ps.urg={};save();renderPatient();return}
-  if(a==='delreq'){if(ps.offline){toast(tr('needNetMsg'));return}pById(ps.pid).delReq=true;save();toast(tr('delSent'));renderPatient();return}
+    p.urgent.push(u);ps.urgSent={emerg:items.indexOf('u5')>-1,queued:!!ps.offline};ps.urg={};save();psend({op:'urgent',date:u.date,items,ts:u.ts});renderPatient();return}
+  if(a==='delreq'){if(ps.offline){toast(tr('needNetMsg'));return}pById(ps.pid).delReq=true;save();psend({op:'delreq'});toast(tr('delSent'));renderPatient();return}
+  if(a==='signout'&&CC.patient()){CC.patientOut();return}
   if(a==='signout'){ps.stage='login';ps.pid=null;ps.ex=null;ps.err='';ps.mobile='';ps.tab='today';ps.fb=null;ps.urgSent=null;ps.urg={};ps.file='';ps.fileData=null;stopSpeech();renderPatient();return}
 });
 /* photos are shrunk to keep the browser store small; PDFs are kept as they are, up to 600 KB */
@@ -4658,7 +4824,7 @@ document.addEventListener('change',e=>{
   if(t.id==='df'&&t.files&&t.files[0]){
     const fl=t.files[0];ps.file=fl.name;ps.fileData=null;
     readUpload(fl).then(x=>{if(ps.file===fl.name)ps.fileData=x},()=>{if(ps.file===fl.name)ps.file='';t.value='';toast(tr('fileBig'))});return}
-  if(t.id==='rt'){pById(ps.pid).remindTime=t.value;save();toast(tr('savedMsg'));return}
+  if(t.id==='rt'){pById(ps.pid).remindTime=t.value;save();psend({op:'remind',time:t.value});toast(tr('savedMsg'));return}
   if(t.id==='impf'&&t.files&&t.files[0]){
     const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o&&o.v===2&&o.patients&&o.branches){if(!can('admin'))return;ui.restore=o;confirmDlg('Replace everything here with this backup? It holds '+plur(o.patients.filter(p=>!p.deleted).length,'patient')+' and '+plur((o.appts||[]).length,'visit')+(o.lastBackup?', saved on '+fmt(o.lastBackup,{day:'numeric',month:'short',year:'numeric'}):'')+'. What is saved now, on every device, will be replaced.','restore2',{},'Replace everything')}else toast('That file is not a backup from this app')}catch(err){toast('Could not read that file')}};rd.readAsText(t.files[0]);t.value='';return}
   const sel=t.dataset&&t.dataset.sel;if(!sel)return;
@@ -4841,6 +5007,17 @@ function handleForm(f,sub){
     if(!S.staff.some(y=>y.role==='owner'&&(y.hash||was.free)&&!y.off)){x.role=was.role;x.off=was.off;toast('There must always be at least one active owner who can sign in.');return}
     if(x.id===ui.user&&x.role!=='owner'&&was.role==='owner'&&!S.staff.some(y=>y.id!==x.id&&y.role==='owner'&&(y.hash||was.free)&&!y.off)){x.role='owner';toast('You are the only owner.');return}
     save();closeModal();render();toast('Saved');return}
+  if(k==='plogin'&&CC.patient()){
+    const m=tidyMob(str('mobile')),sec=str('secret');ps.mobile=m;
+    if(m.length!==10){ps.err=tr('badNum');renderPatient();return}
+    if(!sec||ps.wait)return;ps.wait=1;
+    CC.patientLogin(m,sec).then(r=>{if(r){ps.err='';ps.stage='setpin';renderPatient()}},e=>{ps.err=doorErr(e);renderPatient()}).then(()=>{ps.wait=0});return}
+  if(k==='psetpin'&&CC.patient()){
+    const a=str('pin');
+    if(!/^\d{4,6}$/.test(a)||/^(\d)\1+$/.test(a)||'0123456789012'.indexOf(a)>-1||'9876543210987'.indexOf(a)>-1){ps.err=tr('pinWeak');renderPatient();return}
+    if(a!==str('pin2')){ps.err=tr('pinMismatch');renderPatient();return}
+    if(ps.wait)return;ps.wait=1;
+    CC.patientPin(a).then(()=>{},e=>{if(e&&e.kind==='auth')ps.stage='login';ps.err=doorErr(e);renderPatient()}).then(()=>{ps.wait=0});return}
   if(k==='plogin'){
     const m=tidyMob(str('mobile')),sec=str('secret');ps.mobile=m;
     if(m.length!==10){ps.err=tr('badNum');renderPatient();return}
@@ -4874,7 +5051,7 @@ function handleForm(f,sub){
     const L=p.login;L.pinSalt=newSalt();L.pinHash=hashSecret(L.pinSalt,a);L.codeHash='';L.codeSalt='';L.codeExp=0;L.fails=0;
     ps.err='';ps.stage=p.consent?'app':'consent';ps.tab='today';ps.pain=null;ps.noteDraft='';ps.urgSent=null;
     const n=syncPatient(p);save();if(n)toast(tr('syncedMsg',{n}));renderPatient();return}
-  if(k==='pconsent'){pById(ps.pid).consent=true;save();ps.stage='app';renderPatient();return}
+  if(k==='pconsent'){pById(ps.pid).consent=true;save();psend({op:'consent'});ps.stage='app';renderPatient();return}
   if(k==='pdiary'){
     if(ps.pain==null){toast(tr('selPain'));return}
     if(ps.offline&&ps.file){toast(tr('needNetMsg'));return}
@@ -4882,11 +5059,28 @@ function handleForm(f,sub){
     const p=pById(ps.pid),d=today(),note=str('note');
     const ex=p.diary.filter(e=>e.date===d)[0];
     if(ex){ex.pain=ps.pain;ex.note=note;if(ps.offline)ex.u=1}else{const e={date:d,pain:ps.pain,note};if(ps.offline)e.u=1;p.diary.push(e)}
-    if(ps.file){p.uploads.push({date:d,name:ps.file,data:ps.fileData});ps.file='';ps.fileData=null;
+    psend({op:'diary',date:d,pain:ps.pain,note});
+    if(ps.file){if(CC.patient())psend({op:'file',date:d,name:ps.file,data:ps.fileData});p.uploads.push({date:d,name:ps.file,data:CC.patient()?'':ps.fileData});ps.file='';ps.fileData=null;
       if(!save()){p.uploads.pop();save();ps.noteDraft='';toast(tr('fileBig'));renderPatient();return}}
     ps.noteDraft='';save();toast(ps.offline?tr('savedOff'):tr('savedMsg'));renderPatient();return}
 }
+/* the patient's own phone: what they change goes to the server as it happens */
+const psend=o=>{if(CC.patient())CC.patientSend(o)};
+const doorErr=e=>tr(!e?'notTaken':e.kind==='net'?'needNetMsg':e.kind==='auth'?'signAgain':{locked:'lockedMsg',blocked:'blockedMsg',weak_pin:'pinWeak',pin_taken:'pinTaken',wrong:'badLogin'}[e.code]||'notTaken');
+function patientIn(o,again){
+  setData(o);const p=S.patients[0];ui.mode='patient';ui.user=null;
+  if(!again)Object.assign(ps,{peek:null,offline:false,pid:p.id,err:'',lang:CC.lang()||p.lang||'en',stage:p.consent?'app':'consent',tab:'today',ex:null,fb:null,pain:null,noteDraft:'',urg:{},urgSent:null,bkOpen:false,bk:{mode:'Clinic',branch:null,date:null,time:null,resched:null}});
+  else if(ps.ex&&!patientRx(p,today()).some(r=>r.exId===ps.ex)){ps.ex=null;ps.fb=null}
+  render();
+}
+function patientDoor(stage){
+  ui.mode='patient';ui.user=null;Object.assign(ps,{pid:null,ex:null,fb:null,offline:false,lang:CC.lang()||ps.lang||'en'});
+  if(stage==='net'){$('#app').innerHTML=pDoor(tr('needNetMsg'),'','<button type="button" class="btn primary block" id="cc-retry">'+tr('again')+'</button>');return}
+  ps.stage=stage;render();
+}
 const onlineApi={
+  patientIn,patientDoor,say:k=>tr(k),
+  writing:()=>ps.tab==='diary'&&!ps.ex&&ps.stage==='app',
   get:()=>S,set:setData,seed,render:q=>render(q),shell:loginShell,dialog:openDlg,close:closeModal,toast,today,download,
   modalOpen:()=>!!ui.modal,
   busy:()=>!!(ui.modal||ui.panel||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))),

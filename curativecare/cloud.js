@@ -119,6 +119,7 @@ function mergeState(base, mine, theirs) {
   return { state, clashes, receipts, moved };
 }
 
+/* a patient's booking and the clinic's may arrive together: nothing here changes how clinic devices merge */
 if (typeof module === 'object' && module.exports) { module.exports = { merge, mergeState, fixReceipts, stable }; return; }
 
 /* =================== the server =================== */
@@ -127,6 +128,7 @@ const PENDING = 'cc-pending', SETUP_TOKEN = 'cc-setup-token', OLD_DATA = 'curati
 let app = null, ready = false, rev = 0, base = '', key = '', user = '';
 let dirty = false, force = false, pushing = null, pushTimer = 0, pollTimer = 0, retryMs = 4000, polling = false;
 let lastInput = Date.now(), reported = 0, notices = [], installEvent = null;
+let pat = false, access = {};
 const files = new Map();
 
 const el = id => document.getElementById(id);
@@ -142,7 +144,7 @@ async function gzip(text) {
   return new Response(s).blob();
 }
 async function call(body) {
-  if (body.action !== 'status' && body.action !== 'login' && body.action !== 'setup' && lastInput > reported) { body.active = true; reported = lastInput; }
+  if (!pat && body.action !== 'status' && body.action !== 'login' && body.action !== 'setup' && lastInput > reported) { body.active = true; reported = lastInput; }
   const json = JSON.stringify(body), headers = { 'X-CC': '1', 'Content-Type': 'application/json' };
   let payload = json;
   if (json.length > 20000 && window.CompressionStream) { payload = await gzip(json); headers['X-CC-Gzip'] = '1'; }
@@ -254,12 +256,14 @@ async function poll() {
   polling = true;
   try {
     const at = rev, j = await call({ action: 'pull', rev });
+    if (el('plogin') && j.unchanged && await loadAccess() && !app.busy()) app.render();   /* a patient just used their code */
     status('saved');
     /* apply only when nothing is being typed or open, so a form is never wiped under someone's hands */
     if (!j.unchanged && j.state && ready && !dirty && !pushing && rev === at && !app.busy()) {
       base = j.state; rev = j.rev;
       app.set(JSON.parse(j.state));
-      app.render();
+      await loadAccess();
+      app.render(app.busy() ? 1 : undefined);
     }
   } catch (e) {
     if (e.kind === 'auth') sessionEnded();
@@ -354,7 +358,7 @@ function loginScreen() {
   screen('Sign in', 'Your owner login. It is the same on every device.',
     '<form id="cc-login" class="stack">' + fld('Username', 'name="user" required autocapitalize="none" autocomplete="username"') +
     fld('Password', 'name="pw" type="password" required autocomplete="current-password"') + errLine +
-    '<button class="btn primary block" type="submit">Sign in</button></form><p><button type="button" class="link" id="cc-forgot">Forgot the password?</button></p>');
+    '<button class="btn primary block" type="submit">Sign in</button></form><p><button type="button" class="link" id="cc-forgot">Forgot the password?</button></p><p><button type="button" class="link" id="cc-me">I am a patient</button></p>');
 }
 async function setupScreen(reset) {
   let token = lsGet(SETUP_TOKEN);
@@ -378,7 +382,101 @@ function passwordDialog() {
       '<button class="btn primary block" type="submit">Save password</button></form>' });
 }
 
+/* =================== a patient on their own phone =================== */
+/* They get a copy of their own data only. Each change goes to the server as a small message, kept on the
+   phone until it has arrived. Sending the same message twice does no harm. */
+const DOOR = 'cc-door', QUEUE = 'cc-patient-queue', PLANG = 'cc-patient-lang';
+const atPatientDoor = () => /[?&]me\b/.test(location.search) || lsGet(DOOR) === 'me';
+let ptag = '', ppid = '', queue = [], flushing = null, flushTimer = 0, stale = null;
+if (atPatientDoor()) { const m = document.querySelector('link[rel=manifest]'); if (m) m.href = 'patient.webmanifest'; }
+
+async function bootPatient() {
+  pat = true; ready = false;
+  lsSet(DOOR, 'me');
+  try {
+    const j = await call({ action: 'ppull', tag: '' });
+    if (j.signedIn) patientEnter(j); else app.patientDoor('login');
+  } catch (e) { app.patientDoor('net'); }
+}
+function patientEnter(j) {
+  ppid = j.pid; ptag = j.tag; stale = null;
+  queue = [];
+  try { const q = JSON.parse(lsGet(QUEUE) || 'null'); if (q && q.pid === ppid && Array.isArray(q.ops)) queue = q.ops; else lsDel(QUEUE); } catch (e) { lsDel(QUEUE); }
+  app.patientIn(JSON.parse(j.state), false);
+  window.scrollTo(0, 0);
+  clearInterval(pollTimer);
+  pollTimer = setInterval(patientPoll, 30000);
+  if (queue.length) flush();
+}
+function keepQueue() { if (queue.length) lsSet(QUEUE, JSON.stringify({ pid: ppid, ops: queue })); else lsDel(QUEUE); }
+function patientSend(op) { if (!ppid) return; queue.push(op); keepQueue(); flush(); }
+function patientShow() { /* new data waits while something is being written */
+  if (!stale || queue.length || flushing || app.busy() || app.writing()) return;
+  const s = stale; stale = null;
+  app.patientIn(JSON.parse(s), true);
+}
+function flush() {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    try {
+      while (queue.length && ppid) {
+        const ops = queue.slice(0, 20), j = await call({ action: 'psave', tag: ptag, ops });
+        queue.splice(0, ops.length); keepQueue();
+        ptag = j.tag; if (j.state) stale = j.state;
+        (j.refused || []).forEach(r => {
+          const o = ops[r.i] || {};
+          app.toast(app.say(r.why === 'taken' ? 'slotGone' : r.why === 'too_many' && o.op === 'book' ? 'tooMany' : 'notTaken'));
+        });
+      }
+      retryMs = 4000; patientNote('');
+    } catch (e) {
+      if (e.kind === 'auth') { location.reload(); return; }
+      if (e.kind === 'refused') { queue.shift(); keepQueue(); app.toast(app.say('notTaken')); if (queue.length) flushTimer = setTimeout(flush, 500); return; }
+      patientNote(app.say('savedOff'));
+      clearTimeout(flushTimer); flushTimer = setTimeout(flush, retryMs); retryMs = Math.min(retryMs * 2, 60000);
+    } finally { flushing = null; }
+  })().then(patientShow);
+  return flushing;
+}
+function patientNote(text) {
+  if (!text) { status('saved'); return; }
+  status('offline'); el('cc-sync').textContent = text;
+}
+async function patientPoll() {
+  if (!ppid || document.hidden) return;
+  if (queue.length) { flush(); return; }
+  if (flushing || polling) return;
+  polling = true;
+  try {
+    const j = await call({ action: 'ppull', tag: ptag });
+    if (!j.signedIn) { location.reload(); return; }
+    if (!queue.length && !flushing) { ptag = j.tag; if (j.state) stale = j.state; }
+  } catch (e) {} finally { polling = false; }
+  patientShow();
+}
+async function patientLogin(mobile, secret) { const j = await call({ action: 'plogin', mobile, secret }); if (j.setpin) return true; patientEnter(j); return false; }
+async function patientPin(pin) { patientEnter(await call({ action: 'psetpin', pin })); }
+async function patientOut() {
+  if (queue.length) await flush();
+  if (queue.length && !window.confirm(app.say('savedOff'))) return;
+  try { await call({ action: 'plogout' }); } catch (e) { if (e.kind !== 'auth') { app.toast(app.say('needNetMsg')); return; } }
+  ppid = ''; queue = []; lsDel(QUEUE);
+  location.reload();
+}
+
+/* ---- the clinic's side: giving, renewing and switching off a login ---- */
+async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify(access); access = j.access || {}; return JSON.stringify(access) !== was; } catch (e) { return false; } }
+async function patientCode(pid) {
+  if (dirty || pushing) await push();   /* somebody just added must reach the server first */
+  if (dirty) throw { kind: 'net' };
+  const j = await call({ action: 'pcode', pid });
+  access = j.access || {};
+  return j.code;
+}
+async function patientBlock(pid, off) { access = (await call({ action: 'pblock', pid, off })).access || {}; }
+
 async function boot() {
+  if (atPatientDoor()) return bootPatient();
   ready = false;
   screen('Curative Care', 'Connecting…');
   try {
@@ -404,6 +502,7 @@ async function enter(st) {
     push();
   } else app.render();
   window.scrollTo(0, 0);
+  loadAccess().then(c => { if (c && !app.busy()) app.render(); });
   clearInterval(pollTimer);
   pollTimer = setInterval(poll, 8000);
   oldData();
@@ -460,6 +559,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button');
   if (!t || !t.id) return;
   if (t.id === 'cc-retry') boot();
+  else if (t.id === 'cc-me') { lsSet(DOOR, 'me'); location.replace(location.pathname + '?me'); }
   else if (t.id === 'cc-forgot') setupScreen(true);
   else if (t.id === 'cc-copy') {
     try { await navigator.clipboard.writeText(t.dataset.code); app.toast('Copied'); }
@@ -469,9 +569,9 @@ document.addEventListener('click', async e => {
   else if (t.id === 'cc-old-del') { lsDel(OLD_DATA); app.close(); app.toast('Deleted from this device'); }
 });
 ['pointerdown', 'keydown', 'touchstart'].forEach(n => document.addEventListener(n, () => { lastInput = Date.now(); }, { capture: true, passive: true }));
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (dirty) push(); } else poll(); });
-window.addEventListener('focus', poll);
-window.addEventListener('online', () => { if (dirty) push(); else poll(); });
+document.addEventListener('visibilitychange', () => { if (pat) { patientPoll(); return; } if (document.hidden) { if (dirty) push(); } else poll(); });
+window.addEventListener('focus', () => { if (pat) patientPoll(); else poll(); });
+window.addEventListener('online', () => { if (pat) patientPoll(); else if (dirty) push(); else poll(); });
 window.addEventListener('beforeunload', e => { if (ready && (dirty || pushing)) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; const f = el('app'); if (!ready && f && !el('cc-install')) { const d = f.querySelector('.door .sheet'); if (d) d.insertAdjacentHTML('beforeend', installHint()); } });
 
@@ -506,6 +606,11 @@ root.CCCloud = {
     boot();
   },
   ready: () => ready,
+  patient: () => pat,
+  patientSend, patientLogin, patientPin, patientOut, patientCode, patientBlock,
+  access: () => access,
+  lang(l) { if (l) lsSet(PLANG, l); return lsGet(PLANG); },
+  toClinic() { lsDel(DOOR); location.replace(location.pathname); },
   changed,
   signOut,
   changePassword: passwordDialog,
