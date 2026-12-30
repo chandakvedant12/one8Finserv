@@ -243,6 +243,8 @@ function p_end_all($pid) {
     $all = p_sessions();
     foreach ($all as $h => $s) if ($s['pid'] === $pid) unset($all[$h]);
     write_rec('psessions.php', $all);
+    $subs = p_subs();   // and no reminders to phones that are signed out
+    if (isset($subs[$pid])) { unset($subs[$pid]); write_rec('psubs.php', $subs); }
 }
 function load_state() {
     $data = read_rec('data.php', array('rev' => 0, 'state' => null));
@@ -302,7 +304,7 @@ function project($st, $p) {
     $reviewed = get_list($st, 'reviewed');
     $rx = array_filter(get_list($p, 'rx'), function ($r) use ($reviewed) { return in_array($r->exId, $reviewed, true); });
     $ids = array_values(array_unique(array_map(function ($r) { return $r->exId; }, $rx)));
-    $me = pick($p, array('id', 'name', 'mobile', 'lang', 'branch', 'consent', 'delReq', 'remindTime', 'since', 'done'));
+    $me = pick($p, array('id', 'name', 'mobile', 'lang', 'branch', 'consent', 'delReq', 'remindTime', 'remindMore', 'since', 'done'));
     if (!isset($me->done) || !is_object($me->done)) $me->done = new stdClass();
     $me->rx = pick_each($rx, array('exId', 'start', 'days', 'sets', 'reps', 'hold', 'perDay', 'note', 'noteHi', 'noteMr'));
     $me->diary = pick_each(get_list($p, 'diary'), array('date', 'pain', 'note'));
@@ -325,7 +327,7 @@ function project($st, $p) {
     $settings = new stdClass();
     $settings->showDraft = !empty($st->settings->showDraft);
     $s = new stdClass();
-    $s->v = 2; $s->billV7 = 1; $s->branchV11 = 1; $s->v13 = $today;
+    $s->v = 2; $s->billV7 = 1; $s->branchV11 = 1; $s->hoursV15 = 1; $s->v13 = $today;
     $s->clinic = pick($st->clinic, array('name'));
     $s->branches = pick_each(get_list($st, 'branches'), array('id', 'name', 'code', 'whatsapp', 'meet', 'slots', 'days', 'beds', 'mins'));
     $s->hol = pick_each(get_list($st, 'hol'), array('date', 'branch'));
@@ -345,7 +347,7 @@ function p_reply($st, $p, $tag, $more = array()) {
     $view = json_encode(project($st, $p), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($view === false) fail(500, 'damaged');
     $now = md5($view);
-    $data = array('ok' => true, 'signedIn' => true, 'pid' => $p->id, 'tag' => $now) + $more;
+    $data = array('ok' => true, 'signedIn' => true, 'pid' => $p->id, 'tag' => $now) + $more + remind_info();
     if ($now === $tag) $data['unchanged'] = true; else $data['state'] = $view;
     out(200, $data);
 }
@@ -428,9 +430,13 @@ function apply_op($st, $p, $op) {
         return '';
     }
     if ($kind === 'remind') {
-        $time = isset($op['time']) && is_string($op['time']) ? $op['time'] : 'x';
-        if ($time !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) return 'bad';
-        $p->remindTime = $time;
+        $times = isset($op['times']) && is_array($op['times']) ? array_values($op['times']) : (isset($op['time']) && $op['time'] !== '' ? array($op['time']) : array());
+        if (count($times) > 3) return 'bad';
+        foreach ($times as $t) if (!is_string($t) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $t)) return 'bad';
+        $times = array_values(array_unique($times));
+        sort($times);
+        $p->remindTime = $times ? $times[0] : '';
+        $p->remindMore = array_slice($times, 1);
         return '';
     }
     if ($kind === 'consent') { $p->consent = true; return ''; }
@@ -495,6 +501,159 @@ function pin_weak($pin) {
     return !preg_match('/^\d{4,6}$/', $pin) || preg_match('/^(\d)\1+$/', $pin)
         || strpos('0123456789012', $pin) !== false || strpos('9876543210987', $pin) !== false;
 }
+
+/* ---------- exercise reminders ----------
+ * A patient's phone gives us an address at its own notification service (Google, Apple, Mozilla or Microsoft).
+ * At the time they chose, an empty message goes to that address: no name, no exercise, nothing about them.
+ * The words they read are already on their phone. remind.php is run every few minutes by the web host.
+ */
+define('PUSH_CONTACT', 'https://one8finserv.com/curativecare/');
+define('CLOCK_FRESH', 1800);            // without a run for this long, reminders are not promised to anybody
+define('REMIND_LATE', 3600);            // a reminder more than an hour late is not sent
+define('P_DEVICES', 5);
+
+function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+/* only the real notification services, so nobody can make this server call an address of their choice */
+function push_ok($url) {
+    if (!is_string($url) || strlen($url) > 1000 || !preg_match('#^https://([a-z0-9.-]+)/[\x21-\x7e]+$#D', $url, $m)) return false;
+    return (bool) preg_match('/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/', $m[1]);
+}
+/* the clinic's own key for sending, made once and kept with the other records */
+function vapid() {
+    $v = read_rec('vapid.php');
+    if ($v) return $v;
+    if (!function_exists('openssl_pkey_new') || !function_exists('curl_init') || !function_exists('curl_exec')) return null;
+    $k = @openssl_pkey_new(array('private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'));
+    if (!$k || !@openssl_pkey_export($k, $pem)) return null;
+    $d = openssl_pkey_get_details($k);
+    $v = array('pem' => $pem, 'pub' => b64u("\x04" . str_pad($d['ec']['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['ec']['y'], 32, "\0", STR_PAD_LEFT)));
+    write_rec('vapid.php', $v);
+    return $v;
+}
+function vapid_token($v, $url) {
+    static $made = array();   // one for each service is enough for a whole run
+    $u = parse_url($url);
+    if (isset($made[$u['host']])) return $made[$u['host']];
+    $text = b64u('{"typ":"JWT","alg":"ES256"}') . '.' . b64u(json_encode(array('aud' => $u['scheme'] . '://' . $u['host'] . (isset($u['port']) ? ':' . $u['port'] : ''), 'exp' => time() + 43200, 'sub' => PUSH_CONTACT), JSON_UNESCAPED_SLASHES));
+    if (!openssl_sign($text, $der, $v['pem'], OPENSSL_ALGO_SHA256)) return '';
+    // the signature comes as two numbers of varying length and is sent as two of 32 bytes
+    $at = 2; $raw = '';
+    for ($i = 0; $i < 2; $i++) {
+        $n = ord($der[$at + 1]);
+        $raw .= str_pad(ltrim(substr($der, $at + 2, $n), "\0"), 32, "\0", STR_PAD_LEFT);
+        $at += 2 + $n;
+    }
+    return $made[$u['host']] = $text . '.' . b64u($raw);
+}
+/* returns the answer for each address: 201 is accepted, 404 and 410 mean the phone no longer wants them */
+function push_send($v, $urls) {
+    $codes = array();
+    $together = function_exists('curl_multi_exec') && function_exists('curl_multi_init');   // some hosts allow only one at a time
+    foreach (array_chunk(array_values(array_unique($urls)), 20) as $some) {
+        $all = $together ? curl_multi_init() : null; $hs = array();
+        foreach ($some as $url) {
+            $h = curl_init($url);
+            curl_setopt_array($h, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10,
+                CURLOPT_HTTPHEADER => array('Authorization: vapid t=' . vapid_token($v, $url) . ', k=' . $v['pub'], 'TTL: 3600', 'Urgency: high', 'Content-Length: 0', 'Content-Type:', 'Expect:')));
+            if ($together) { curl_multi_add_handle($all, $h); $hs[$url] = $h; continue; }
+            curl_exec($h); $codes[$url] = (int) curl_getinfo($h, CURLINFO_HTTP_CODE); curl_close($h);
+        }
+        if (!$together) continue;
+        do { $state = curl_multi_exec($all, $busy); if ($busy) curl_multi_select($all, 1); } while ($busy && $state === CURLM_OK);
+        foreach ($hs as $url => $h) { $codes[$url] = (int) curl_getinfo($h, CURLINFO_HTTP_CODE); curl_multi_remove_handle($all, $h); curl_close($h); }
+        curl_multi_close($all);
+    }
+    return $codes;
+}
+function p_subs() { return read_rec('psubs.php', array()); }
+/* a phone belongs to one patient at a time */
+function p_unsub($subs, $url) {
+    foreach ($subs as $pid => $s) {
+        $subs[$pid]['devs'] = array_values(array_filter($s['devs'], function ($d) use ($url) { return $d['ep'] !== $url; }));
+        if (!$subs[$pid]['devs']) unset($subs[$pid]);
+    }
+    return $subs;
+}
+function clock_at() { $c = read_rec('clock.php'); return $c ? (int) $c['at'] : 0; }
+function remind_info() {
+    $v = vapid();
+    return array('remind' => array('key' => $v ? $v['pub'] : '', 'clock' => time() - clock_at() < CLOCK_FRESH));
+}
+function remind_times($p) {
+    $l = array_merge(array(isset($p->remindTime) ? $p->remindTime : ''), get_list($p, 'remindMore'));
+    $l = array_values(array_unique(array_filter($l, function ($t) { return is_string($t) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $t); })));
+    sort($l);
+    return array_slice($l, 0, 3);
+}
+/* the same rule as finished() in the app: a visit after that day starts the treatment again */
+function p_finished($st, $p) {
+    if (empty($p->discharged)) return false;
+    $today = clinic_day();
+    foreach (get_list($st, 'appts') as $a) {
+        if ($a->pid !== $p->id) continue;
+        if ($a->status === 'Done' ? $a->date > $p->discharged : ($a->status !== 'Cancelled' && $a->status !== 'No-show' && $a->date >= $p->discharged && $a->date >= $today)) return false;
+    }
+    return true;
+}
+/* are there exercises on this day that they can see and have not finished? */
+function exercises_left($st, $p, $day) {
+    $reviewed = get_list($st, 'reviewed'); $need = array();
+    foreach (get_list($p, 'rx') as $r) {
+        if (!in_array($r->exId, $reviewed, true) || $r->start > $day) continue;
+        if ($day > date('Y-m-d', strtotime($r->start . ' 12:00:00 +' . ((int) $r->days - 1) . ' days'))) continue;
+        $need[$r->exId] = (int) $r->perDay;   // given twice for the same days: the newest one counts
+    }
+    foreach ($need as $ex => $n) if ((isset($p->done->$day->$ex) ? (int) $p->done->$day->$ex : 0) < $n) return true;
+    return false;
+}
+/* the newest reminder that is due now, as a time stamp, or 0 */
+function remind_due($st, $p, $s, $now) {
+    $best = 0;
+    foreach (array(clinic_day(), clinic_day(-1)) as $day) {
+        foreach (remind_times($p) as $t) {
+            $at = (new DateTime($day . ' ' . $t, new DateTimeZone('Asia/Kolkata')))->getTimestamp();
+            if ($at <= $now && $now - $at < REMIND_LATE && $at > $s['from'] && $at > $s['last'] && $at > $best && exercises_left($st, $p, $day)) $best = $at;
+        }
+    }
+    return $best;
+}
+function run_reminders() {
+    $lock = fopen(data_dir() . '/lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) fail(500, 'storage');
+    $now = time();
+    write_rec('clock.php', array('at' => $now));
+    list($data, $st) = load_state();
+    $accounts = read_rec('patients.php', array());
+    $subs = p_subs(); $was = $subs; $go = array();
+    foreach ($subs as $pid => $s) {
+        $p = find_patient($st, (string) $pid);
+        if (!$p || empty($accounts[$pid]) || !empty($accounts[$pid]['off']) || $accounts[$pid]['pin'] === '') { unset($subs[$pid]); continue; }
+        if (empty($p->consent) || p_finished($st, $p)) continue;
+        $at = remind_due($st, $p, $s, $now);
+        if (!$at) continue;
+        $subs[$pid]['last'] = $at;             // noted before sending, so a second run can never send it twice
+        foreach ($s['devs'] as $d) $go[] = $d['ep'];
+    }
+    if ($subs !== $was) write_rec('psubs.php', $subs);
+    flock($lock, LOCK_UN);                     // the clinic can work while the messages go out
+    $v = $go ? vapid() : null;
+    $codes = $v ? push_send($v, $go) : array();
+    // one more try for those the service was too busy for
+    $again = array_keys(array_filter($codes, function ($c) { return $c === 0 || $c === 429 || $c >= 500; }));
+    if ($again) { sleep(2); $codes = push_send($v, $again) + $codes; }
+    $gone = array_keys(array_filter($codes, function ($c) { return $c === 404 || $c === 410; }));
+    if ($gone) {
+        flock($lock, LOCK_EX);
+        $subs = p_subs();
+        foreach ($gone as $url) $subs = p_unsub($subs, $url);
+        write_rec('psubs.php', $subs);
+        flock($lock, LOCK_UN);
+    }
+    $sent = count(array_filter($codes, function ($c) { return $c >= 200 && $c < 300; }));
+    echo 'Reminders checked. Sent: ' . $sent . '. Not accepted: ' . (count($go) - $sent) . ".\n";
+}
+if (defined('CC_TIMER')) { run_reminders(); exit; }
 
 /* ---------- requests ---------- */
 if (server_var('REQUEST_METHOD') === 'GET') {
@@ -562,7 +721,7 @@ if ($action === 'login') {
 }
 
 /* ---------- what a patient's phone may ask for ---------- */
-if (in_array($action, array('plogin', 'psetpin', 'ppull', 'psave', 'plogout'), true)) {
+if (in_array($action, array('plogin', 'psetpin', 'ppull', 'psave', 'plogout', 'psub', 'punsub'), true)) {
     list($data, $st) = load_state();
     $accounts = read_rec('patients.php', array());
 
@@ -637,6 +796,42 @@ if (in_array($action, array('plogin', 'psetpin', 'ppull', 'psave', 'plogout'), t
         p_reply($st, find_patient($st, $s[1]), str_field($req, 'tag'));
     }
     if (!$s) fail(401, 'signed_out');
+    if ($action === 'psub' || $action === 'punsub') {
+        $ep = str_field($req, 'ep');
+        if (!push_ok($ep)) fail(400, 'bad_address');
+        $pid = $s[1];
+        $subs = p_subs();
+        if ($action === 'punsub') {   // only their own phones
+            if (isset($subs[$pid])) {
+                $subs[$pid]['devs'] = array_values(array_filter($subs[$pid]['devs'], function ($d) use ($ep) { return $d['ep'] !== $ep; }));
+                if (!$subs[$pid]['devs']) unset($subs[$pid]);
+                write_rec('psubs.php', $subs);
+            }
+            out(200, array('ok' => true));
+        }
+        $hello = !empty($req['hello']);
+        $mine = isset($subs[$pid]) ? $subs[$pid] : array('from' => time(), 'last' => 0, 'hi' => 0, 'devs' => array());
+        if ($hello && time() - $mine['hi'] < 5) fail(429, 'locked');
+        if ($hello) $mine['hi'] = time();
+        $known = false;
+        foreach ($mine['devs'] as $d) if ($d['ep'] === $ep) $known = true;
+        if (!$known) {
+            $subs = p_unsub($subs, $ep);
+            $mine['devs'][] = array('ep' => $ep, 'at' => time());
+            $mine['devs'] = array_slice($mine['devs'], -P_DEVICES);
+        }
+        $subs[$pid] = $mine;
+        write_rec('psubs.php', $subs);
+        if (!$hello) out(200, array('ok' => true));
+        // the first message proves that it works, before the patient relies on it
+        $v = vapid();
+        flock($lock, LOCK_UN);
+        $code = $v ? current(push_send($v, array($ep))) : 0;
+        if ($code >= 200 && $code < 300) out(200, array('ok' => true));
+        flock($lock, LOCK_EX);
+        write_rec('psubs.php', p_unsub(p_subs(), $ep));
+        fail(502, 'not_sent');
+    }
     // psave
     $ops = isset($req['ops']) && is_array($req['ops']) ? array_values($req['ops']) : array();
     if (!$ops || count($ops) > 50) fail(400, 'bad_request');
@@ -646,6 +841,10 @@ if (in_array($action, array('plogin', 'psetpin', 'ppull', 'psave', 'plogout'), t
     foreach ($ops as $i => $op) {
         $why = is_array($op) ? apply_op($st, $p, $op) : 'bad';
         if ($why !== '') $refused[] = array('i' => $i, 'why' => $why);
+        elseif ($op['op'] === 'remind') {   // a time that has already passed today starts tomorrow
+            $subs = p_subs();
+            if (isset($subs[$s[1]])) { $subs[$s[1]]['from'] = time(); write_rec('psubs.php', $subs); }
+        }
     }
     if (json_encode($st) !== $before) {
         $text = json_encode($st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -705,13 +904,15 @@ if (in_array($action, array('paccess', 'pcode', 'pblock'), true)) {
     }
     $list = new stdClass();
     $kept = $accounts;
+    $subs = p_subs();
     foreach ($accounts as $id => $a) {
         $id = (string) $id;
         if (!find_patient($st, $id)) { unset($kept[$id]); continue; }   // an erased patient has no login
-        $list->$id = array('pin' => $a['pin'] !== '', 'exp' => $a['code'] !== '' ? (int) $a['exp'] : 0, 'off' => !empty($a['off']), 'dead' => !empty($a['dead']), 'at' => (int) $a['at'], 'seen' => (int) $a['seen']);
+        $list->$id = array('pin' => $a['pin'] !== '', 'exp' => $a['code'] !== '' ? (int) $a['exp'] : 0, 'off' => !empty($a['off']), 'dead' => !empty($a['dead']), 'at' => (int) $a['at'], 'seen' => (int) $a['seen'], 'rem' => !empty($subs[$id]['devs']));
     }
     if (count($kept) !== count($accounts)) write_rec('patients.php', $kept);
-    out(200, array('ok' => true, 'access' => $list) + ($action === 'pcode' ? array('code' => $code) : array()));
+    $clock = array('ok' => time() - clock_at() < CLOCK_FRESH, 'at' => clock_at(), 'on' => count($subs), 'file' => __DIR__ . '/remind.php');
+    out(200, array('ok' => true, 'access' => $list, 'clock' => $clock) + ($action === 'pcode' ? array('code' => $code) : array()));
 }
 
 if ($action === 'pull') {

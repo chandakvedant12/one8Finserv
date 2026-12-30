@@ -9,7 +9,7 @@
 /* fields where a clash does not need a person: bookkeeping and time stamps */
 const SILENT = { lastBackup: 1, demo: 1, rlog: 1, told: 1, at: 1, eat: 1, doneAt: 1, arr: 1, by: 1, eby: 1, doneBy: 1, fails: 1, lockUntil: 1, v13: 1 };
 /* counters: the larger number is the right one */
-const MAXED = { seq: 1, done: 1, doneU: 1, lastBackup: 1, demo: 1, billV7: 1, branchV11: 1 };
+const MAXED = { seq: 1, done: 1, doneU: 1, lastBackup: 1, demo: 1, billV7: 1, branchV11: 1, hoursV15: 1 };
 /* lists that only make sense as a whole */
 const ATOMIC = { phases: 1, items: 1, steps: 1, tx: 1, days: 1 };
 /* lists without ids, and what tells two of their entries apart */
@@ -128,7 +128,7 @@ const PENDING = 'cc-pending', SETUP_TOKEN = 'cc-setup-token', OLD_DATA = 'curati
 let app = null, ready = false, rev = 0, base = '', key = '', user = '';
 let dirty = false, force = false, pushing = null, pushTimer = 0, pollTimer = 0, retryMs = 4000, polling = false;
 let lastInput = Date.now(), reported = 0, notices = [], installEvent = null;
-let pat = false, access = {};
+let pat = false, access = {}, clock = null;
 const files = new Map();
 
 const el = id => document.getElementById(id);
@@ -256,7 +256,7 @@ async function poll() {
   polling = true;
   try {
     const at = rev, j = await call({ action: 'pull', rev });
-    if (el('plogin') && j.unchanged && await loadAccess() && !app.busy()) app.render();   /* a patient just used their code */
+    if ((el('plogin') || el('cc-clock')) && j.unchanged && await loadAccess() && !app.busy()) app.render();   /* a patient just used their code */
     status('saved');
     /* apply only when nothing is being typed or open, so a form is never wiped under someone's hands */
     if (!j.unchanged && j.state && ready && !dirty && !pushing && rev === at && !app.busy()) {
@@ -402,8 +402,10 @@ function patientEnter(j) {
   ppid = j.pid; ptag = j.tag; stale = null;
   queue = [];
   try { const q = JSON.parse(lsGet(QUEUE) || 'null'); if (q && q.pid === ppid && Array.isArray(q.ops)) queue = q.ops; else lsDel(QUEUE); } catch (e) { lsDel(QUEUE); }
+  if (j.remind) rem = j.remind;
   app.patientIn(JSON.parse(j.state), false);
   window.scrollTo(0, 0);
+  remindKeep();
   clearInterval(pollTimer);
   pollTimer = setInterval(patientPoll, 30000);
   if (queue.length) flush();
@@ -450,6 +452,7 @@ async function patientPoll() {
   try {
     const j = await call({ action: 'ppull', tag: ptag });
     if (!j.signedIn) { location.reload(); return; }
+    if (j.remind) rem = j.remind;
     if (!queue.length && !flushing) { ptag = j.tag; if (j.state) stale = j.state; }
   } catch (e) {} finally { polling = false; }
   patientShow();
@@ -459,13 +462,68 @@ async function patientPin(pin) { patientEnter(await call({ action: 'psetpin', pi
 async function patientOut() {
   if (queue.length) await flush();
   if (queue.length && !window.confirm(app.say('savedOff'))) return;
+  await remindOff();   /* while still signed in, so the server forgets this phone too */
   try { await call({ action: 'plogout' }); } catch (e) { if (e.kind !== 'auth') { app.toast(app.say('needNetMsg')); return; } }
   ppid = ''; queue = []; lsDel(QUEUE);
   location.reload();
 }
 
+/* ---- reminders on this phone. The phone's own notification service delivers them; sw.js shows them ---- */
+const REMIND = 'cc-remind', ASKED = 'cc-remind-asked';
+let rem = { key: '', clock: false }, said = '';
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !window.CCNative;
+/* on, can, blocked, ios (needs the Home Screen first) or none (only the calendar) */
+function remindState() {
+  if (!rem.key || !rem.clock) return 'none';
+  if (!canPush()) return isIos() && !standalone() ? 'ios' : 'none';
+  if (Notification.permission === 'denied') return 'blocked';
+  return lsGet(REMIND) === ppid && Notification.permission === 'granted' ? 'on' : 'can';
+}
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function remindNote(note) {
+  if (!window.caches) return;
+  try { await (await caches.open('curative-care-note')).put('note.json', new Response(JSON.stringify(note))); } catch (e) {}
+}
+function remindText(title, body) { if (said === title) return; said = title; remindNote({ title, body }); }
+async function remindSub(make) {
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((ok, no) => setTimeout(() => no(new Error('no worker')), 10000))]);
+  let sub = await reg.pushManager.getSubscription();
+  if (!make) return sub;
+  const mine = unb64(rem.key), has = sub && sub.options && sub.options.applicationServerKey;
+  if (sub && has && String(new Uint8Array(has)) !== String(mine)) { await sub.unsubscribe(); sub = null; }
+  return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: mine });
+}
+async function remindOn(note) {
+  try {
+    if (await Notification.requestPermission() !== 'granted') return Notification.permission === 'denied' ? 'blocked' : 'no';
+    await remindNote(note); said = '';
+    const sub = await remindSub(true);
+    await call({ action: 'psub', ep: sub.endpoint, hello: true });
+    lsSet(REMIND, ppid);
+    return 'on';
+  } catch (e) { await remindDrop(); return 'no'; }
+}
+async function remindDrop() {
+  lsDel(REMIND);
+  if (!canPush()) return;
+  try { const s = await remindSub(false); if (s) await s.unsubscribe(); } catch (e) {}
+}
+async function remindOff() {
+  try { const s = canPush() && await remindSub(false); if (s) await call({ action: 'punsub', ep: s.endpoint }); } catch (e) {}
+  await remindDrop();
+}
+/* the service may give this phone a new address, and a new code signs it out, so it is told to the server again at each start */
+async function remindKeep() {
+  const who = lsGet(REMIND);
+  if (!who || !canPush()) return;
+  if (who !== ppid || Notification.permission !== 'granted') { await remindDrop(); return; }
+  if (!rem.key) return;
+  try { const s = await remindSub(true); await call({ action: 'psub', ep: s.endpoint, hello: false }); } catch (e) {}
+}
+
 /* ---- the clinic's side: giving, renewing and switching off a login ---- */
-async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify(access); access = j.access || {}; return JSON.stringify(access) !== was; } catch (e) { return false; } }
+async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify([access, clock && clock.ok, clock && clock.on]); access = j.access || {}; clock = j.clock || null; return JSON.stringify([access, clock && clock.ok, clock && clock.on]) !== was; } catch (e) { return false; } }
 async function patientCode(pid) {
   if (dirty || pushing) await push();   /* somebody just added must reach the server first */
   if (dirty) throw { kind: 'net' };
@@ -491,6 +549,7 @@ async function enter(st) {
   if (window.CCNative && window.CCNative.flush) window.CCNative.flush();
   lsDel(SETUP_TOKEN);
   const j = await call({ action: 'pull', rev: -1 });
+  const older = j.state && !JSON.parse(j.state).hoursV15;   /* saved by an earlier version: the new opening times should reach patients today */
   if (j.state) { app.set(JSON.parse(j.state)); base = j.state; rev = j.rev; }
   else { app.set(app.seed()); base = JSON.stringify(app.get()); rev = j.rev; }
   const pending = await readPending();
@@ -500,7 +559,7 @@ async function enter(st) {
     dirty = true;
     show(res);
     push();
-  } else app.render();
+  } else { app.render(); if (older) changed(); }
   window.scrollTo(0, 0);
   loadAccess().then(c => { if (c && !app.busy()) app.render(); });
   clearInterval(pollTimer);
@@ -609,6 +668,9 @@ root.CCCloud = {
   patient: () => pat,
   patientSend, patientLogin, patientPin, patientOut, patientCode, patientBlock,
   access: () => access,
+  clock: () => clock,
+  remind: remindState, remindOn, remindOff, remindText,
+  remindAsked(v) { if (v) lsSet(ASKED, '1'); return !!lsGet(ASKED); },
   lang(l) { if (l) lsSet(PLANG, l); return lsGet(PLANG); },
   toClinic() { lsDel(DOOR); location.replace(location.pathname); },
   changed,
