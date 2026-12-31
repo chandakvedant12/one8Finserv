@@ -1,6 +1,6 @@
 # Curative Care (online)
 
-`index.html` is the clinic app (the v16 build) with changes made for the online version. Before replacing it
+`index.html` is the clinic app (the v18 build) with changes made for the online version. Before replacing it
 with a newer build, port those changes: a plain build would bring back the sample patients and stop saving to
 the server.
 
@@ -10,6 +10,8 @@ the server.
   and chooses a PIN. `api.php` sends a patient only their own data (`project`) and checks each change (`apply_op`).
 - Exercise reminders: `remind.php` is started by the web host every 5 minutes (a cron job) and sends an empty message to the
   phones of patients who turned reminders on; `sw.js` shows it. `cal.php` makes a calendar file instead.
+- Pull down to refresh is in `cloud.js`. It also loads a newer version of the app when `index.html` has a newer date on the
+  server, so change `index.html` in every update.
 - `get/`: download page with the Android app (`CurativeCare.apk`) and Mac app (`CurativeCare.dmg`). Their
   sources and the build that tests them are on the `curative-care-apps` branch, not here.
 - `setup-approval.json`: lets the holder of one setup code create (or reset) the owner login, until it expires.

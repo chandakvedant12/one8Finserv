@@ -328,6 +328,83 @@ function flushNotices() {
     body: '<ul class="steps">' + lines.slice(0, 20).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (lines.length > 20 ? '<p class="muted">And ' + (lines.length - 20) + ' more.</p>' : '') + '<button type="button" class="btn primary block" data-act="closem">OK</button>' });
 }
 
+/* =================== pull down to refresh =================== */
+/* An installed app has no reload button. Pulling down at the top of a page brings the newest records, or a newer version of the app. */
+const PULL = ['Up to date', 'No connection. Try again.', 'Save what you are typing first, then pull again.'], PULLP = ['pullOk', 'needNetMsg', 'pullType'];
+const typing = () => Array.from(document.querySelectorAll('#app form input, #app form textarea, #app form select')).some(x => x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? Array.from(x.options).some(o => o.defaultSelected) && !(x.selectedOptions[0] || {}).defaultSelected : x.type !== 'hidden' && x.value !== x.defaultValue);
+async function newerApp() {
+  try {
+    const m = Date.parse((await fetch('./', { method: 'HEAD', cache: 'no-store' })).headers.get('Last-Modified') || '');
+    return m > Date.parse(document.lastModified) + 1500;
+  } catch (e) { return false; }
+}
+async function refresh() { /* 0 done, 1 no connection, 2 something is being typed */
+  if (!(pat ? ppid : ready)) { location.reload(); return new Promise(() => {}); } /* the sign-in screens */
+  if (typing()) return 2;
+  const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();
+  try {
+    if (pat) {
+      if (queue.length) { await flush(); if (queue.length) return 1; }
+      const j = await call({ action: 'ppull', tag: ptag });
+      if (!j.signedIn) { location.reload(); return new Promise(() => {}); }
+      if (j.remind) rem = j.remind;
+      if (!queue.length && !flushing) { ptag = j.tag; if (j.state) stale = j.state; }
+      if (typing()) return 2;
+      if (stale && !queue.length && !flushing && !app.busy()) { const s = stale; stale = null; app.patientIn(JSON.parse(s), true); }
+    } else {
+      if (dirty || pushing) { await push(); if (dirty) return 1; }
+      for (let i = 0; polling && i < 100; i++) await new Promise(r => setTimeout(r, 100));
+      const at = rev, j = await call({ action: 'pull', rev });
+      await loadAccess();
+      if (typing()) return 2;
+      if (ready && !dirty && !pushing && !app.busy()) {
+        if (!j.unchanged && j.state && rev === at) { base = j.state; rev = j.rev; app.set(JSON.parse(j.state)); }
+        app.render();
+      }
+      status('saved');
+    }
+    if (await newerApp() && !dirty && !pushing && !typing() && !app.busy()) { location.reload(); return new Promise(() => {}); }
+    return 0;
+  } catch (e) {
+    if (e.kind === 'auth') { if (pat) location.reload(); else sessionEnded(); return new Promise(() => {}); }
+    return 1;
+  }
+}
+(() => {
+  if (navigator.standalone === false) return; /* Safari itself, not the installed app: it has its own */
+  const FAR = 72; let y0 = null, x0 = 0, d = 0, on = false, busy = false, n = null, t = 0;
+  const box = () => { if (!n) { n = document.createElement('div'); n.id = 'cc-pull'; n.setAttribute('role', 'status'); document.body.appendChild(n); } return n; };
+  const ring = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.8 2.8v5h-5z" fill="currentColor"/></svg>';
+  const put = (y, c) => { const b = box(); b.className = c || ''; b.style.transform = 'translate(-50%,' + y + 'px)'; };
+  const away = () => { if (n) { put(-70, 'go'); } };
+  const free = e => { /* only at the very top of a page, with nothing open over it */
+    if (busy || e.touches.length !== 1 || window.scrollY > 0 || /\b(locked|paneled)\b/.test(document.documentElement.className) || (app && app.modalOpen())) return false;
+    for (let x = e.target; x && x !== document.documentElement; x = x.parentElement) if (x.scrollTop > 0 && x !== document.body || x.tagName === 'INPUT' && x.type === 'range') return false;
+    return true;
+  };
+  document.addEventListener('touchstart', e => { on = false; d = 0; y0 = free(e) ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (e.touches.length > 1 || (!on && (dx > 12 && dx > dy || dy < -8)) || window.scrollY > 0) { y0 = null; if (on) away(); on = false; return; }
+    if (!on && dy < 14) return;
+    if (!on) { on = true; clearTimeout(t); box().innerHTML = ring; }
+    d = Math.max(0, dy - 14) * 0.55; const y = d > FAR ? FAR + (d - FAR) * 0.25 : d;
+    put(y - 50, d >= FAR ? 'far' : ''); n.firstChild.style.transform = 'rotate(' + Math.round(d * 3.2) + 'deg)';
+  }, { passive: true });
+  const end = async e => {
+    if (!on) { y0 = null; return; }
+    on = false; y0 = null;
+    if (e.type === 'touchcancel' || d < FAR) { away(); return; }
+    busy = true; n.firstChild.style.transform = ''; put(22, 'go spin');
+    const t0 = Date.now(), r = await Promise.race([refresh(), new Promise(k => setTimeout(k, 20000, 1))]);
+    await new Promise(k => setTimeout(k, Math.max(0, 500 - (Date.now() - t0))));
+    box().textContent = pat && ppid ? app.say(PULLP[r]) : PULL[r]; put(22, 'go words' + (r ? ' bad' : ''));
+    busy = false; t = setTimeout(away, r ? 3200 : 1100);
+  };
+  document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', end, { passive: true });
+})();
+
 /* =================== the screens before the app =================== */
 const iosBrowser = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
 const standalone = () => !!window.CCNative || navigator.standalone || matchMedia('(display-mode: standalone)').matches;

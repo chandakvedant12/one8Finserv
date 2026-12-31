@@ -50,6 +50,11 @@
 [hidden]{display:none!important}
 html{background:var(--floor);scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
 html.locked{overflow:hidden}
+/* pull down to refresh (cloud.js) takes the place of the browser's own */
+html,body{overscroll-behavior-y:contain}
+#cc-pull{position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translate(-50%,-70px);z-index:120;display:grid;place-items:center;min-width:42px;height:42px;border-radius:99px;background:var(--sheet);color:var(--ink2);box-shadow:0 2px 12px rgba(14,32,45,.24);font-weight:600;font-size:15px;pointer-events:none} #cc-pull svg{display:block}
+#cc-pull.far,#cc-pull.spin{color:var(--vtxt)} #cc-pull.go{transition:transform .22s ease-out} #cc-pull.spin svg{animation:ccspin .8s linear infinite} #cc-pull.words{padding:0 18px;color:var(--ink);width:max-content;max-width:calc(100vw - 32px);height:auto;min-height:42px;border-radius:21px;text-align:center} #cc-pull.bad{color:var(--red)}
+@keyframes ccspin{to{transform:rotate(360deg)}} @media (prefers-reduced-motion:reduce){#cc-pull.go{transition:none} #cc-pull.spin svg{animation-duration:2.4s}} @media print{#cc-pull{display:none}}
 body{background:var(--floor);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.42;font-weight:430;margin:0;padding-block:0 60px}
 h1,h2,h3{font-family:var(--font);margin:0;line-height:1.16;letter-spacing:-.006em;text-wrap:balance}
 h1{font-size:32px;font-weight:720} h2{font-size:22px;font-weight:690} h3{font-size:17.5px;font-weight:670}
@@ -174,6 +179,7 @@ button.bx:hover{background:var(--card2)} button.bx:focus-visible{outline-offset:
 .stamp{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:50px;padding:7px 8px 4px;color:var(--stamp);border:2.5px solid currentColor;border-radius:6px;font-size:14px;font-weight:760;font-stretch:84%;transform:rotate(var(--r,0deg));
   -webkit-mask:var(--worn);mask:var(--worn);--worn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23a)'/%3E%3C/svg%3E")}
 .stamp b{font-size:25px;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums}
+.stamp.was{padding:7px 7px 5px;font-size:15px} .scard.slim .stamp.was{font-size:10.5px;padding:4px 2px 2px}
 .stamp.fresh{animation:stamp .34s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes stamp{0%{transform:rotate(calc(var(--r) - 9deg)) scale(2.2);opacity:0}55%{transform:rotate(var(--r)) scale(.93);opacity:1}100%{transform:rotate(var(--r)) scale(1)}}
 .slips{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px} .slips>span{color:var(--cardtxt);font-size:14.5px} .slips .boxes{display:flex;flex-wrap:wrap} .slips .bx{width:84px;min-height:68px}
@@ -2058,6 +2064,7 @@ const T={
  urgDoc:['Please see a doctor today. Your clinic has been told.','कृपया आज ही डॉक्टर को दिखाएं। आपके क्लिनिक को बता दिया गया है।','कृपया आजच डॉक्टरांना दाखवा. तुमच्या क्लिनिकला कळवले आहे.'],
  urgEmerg:['Chest pain or breathlessness can be an emergency. Go to the nearest hospital now or call 108.','सीने में दर्द या सांस फूलना आपात स्थिति हो सकती है। अभी नज़दीकी अस्पताल जाएं या 108 पर कॉल करें।','छातीत दुखणे किंवा धाप लागणे ही आणीबाणी असू शकते. आता जवळच्या रुग्णालयात जा किंवा 108 वर कॉल करा.'],
  handoutBtn:['Print or share my exercise sheet','मेरी व्यायाम शीट प्रिंट या शेयर करें','माझे व्यायाम पत्रक प्रिंट किंवा शेअर करा'],
+ pullOk:['Up to date','सब ताज़ा है','सर्व अद्ययावत आहे'],pullType:['Save what you are writing first, then pull again.','पहले अपना लिखा हुआ सेव करें, फिर नीचे खींचें।','आधी तुम्ही लिहिलेले सेव्ह करा, मग पुन्हा खाली ओढा.'],
  fgWork:['Works on:','इस हिस्से के लिए:','या भागासाठी:'],fgStretch:['Feel the stretch here:','यहां खिंचाव महसूस होगा:','इथे ताण जाणवेल:'],fgHold:['Hold {a} seconds','{a} सेकंड रुकें','{a} सेकंद थांबा'],
  hoTitle:['Exercise sheet','व्यायाम शीट','व्यायाम पत्रक'],hoStart:['Start','शुरुआत','सुरुवात'],hoEnd:['End','अंत','शेवट'],hoFor:['Patient','मरीज़','रुग्ण'],hoDate:['Date','तारीख','तारीख'],
  print:['Print or save as PDF','प्रिंट करें या PDF सहेजें','प्रिंट करा किंवा PDF जतन करा'],shareWA:['Share on WhatsApp','व्हाट्सऐप पर शेयर करें','व्हॉट्सअ‍ॅपवर शेअर करा'],close:['Close','बंद करें','बंद करा'],
@@ -3949,7 +3956,7 @@ const sessLeft=pid=>ledgerSum(ledgerFor(pid)).sessions;
 function isBilled(a){
   if(a.free)return true;
   if(entriesOf(a.pid).some(l=>l.apId===a.id&&(l.type==='session'||l.type==='bill')))return true;
-  return !!a.legacy&&entriesOf(a.pid).some(l=>!l.apId&&l.date===a.date&&(l.type==='session'||l.type==='bill'));
+  return !!a.legacy&&entriesOf(a.pid).some(l=>!l.apId&&!l.old&&l.date===a.date&&(l.type==='session'||l.type==='bill'));
 }
 const toBill=()=>S.appts.filter(a=>a.status==='Done'&&inBr(a)&&pById(a.pid)&&!pById(a.pid).deleted&&!isBilled(a)).sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time));
 function useSession(a){
@@ -4198,14 +4205,14 @@ const treaters=bid=>S.staff.filter(s=>!s.off&&s.role!=='reception'&&(s.branch===
    The paper card every physio clinic keeps, worked out from the books: one printed box for each session in the package.
    A finished visit stamps its box, and a booked visit is pencilled into the next empty one. */
 const card=pid=>once('card '+pid,()=>cardOf(pid));
-const tookSession=a=>entriesOf(a.pid).some(x=>x.type==='session'&&(x.apId===a.id||(!x.apId&&a.legacy&&x.date===a.date)));
+const tookSession=a=>entriesOf(a.pid).some(x=>x.type==='session'&&(x.apId===a.id||(!x.apId&&!x.old&&a.legacy&&x.date===a.date)));
 function cardOf(pid){
-  const l=ledgerFor(pid),t=today(),pk=l.filter(x=>x.type==='package'&&x.sessions>0).sort((a,b)=>a.date.localeCompare(b.date)),num=b=>b.map((x,i)=>Object.assign(x,{n:i+1}));
+  const l=ledgerFor(pid),t=today(),pk=l.filter(x=>x.type==='package'&&x.sessions>0).sort((a,b)=>(b.old||0)-(a.old||0)||a.date.localeCompare(b.date)),num=b=>b.map((x,i)=>Object.assign(x,{n:i+1}));
   const done=a=>({k:'done',date:a.date,a}),coming=visitsOf(pid).filter(a=>isOpen(a)).sort(byWhen).map(a=>({k:a.date<t?'late':a.status==='Requested'?'ask':'booked',date:a.date,a}));
   if(!pk.length)return {pk:null,n:0,used:0,left:0,slips:[],boxes:num(visitsOf(pid).filter(a=>a.status==='Done').sort(byWhen).map(done).concat(coming,{k:'empty'}))};
   const used=[];
-  l.filter(x=>x.type!=='package'&&x.sessions<0).forEach(x=>{const a=x.apId?apById(x.apId):visitsOf(pid).find(z=>z.status==='Done'&&z.legacy&&z.date===x.date);for(let i=0;i<-x.sessions;i++)used.push({k:'done',date:x.date,a:i?null:a||null})});
-  used.sort((a,b)=>(a.date+(a.a?a.a.time:'')).localeCompare(b.date+(b.a?b.a.time:'')));
+  l.filter(x=>x.type!=='package'&&x.sessions<0).forEach(x=>{const a=x.old?null:x.apId?apById(x.apId):visitsOf(pid).find(z=>z.status==='Done'&&z.legacy&&z.date===x.date);for(let i=0;i<-x.sessions;i++)used.push({k:'done',date:x.date,old:x.old,a:i?null:a||null})});
+  used.sort((a,b)=>(b.old||0)-(a.old||0)||(a.date+(a.a?a.a.time:'')).localeCompare(b.date+(b.a?b.a.time:'')));
   let u=0;const cards=pk.map(x=>{const b=used.slice(u,u+x.sessions);u+=x.sessions;return {pk:x,boxes:b}});
   let k=cards.findIndex(c=>c.boxes.length<c.pk.sessions);if(k<0)k=cards.length-1;
   const c=cards[k],room=c.pk.sessions-c.boxes.length,boxes=c.boxes.concat(coming.slice(0,room)),later=cards.slice(k+1).reduce((n,x)=>n+x.pk.sessions,0);
@@ -4228,8 +4235,8 @@ const stampHTML=(date,n,fresh)=>'<span class="stamp'+(fresh?' fresh':'')+'" styl
 /* o: cur (the visit being looked at), fresh (it was stamped just now), dead (nothing can be pressed) */
 function boxHTML(b,pid,o){
   const cur=o.cur&&b.a&&b.a.id===o.cur,no=b.n?'<i>'+b.n+'</i>':'',cls='bx '+b.k+(cur?' cur':'')+(b.n?'':' slip');
-  const inner=no+(b.k==='done'?stampHTML(b.date,b.n||7,cur&&o.fresh):b.k==='empty'?'<span class="bk">Book</span>':'<span class="pencil"><b>'+(+b.date.slice(8))+'</b>'+dayName(b.date,{month:'short'})+'</span>');
-  const lab=(b.n?'Box '+b.n+': ':'')+(b.k==='done'?'done on '+shortDay(b.date):b.k==='empty'?'empty, book a visit':(b.k==='ask'?'asked for ':b.k==='late'?'to finish, ':'booked for ')+whenShort(b.a));
+  const inner=no+(b.old?'<span class="stamp was" style="--r:'+tilt(b.date,b.n)+'deg">Used</span>':b.k==='done'?stampHTML(b.date,b.n||7,cur&&o.fresh):b.k==='empty'?'<span class="bk">Book</span>':'<span class="pencil"><b>'+(+b.date.slice(8))+'</b>'+dayName(b.date,{month:'short'})+'</span>');
+  const lab=(b.n?'Box '+b.n+': ':'')+(b.old?'used before this app':b.k==='done'?'done on '+shortDay(b.date):b.k==='empty'?'empty, book a visit':(b.k==='ask'?'asked for ':b.k==='late'?'to finish, ':'booked for ')+whenShort(b.a));
   if(o.dead||(b.k==='empty'?!can('appt'):!b.a))return '<span class="'+cls+'" title="'+esc(lab)+'">'+inner+'</span>';
   return '<button type="button" class="'+cls+'" '+(b.k==='empty'?'data-act="book" data-pid="'+pid+'"':'data-act="visit" data-id="'+b.a.id+'"'+(cur?' aria-current="true"':''))+' aria-label="'+esc(lab)+'" title="'+esc(lab)+'">'+inner+'</button>';
 }
@@ -4244,15 +4251,70 @@ const dueOf=pid=>{const s=ledgerSum(ledgerFor(pid));return r2(s.billed-s.paid)};
 const dueTxt=d=>d>0?'<b class="owes">'+money(d)+' due</b>':d<0?money(-d)+' paid in advance':'Nothing due';
 /* the big card on a patient's page */
 function cardHTML(p){
-  const c=card(p.id),pay=can('pay'),d=dueOf(p.id),disc=c.pk&&c.pk.billed;
-  return '<section class="scard" aria-label="Session card"><header><div><h2>'+(c.pk?c.n+'-session package':'Pay per visit')+'</h2><p>'+(c.pk?'Bought '+fmt(c.pk.date)+(pay&&disc?' for '+money(disc):'')+(c.no>1?'. Card '+c.no+' for '+esc(first(p.name)):''):'No package. '+(pay?money(visitFee())+' a visit':'Each visit is billed on its own'))+'</p></div>'+
+  const c=card(p.id),pay=can('pay'),d=dueOf(p.id),old=c.pk&&c.pk.old,disc=c.pk&&!old&&c.pk.billed;
+  return '<section class="scard" aria-label="Session card"><header><div><h2>'+(c.pk?c.n+'-session package':'Pay per visit')+'</h2><p>'+(c.pk?(old&&c.pk.nodate?'Bought before you used this app':'Bought '+(old?dayY(c.pk.date):fmt(c.pk.date)))+(old&&can('admin')?'. <button type="button" class="link" data-act="oldfix" data-pid="'+p.id+'" data-id="'+c.pk.id+'">Correct it</button>':'')+(pay&&disc?' for '+money(disc):'')+(c.no>1?'. Card '+c.no+' for '+esc(first(p.name)):''):'No package. '+(pay?money(visitFee())+' a visit':'Each visit is billed on its own'))+'</p></div>'+
    (c.pk?'<p class="left"><b>'+c.left+'</b> '+(c.left===1?'session':'sessions')+' left'+(c.later?'<br><small>'+(c.left-c.later)+' on this card</small>':'')+'</p>':'')+'</header>'+boxesHTML(c,p.id,{})+
-   (pay?'<footer><p>'+dueTxt(d)+'</p><div class="row">'+(d>0?btn('billpay',{pid:p.id},'Take payment','sm'):'')+btn('billpkg',{pid:p.id},'Sell a package','sm')+'</div></footer>':'')+'</section>';
+   (pay?'<footer><p>'+dueTxt(d)+'</p><div class="row">'+(d>0?btn('billpay',{pid:p.id},'Take payment','sm'):'')+(ledgerFor(p.id).length||lastDone(p.id)?'':btn('oldpkg',{pid:p.id},'Add an old package','sm'))+btn('billpkg',{pid:p.id},'Sell a package','sm')+'</div></footer>':'')+'</section>';
 }
 /* the same card, small, on top of an open visit */
 function cardStrip(a,fresh){
   const c=card(a.pid);
   return '<div class="scard slim"><p><b>'+esc(sessTxt(a))+'</b>'+(c.pk?'<span>'+plur(c.left,'session')+' left</span>':'')+'</p>'+boxesHTML(c,a.pid,{cur:a.id,fresh,slim:1})+'</div>';
+}
+/* ---- a package bought before the clinic used this app: only the sessions used, and any money still owed, are written down.
+   It is one package entry (old:1) and one entry for the sessions already used (of: the package). No income is recorded for it. ---- */
+const oldUsed=pk=>S.ledger.find(x=>x.of===pk.id);
+function oldFields(pk){
+  const pre=pkgPresets().map(x=>x.n).filter((n,i,l)=>l.indexOf(n)===i).sort((a,b)=>a-b),n=pk?pk.sessions:0,u=pk?-(oldUsed(pk)||{sessions:0}).sessions:'',oth=!!n&&pre.indexOf(n)<0,num=(name,label,v,m)=>fld(label,'<input name="'+name+'" type="number" step="any" inputmode="'+(m||'numeric')+'" value="'+v+'" autocomplete="off">');
+  return '<div class="field"><span class="flabel">Sessions they bought</span><div class="opts" role="radiogroup" aria-label="Sessions they bought">'+pre.concat('x').map(v=>'<label class="opt"><input type="radio" name="opk" value="'+v+'"'+(v===n||(v==='x'&&oth)?' checked':'')+'>'+(v==='x'?'Other':v)+'</label>').join('')+'</div></div>'+
+   '<div class="oth"'+(oth?'':' hidden')+'>'+num('on','How many sessions',oth?n:'')+'</div>'+
+   '<div class="form-grid" style="grid-template-columns:1fr 1fr">'+num('ou','Already used',u)+num('ol','Still left',pk?n-u:'')+'</div>'+
+   '<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">'+num('odue','Money still to pay (₹)',pk&&pk.billed?pk.billed:'','decimal')+fld('Bought on, if you know','<input name="od" type="date" max="'+today()+'" value="'+(pk&&!pk.nodate?pk.date:'')+'">')+'</div>'+
+   '<p class="muted oldsay" role="status"></p>';
+}
+const oldNum=(fd,k)=>{const v=String(fd.get(k)||'').trim();return v===''?null:+v};
+/* what the boxes say: null when nothing was filled in, or {bad} with what is missing */
+function oldRead(f){
+  const fd=new FormData(f),pk=String(fd.get('opk')||''),n=pk==='x'?oldNum(fd,'on'):pk?+pk:null,u=oldNum(fd,'ou'),due=oldNum(fd,'odue')||0,d=String(fd.get('od')||''),whole=x=>x!==null&&x===Math.floor(x)&&x>=0;
+  if(!pk&&u===null&&!due&&!d)return null;
+  if(!pk)return {bad:'Choose how many sessions they bought.'};
+  if(!whole(n)||n<1||n>200)return {bad:'Type how many sessions they bought.'};
+  if(u===null)return {n,bad:'Type how many sessions are already used. Type 0 if none.'};
+  if(!whole(u))return {n,bad:'Sessions used must be a whole number.'};
+  if(u>n)return {n,bad:'They bought '+n+' sessions, so not more than '+n+' can be used.'};
+  if(!(due>=0))return {n,bad:'Money still to pay cannot be less than zero.'};
+  if(d>today())return {n,bad:'The date they bought it cannot be in the future.'};
+  return {n,u,due:r2(due),d};
+}
+/* used and left always add up: typing one fills in the other */
+function oldSync(f,t){
+  const el=f.elements,pk=(new FormData(f)).get('opk');f.querySelector('.oth').hidden=pk!=='x';
+  if(t&&t.name==='opk'&&pk==='x'&&t.checked)el.on.focus({preventScroll:true});
+  const n=pk==='x'?+el.on.value:+pk||0;
+  if(t&&t.name==='ol')f.dataset.by='ol';else if(t&&t.name==='ou')f.dataset.by='ou';
+  const a=f.dataset.by==='ol'?'ol':'ou',b=a==='ol'?'ou':'ol',v=el[a].value;
+  if(n)el[b].value=v===''||+v>n||+v<0?'':n-v;
+  const r=oldRead(f),say=f.querySelector('.oldsay'),pid=f.dataset.pid;if(!say)return;
+  const w=r&&!r.bad&&pid&&!f.dataset.id?Math.min(r.n-r.u,toBill().filter(x=>x.pid===pid).length):0;
+  say.textContent=!r?'':r.bad?(v!==''&&n&&(+v>n||+v<0)?r.bad:''):plur(r.n-r.u-w,'session')+' left of '+r.n+'.'+(w?' '+plur(w,'visit')+' already finished in this app but not billed will also be taken from it.':'')+(r.due?' '+money(r.due)+' will show as due.':'');
+}
+/* writes the package, or corrects one */
+function oldSave(p,r,pk){
+  const at=r.d||(pk&&pk.nodate?pk.date:today()),us=n=>n+' session'+(n===1?'':'s')+' used before this app';
+  if(pk){
+    const o=oldUsed(pk),was=o?-o.sessions:0;
+    if(sessLeft(p.id)-pk.sessions+was+r.n-r.u<0)return 'More sessions than that were already used in this app.';
+    pk.hist=(pk.hist||[]).concat([{by:me().name,at:today(),date:pk.date,billed:pk.billed,paid:0,sessions:pk.sessions-was,mode:'',desc:pk.desc}]);
+    if(o)S.ledger=S.ledger.filter(x=>x!==o);
+  }else{pk={id:uid('l'),pid:p.id,branch:p.branch,type:'package',old:1,paid:0,mode:'',receipt:'',by:ui.user};S.ledger.push(pk)}
+  Object.assign(pk,{date:at,sessions:r.n,billed:r.due,desc:r.n+'-session package from before this app'});if(r.d)delete pk.nodate;else pk.nodate=1;
+  if(r.u)S.ledger.push({id:uid('l'),of:pk.id,old:1,pid:p.id,branch:pk.branch,date:at,type:'session',desc:us(r.u),sessions:-r.u,billed:0,paid:0,mode:'',receipt:'',by:ui.user});
+  return '';
+}
+function openOldPkg(pid,id){
+  const p=pById(pid),pk=id&&S.ledger.find(x=>x.id===id);
+  openDlg({title:pk?'Correct the old package':'Add an old package',sub:esc(p.name)+(pk?'':', bought before you used this app'),form:'oldpkg',data:pk?{pid,id}:{pid},body:oldFields(pk)+'<button class="btn primary block" type="submit">'+(pk?'Save':'Add package')+'</button>'});
+  oldSync($('#modal form'));
 }
 /* and smaller still, for lists: stamped boxes are used, open ones are left */
 function segs(pid,big){
@@ -4444,7 +4506,7 @@ function needs(){
   G.push(needG('rem','Messages to send',reminders(),r=>todo(r.p,esc(r.kind),waBtn(r.p,r.text,'WhatsApp','sm primary',r.key)+btn('rsent',{key:r.key},'Mark sent','sm quiet',lab('Mark sent',r.p)))));
   if(clin)G.push(needG('plans','Exercise plans to look at',perP(plans),flagItem,{n:plans.length}));
   if(pay){
-    const dues=patientsList().filter(pInBr).map(p=>{const l=ledgerFor(p.id),s=ledgerSum(l);return {p,due:r2(s.billed-s.paid),left:s.sessions,pk:l.some(x=>x.type==='package')}}).filter(x=>x.due>0||(x.pk&&x.left<=1&&!finished(x.p))).sort((a,b)=>b.due-a.due);
+    const dues=patientsList().filter(pInBr).map(p=>{const l=ledgerFor(p.id),s=ledgerSum(l);return {p,due:r2(s.billed-s.paid),left:s.sessions,pk:l.some(x=>x.type==='package'&&(!x.old||inCare(p)))}}).filter(x=>x.due>0||(x.pk&&x.left<=1&&!finished(x.p))).sort((a,b)=>b.due-a.due);
     G.push(needG('due','Money due and packages ending',dues,x=>todo(x.p,[x.due>0?money(x.due)+' due':'',x.pk&&x.left<=1?(x.left<1?'no sessions':'1 session')+' left':''].filter(Boolean).join(', '),x.due>0?btn('billpay',{pid:x.p.id},'Take payment','sm',lab('Take payment',x.p)):btn('billpkg',{pid:x.p.id},'Sell a package','sm',lab('Sell a package',x.p)))));
   }
   G.push(needG('canc','Cancelled by patients',mine.filter(a=>a.status==='Cancelled'&&a.byPatient>=addDays(t,-1)&&a.date>=t&&!nextOf(a.pid)).sort(byWhen),a=>{const p=pById(a.pid);return todo(p,whenTxt(a),btn('book',{pid:p.id,b:a.branch},'Book again','sm',lab('Book again',p)))}));
@@ -4775,7 +4837,7 @@ function startNow(pid,bid){
 function openRecSession(pid){
   const p=pById(pid);
   openDlg({title:'Record a past visit',sub:esc(p.name)+', for a visit that was not booked',form:'recsess',data:{pid},body:
-   '<div class="form-grid">'+fld('Date','<input name="date" type="date" value="'+today()+'" max="'+today()+'" required>')+fld('Start time','<input name="time" type="time" value="'+hm(nowM())+'" required>')+fld('Branch','<select name="branch">'+branchOpts(p.branch)+'</select>')+fld('Type','<select name="mode">'+opt('Clinic','At clinic')+opt('Video','Video call')+'</select>')+'</div><button class="btn primary block" type="submit">Open the visit</button>'});
+   '<div class="form-grid">'+fld('Date','<input name="date" type="date" value="'+today()+'" max="'+today()+'" required>')+fld('Start time','<input name="time" type="time" value="'+hm(nowM())+'" required>')+fld('Branch','<select name="branch">'+branchOpts(p.branch)+'</select>')+fld('Type','<select name="mode">'+opt('Clinic','At clinic')+opt('Video','Video call')+'</select>')+'</div>'+(ledgerFor(pid).some(l=>l.old&&l.sessions<0)?'<p class="note info">Their old package already counts '+plur(-ledgerFor(pid).filter(l=>l.old&&l.sessions<0).reduce((n,l)=>n+l.sessions,0),'session')+' as used. If this visit is one of those, choose "No charge" when you finish it, so it is not counted twice.</p>':'')+'<button class="btn primary block" type="submit">Open the visit</button>'});
 }
 
 /* ============ booking, in the side panel ============
@@ -4902,7 +4964,8 @@ const dayY=d=>fmt(d,d.slice(0,4)===today().slice(0,4)?undefined:{day:'numeric',m
 const careOf=p=>once('care '+p.id,()=>{
   const t=today(),from=addDays(t,-CARE_DAYS),z=lastDone(p.id);
   if(finished(p))return {k:'fin',t:'Treatment finished '+dayY(p.discharged),s:'treatment finished'};
-  if((z&&z.date>=from)||visitsOf(p.id).some(a=>isOpen(a)&&a.date>=from)||ledgerFor(p.id).some(l=>l.type==='package'&&l.date>=from)||p.rx.some(r=>r.start<=t&&addDays(r.start,r.days-1)>=t))return {k:'on',t:'In treatment',s:''};
+  if((z&&z.date>=from)||visitsOf(p.id).some(a=>isOpen(a)&&a.date>=from)||ledgerFor(p.id).some(l=>l.type==='package'&&!l.nodate&&l.date>=from)||p.rx.some(r=>r.start<=t&&addDays(r.start,r.days-1)>=t))return {k:'on',t:'In treatment',s:''};
+  if(!z&&ledgerFor(p.id).some(l=>l.old&&l.sessions<0))return {k:'new',t:'Not in treatment, nothing booked',s:'nothing booked'};
   return z?{k:'away',t:'Not in treatment, last came '+dayY(z.date),s:'has not come for '+CARE_DAYS+' days'}:{k:'new',t:'Not in treatment, no visits yet',s:'no visits yet'};
 });
 const inCare=p=>careOf(p).k==='on';
@@ -4946,7 +5009,7 @@ function patientFields(p,pre){
 /* the fields v13 added to a patient */
 const extraFields=(p,fd)=>['ref','area','side','alert'].forEach(k=>{if(fd.has(k))p[k]=String(fd.get(k)||'').trim()});
 function openAddPatient(pre){
-  openDlg({title:'Add a patient',form:'addp',body:patientFields(null,pre)+'<button class="btn primary block" type="submit">Add patient</button>'});
+  openDlg({title:'Add a patient',form:'addp',body:patientFields(null,pre)+(can('pay')?'<details class="more"><summary>They already have a package from before</summary><div class="stack" style="margin-top:10px">'+oldFields()+'</div></details>':'')+'<button class="btn primary block" type="submit">Add patient</button>'});
   const n=$('#modal [name="'+(pre&&pre.name?'mobile':'name')+'"]');if(n&&matchMedia('(pointer:fine)').matches)n.focus({preventScroll:true});
 }
 const openPatientEdit=pid=>openDlg({title:'Edit details',sub:esc(pById(pid).name),form:'pedit',data:{pid},body:patientFields(pById(pid))+'<button class="btn primary block" type="submit">Save details</button>'});
@@ -5061,7 +5124,7 @@ function viewRecord(p){
 }
 /* entries in a patient's account, for the billing page */
 function entryRows(l,full){
-  return '<div class="tablewrap"><table class="fold"><thead><tr><th>Date</th><th>Entry</th><th class="r">Sessions</th><th class="r">Billed</th><th class="r">Paid</th></tr></thead><tbody>'+l.map(x=>'<tr><td class="nowrap">'+fmt(x.date,full?{day:'numeric',month:'short',year:'numeric'}:undefined)+'</td><td>'+esc(x.desc||PTYPES[x.type])+(x.mode?', '+esc(x.mode):'')+(x.receipt?' <button type="button" class="link nowrap" data-act="receipt" data-id="'+x.id+'">'+esc(x.receipt)+'</button>':'')+'</td><td class="r"'+(x.sessions?' data-l="Sessions"':'')+'>'+(x.sessions?(x.sessions>0?'+':'')+x.sessions:'')+'</td><td class="r"'+(x.billed?' data-l="Billed"':'')+'>'+(x.billed?money(x.billed):'')+'</td><td class="r"'+(x.paid?' data-l="Paid"':'')+'>'+(x.paid?money(x.paid):'')+'</td></tr>').join('')+'</tbody></table></div>';
+  return '<div class="tablewrap"><table class="fold"><thead><tr><th>Date</th><th>Entry</th><th class="r">Sessions</th><th class="r">Billed</th><th class="r">Paid</th></tr></thead><tbody>'+l.map(x=>'<tr><td class="nowrap">'+(x.old?dayY(x.date):fmt(x.date,full?{day:'numeric',month:'short',year:'numeric'}:undefined))+'</td><td>'+esc(x.desc||PTYPES[x.type])+(x.mode?', '+esc(x.mode):'')+(x.receipt?' <button type="button" class="link nowrap" data-act="receipt" data-id="'+x.id+'">'+esc(x.receipt)+'</button>':'')+'</td><td class="r"'+(x.sessions?' data-l="Sessions"':'')+'>'+(x.sessions?(x.sessions>0?'+':'')+x.sessions:'')+'</td><td class="r"'+(x.billed?' data-l="Billed"':'')+'>'+(x.billed?money(x.billed):'')+'</td><td class="r"'+(x.paid?' data-l="Paid"':'')+'>'+(x.paid?money(x.paid):'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function openUpload(p,u){
   if(u&&/^file:/.test(u.data||'')){CC.getFile(u.data.slice(5)).then(d=>openUpload(p,Object.assign({},u,{data:d})),()=>toast('Could not load the file. Check the internet and try again.'));return}
@@ -5232,7 +5295,7 @@ function viewBilling(){
 }
 function openSellPkg(pid){
   const p=pById(pid);
-  openDlg({title:'Sell a package',sub:esc(p.name)+', '+plur(sessLeft(pid),'session')+' left now',form:'sellpkg',data:{pid},body:pkgOpts()+payPills('pm','','Not paid yet')+'<div id="sellamt" hidden>'+rupees('paidnow','Paid now','')+'</div>'+branchPick(p)+'<p class="muted" id="sellsay" role="status"></p><button class="btn primary block" type="submit">Sell package</button>'});
+  openDlg({title:'Sell a package',sub:esc(p.name)+', '+plur(sessLeft(pid),'session')+' left now',form:'sellpkg',data:{pid},body:pkgOpts()+payPills('pm','','Not paid yet')+'<div id="sellamt" hidden>'+rupees('paidnow','Paid now','')+'</div>'+branchPick(p)+'<p class="muted" id="sellsay" role="status"></p><button class="btn primary block" type="submit">Sell package</button><p class="muted small">Did they buy it before you used this app? <button type="button" class="link" data-act="oldpkg" data-pid="'+pid+'">Add an old package</button></p>'});
   sellSync($('#modal form'));
 }
 /* the amount appears once a way of paying is chosen, filled in with the full price; the line above the button says what will be recorded */
@@ -5258,6 +5321,7 @@ function changeLog(){
   S.ledger.forEach(l=>{
     if(l.type==='adjust')rows.push([l.date,n(l.pid),'Discount',money(-l.billed)+' off',stName(l.by)]);
     if(l.type==='refund')rows.push([l.date,n(l.pid),'Refund',money(-l.paid),stName(l.by)]);
+    if(l.old&&l.type==='package'){const o=oldUsed(l);rows.push([l.date,n(l.pid),'Old package added',l.sessions+' sessions, '+(o?-o.sessions:0)+' already used'+(l.billed?', '+money(l.billed)+' still to pay':''),stName(l.by)])}
     (l.hist||[]).forEach(h=>rows.push([h.at,n(l.pid),'Edited: '+(l.desc||PTYPES[l.type]),'was '+(h.paid||h.billed?money(h.paid||h.billed):'no amount')+(h.sessions?', '+h.sessions+' sessions':'')+'; now '+(l.paid||l.billed?money(l.paid||l.billed):'no amount')+(l.sessions?', '+l.sessions+' sessions':''),h.by]))});
   S.appts.forEach(a=>{if(a.free)rows.push([a.free.date,n(a.pid),'Free session',a.free.reason,stName(a.free.by)])});
   rows.sort((a,b)=>b[0].localeCompare(a[0]));
@@ -5693,6 +5757,8 @@ const ACTS={
   plist(){ui.prec=false;render();topNow()},
   pf(d){ui.pf=d.k;ui.all.pats=0;render()},
   tl(d){ui.tl=d.k;render()},
+  oldpkg(d){if(can('pay'))openOldPkg(d.pid)},
+  oldfix(d){if(can('admin'))openOldPkg(d.pid,d.id)},
   addpt(d){if(me().id)openAddPatient(d.q?/^[\d\s+()-]+$/.test(d.q)?{mobile:d.q.replace(/\D/g,'').slice(-10)}:{name:d.q}:null)},
   picknew(d){const q=$('#'+d.id+'-q');if(q&&me().id)pickNew(q)},
   openp(d){if(ui.modal)closeModal();openPatient(d.pid)},
@@ -5793,8 +5859,16 @@ function act2(a,d){if(barred(a))return true;const f=ACTS[a];return !!f&&f(d)!==f
 const FORMS={
   addp(f,fd,str){
     if(!me().id)return;const m=tidyMob(str('mobile')),e=str('name').length<2?'Type the patient\'s name.':mobileErr(m,fd.get('share'));if(e)return sayBad(e);
+    const op=can('pay')?oldRead(f):null;if(op&&op.bad)return sayBad(op.bad);
     const p=newPatient({name:str('name'),mobile:m,age:str('age'),lang:str('lang')||'en',branch:str('branch')||defBranch(),condition:str('condition')});extraFields(p,fd);
-    save();closeModal();openPatient(p.id);toast('Patient added')},
+    if(op)oldSave(p,op);
+    save();closeModal();openPatient(p.id);toast('Patient added'+(op?', '+plur(op.n-op.u,'session')+' left':''))},
+  oldpkg(f){
+    if(!can('pay'))return;const p=pById(f.dataset.pid),pk=f.dataset.id&&S.ledger.find(x=>x.id===f.dataset.id);if(!p||(f.dataset.id&&(!pk||!can('admin'))))return;
+    const r=oldRead(f)||{bad:'Choose how many sessions they bought.'};if(r.bad)return sayBad(r.bad);
+    const e=oldSave(p,r,pk);if(e)return sayBad(e);
+    let w=0;if(!pk)toBill().filter(a=>a.pid===p.id).reverse().forEach(a=>{if(useSession(a))w++});
+    save();closeModal();render();toast((pk?'Corrected. ':'Old package added. ')+plur(sessLeft(p.id),'session')+' left.'+(w?' '+plur(w,'finished visit')+' taken from it.':''))},
   pedit(f,fd,str){
     const p=pById(f.dataset.pid),m=tidyMob(str('mobile'));if(!p||!me().id)return;
     const e=str('name').length<2?'Type the patient\'s name.':m===p.mobile?'':mobileErr(m,fd.get('share'),p.id);if(e)return sayBad(e);
@@ -5841,7 +5915,7 @@ document.addEventListener('input',e=>{
   if(P.k==='visit'){if(NK.concat('th').indexOf(k)>-1)touchDraft();gistSync()}
   else{if(k==='mob'){const n=$('#famline');if(n)n.innerHTML=famLine(P.d)}const g=$('#panel .gist');if(g&&!P.ok)g.textContent=bookGist(P.d)}
 });
-['input','change'].forEach(k=>document.addEventListener(k,e=>{const f=e.target.form;if(f&&f.dataset.form==='sellpkg')sellSync(f,e.target)}));
+['input','change'].forEach(k=>document.addEventListener(k,e=>{const f=e.target.form;if(f&&f.dataset.form==='sellpkg')sellSync(f,e.target);if(f&&f.elements.opk)oldSync(f,e.target)}));
 document.addEventListener('input',e=>{
   const t=e.target,f=t.form;if(t.name!=='mobile'||!f||['addp','pedit'].indexOf(f.dataset.form)<0)return;
   const o=shareWith(tidyMob(t.value),pById(f.dataset.pid)),b=f.querySelector('#sharebox');b.hidden=!o;if(o)b.querySelector('b').textContent=o.name;else b.querySelector('input').checked=false;
@@ -6201,8 +6275,9 @@ function handleForm(f,sub){
     if(!can('admin')){toast('Only the owner can delete entries.');return}
     const l=S.ledger.find(x=>x.id===f.dataset.id),why=str('reason');if(!l)return;
     if(!why){toast('Give a reason for deleting');return}
-    if(l.type==='package'||l.type==='session'){const left=sessLeft(l.pid)-l.sessions;if(left<0){toast('Cannot delete: '+(-left)+' session'+(left===-1?'':'s')+' from this package were already used.');return}}
-    S.voided=(S.voided||[]).concat([{entry:l,by:me().name,at:today(),reason:why}]);S.ledger=S.ledger.filter(x=>x!==l);
+    const mate=l.old&&l.type==='package'?oldUsed(l):null;
+    if(l.type==='package'||l.type==='session'){const left=sessLeft(l.pid)-l.sessions-(mate?mate.sessions:0);if(left<0){toast('Cannot delete: '+(-left)+' session'+(left===-1?'':'s')+' from this package were already used.');return}}
+    S.voided=(S.voided||[]).concat([l].concat(mate||[]).map(x=>({entry:x,by:me().name,at:today(),reason:why})));S.ledger=S.ledger.filter(x=>x!==l&&x!==mate);
     save();closeModal();render();toast('Entry deleted. It is kept in the deleted entries log.');return}
   if(k==='billset'){
     if(!can('admin'))return;
@@ -6242,7 +6317,8 @@ function handleForm(f,sub){
     const l=S.ledger.find(x=>x.id===f.dataset.id);if(!l)return;
     if((l.type==='payment'||l.type==='refund')&&!can('admin')){toast('Only the owner can change a payment.');return}
     const own=can('admin'),amt=own?r2(Math.max(0,parseFloat(fd.get('amount'))||0)):Math.abs(l.billed),ses=own?Math.max(1,parseInt(fd.get('sessions'),10)||1):Math.abs(l.sessions)||1;
-    if(l.type!=='session'&&!amt){toast('Enter an amount greater than zero');return}
+    if(l.type!=='session'&&!amt&&!l.old){toast('Enter an amount greater than zero');return}
+    if(l.old&&str('date')&&str('date')!==l.date)delete l.nodate;
     {const newSes=l.type==='package'?ses:l.type==='session'?-ses:l.sessions,left=sessLeft(l.pid)-l.sessions+newSes;
      if(left<0){toast('That would leave '+left+' sessions. '+(l.type==='package'?'More sessions have already been used than this.':'There are not enough package sessions.'));return}}
     l.hist=(l.hist||[]).concat([{by:me().name,at:today(),date:l.date,billed:l.billed,paid:l.paid,sessions:l.sessions,mode:l.mode,desc:l.desc}]);
