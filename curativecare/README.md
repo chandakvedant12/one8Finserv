@@ -1,6 +1,6 @@
 # Curative Care (online)
 
-`index.html` is the clinic app (the v20 build) with changes made for the online version. Before replacing it
+`index.html` is the clinic app (the v21 build) with changes made for the online version. Before replacing it
 with a newer build, port those changes: a plain build would bring back the sample patients and stop saving to
 the server.
 

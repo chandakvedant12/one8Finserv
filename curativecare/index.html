@@ -657,7 +657,7 @@ void bend(vec3 p,vec3 n,out vec3 P,out vec3 N){
   else if(bk==3&&p.y<-82.&&p.x>7.5){float k=up(8.,11.5,p.x),b=1.-up(-2.1,-1.7,p.z);p.z+=k*x1.z*(p.z-.4)*.42*up(8.,14.,p.x);hinge(p.x,p.y,n.x,n.y,9.,-87.6,-k*mix(x1.x,x1.y,b));}
   p.z*=side;n.z*=side;float y=p.y;
   float a=tw*ramp(wt,y),c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;n.xz=mat2(c,-s,s,c)*n.xz;
-  vec4 q=part(q3,ramp(w3,y));p=j3+turn(q,p-j3);n=turn(q,n);
+  vec4 q=part(q3,ramp(w3,bk==3&&y<-70.?y-max(0.,p.x-4.)*.9:y));p=j3+turn(q,p-j3);n=turn(q,n);
   q=part(q2,ramp(w2,y));p=j2+turn(q,p-j2);n=turn(q,n);
   P=T+turn(q1,p);N=turn(q1,n);
 }`;
@@ -720,14 +720,14 @@ const BODY = { h: [["trunk",4803,28734,[-12.99283,-10.78055,-18.73766],0.0047547
    ns/hr head side, turn, hg head glide, sy/px shoulder up, forwards, el/pl arm raise, its direction, ef elbow, pr palm turn, wb wrist, cu fingers,
    h/h2 near and far hand, b band, tw towel, st stick, lo loop, i in the hand, o circle, c view, z what to look at. 2 = the far side. */
 const LINES = `
-heel-prop-ext c:16,10
+heel-prop-ext c:16,10 boxz:8.4 boxw:9
 leg-elevation c:16,10
 strap-assisted-flex h:strap h2:strap tw:rh~rf;lh~rf
-knee-to-chest h:shinR h2:shinR
+knee-to-chest h:rest>shinR h2:rest>shinR
 supine-ham-stretch h:strap h2:strap tw:rh~rf;lh~rf
 prone-quad-stretch h:strapback h2:rest tw:rh~rf
-quad-stretch h:ankle h2:rail norods:y c:28,8
-seated-ham-stretch h:shins h2:shins
+quad-stretch h:rest>ankle h2:rail norods:y c:28,8
+seated-ham-stretch h:rest>shins h2:rest>shins boxz:11 boxw:9
 seated-ext-band b:ra~@-52/6/8
 seated-curl-band b:ra~@62/14/8
 tke-band b:rk~@72/46/8 th:24>2 sh:-22>-2 h:rail h2:rail noballs:y
@@ -736,22 +736,22 @@ goblet-squat h:chest2 h2:chest2 i:dbv
 chair-squat-weight h:chest2 h2:chest2 i:dbv
 sit-stand-weight h:chest2 h2:chest2 i:dbv
 sit-stand-arms-crossed h:cross h2:cross
-step-up-weight h:fk h2:same i:db,db2
+step-up-weight h:fk h2:same i:db,db2 over:y noax:y pf:p8 fx:18 fy:17 fx2:-32>18 fy2:0>17 hx:-2>18 hy:83>106 t:14>2 ft:90 ft2:90
 ham-curl-band b:ra~@38/5/8 h:rail h2:rail
 bridge-weight i:plate
 jump-landing air:y
-stand-ham-stretch h:hip h2:hip lf:0
-back-swing-balance c:36,8
-stance-eyes-closed c:44,8
+stand-ham-stretch h:hip h2:hip lf:0 nowb:y bxs:0,-5
+back-swing-balance c:36,8 h:rest h2:lrail nowf:y
+stance-eyes-closed c:44,8 h:rest h2:lrail nowf:y
 glute-set c:20,14
 supine-abd-slide ab:0>32 th:90 sh:90 ft:176 c:48,42
 supine-abd-belt ab:3>11 ab2:3>11 lo:k c:52,20 th:125 sh:53
 supine-add-ball ab:5>3 ab2:5>3 bb:kball c:48,18 th:125 sh:53
 bent-knee-fallout th:125 sh:53 kn:0>52 c:50,24
 supine-leg-roll ro:-28>42 ft:176 c:42,26 z:legs
-thomas-stretch h:shinL h2:shinL th2:150 sh2:95 th:90>74 sh:88>18 ft:150>95 nc:y bed:-104,14 c:20,8
-supine-figure4 on:y th2:125>146 sh2:53>80 ft2:90>110 h:ham2 h2:ham2 c:36,18
-knee-opp-shoulder h:shinR h2:shinR ab:0>-24 c:40,20
+thomas-stretch h:shinL h2:shinL th2:215 sh2:128 th:90>74 sh:88>18 ft:150>95 nc:y bed:-104,14 c:20,8 noboxes:y ft2:200 clean:y
+supine-figure4 on:y th2:125>146 sh2:53>80 ft2:90>110 h:rest>ham2 h2:rest>ham2 c:36,18
+knee-opp-shoulder h:rest>shinR h2:rest>shinR ab:0>-24 c:40,20
 bridge-march c:22,10
 bridge-band lo:k ab:2>9 ab2:2>9 c:30,12
 bridge-ball bb:kball ab:5>3 ab2:5>3 c:30,12
@@ -768,34 +768,34 @@ quad-leg-extend c:20,10 th2:0 sh2:-90 ft2:-90
 quad-hip-circle th:-10 sh:-100 ft:-100 ab:24 o:th,ab,24,20 c:36,14
 seated-abd-band ab:2>24 ab2:2>24 dx:0 th:90 lo:k c:62,12
 seated-hip-rotation th:90 sh:0 ro:-24>28 c:66,8
-seated-figure4 on:y t:0>30 h:knee h2:shinR th:90 sh:0 c:46,12
+seated-figure4 on:y t:14>34 h:knee h2:shinR th:90 sh:0 c:46,12
 seated-flex-iso h:thigh h2:thigh c:36,10
 stand-hip-abd th:0 sh:0 ft:90 ab:0>33 c:68,7
 stand-hip-abd-band th:0 sh:0 ft:90 ab:2>28 ab2:2 lo:a c:68,7
-stand-hip-flex-band lo:a c:30,7
+stand-hip-flex-band lo:a c:30,7 h2:lrail h:rest clean:y
 stand-hip-ext-band lo:a c:30,7
 stand-hip-add-band th:4 sh:4 ft:90 ab:26>-9 b:ra~@0/8/84 c:62,8
 hip-hike th:0 sh:0 ft:90 hd:-7>3 th2:0 sh2:0 stepL:y c:68,8 nf:y hy:106 noboxes:y ro:0
 side-step-band th:14 sh:-12 ft:90 ab:2>24 th2:14 sh2:-12 ft2:90 ab2:2 lo:a c:66,8
 monster-walk lo:a ab:6 ab2:6 c:42,8
-kneel-flexor-stretch h:thigh h2:thigh
-stand-hip-circle th:58 sh:-16 ft:85 ab:22 o:th,ab,16,20 c:50,8
+kneel-flexor-stretch h:fthigh h2:fthigh
+stand-hip-circle th:58 sh:-16 ft:85 ab:22 o:th,ab,16,20 c:50,8 h2:lrail h:rest clean:y
 lateral-lunge pf:p32 hy:84>60 hx:0>-14 hz:0>20 t:2>30 ft:90 tu:12 kn:12 h:grip2 h2:grip2 gh:34 c:58,8
 sumo-squat pf:p34 hy:80>54 hx:-2>-8 t:4>16 ft:90 tu:34 kn:42 h:grip2 h2:grip2 gh:32 c:56,8
-butterfly-stretch at:p31,6.5,-4 at2:p31,6.5,-4 kn:52>66 kn2:52>66 h:ankles h2:ankles c:52,20
+butterfly-stretch at:p31,6.5,-4 at2:p31,6.5,-4 kn:52>66 kn2:52>66 h:ankles h2:ankles c:52,20 t:16>34 lf:8>16
 wall-abd-iso w:L wl:26 th2:62 sh2:-28 ft2:62 ab2:12>13 th:0 sh:0 ft:90 gl:L c:48,8
 supine-flex-iso h2:rest gl:R th:166 sh:104 ft:154 lf:30 nt:-52 h:thigh
-deep-squat-hold h:pole h2:pole pole:y clean:y qx:42
+deep-squat-hold h:pole h2:pole pole:y clean:y qx:42 t:0>32 nt:0>14
 long-sit-adductor ab:30 ab2:30 h:shins h2:shins lf:0>12 c:56,24
 iso-knee-squeeze-sit ab:8>5 ab2:8>5 dx:0 bb:kpillow c:60,14
 iso-knee-push-out ab:8>10 ab2:8>10 dx:0 h:kneeout h2:kneeout c:58,14
 iso-ankle-squeeze sh:0 sh2:0 ab:9 ab2:9 ro:3>-3 ro2:3>-3 bb:apillow c:62,8
 iso-ankle-push-out sh:0 sh2:0 ro:4>-8 ro2:4>-8 lo:a c:62,8
 stand-heel-press-wall wb0:heel h:hip h2:hip
-stand-knee-press-front h:wall h2:wall
+stand-knee-press-front h:wall h2:wall sh:-32 wx:45
 iso-crossed-ankles ro:18 ro2:18 c:52,8
 iso-heel-back-sofa c:26,8
-split-squat c:30,8
+split-squat c:30,8 rl2:-0.9>-1.1
 seated-march c:34,8
 ankle-alphabet ft:152 iv:0 o:ft,iv,20 z:foot c:40,12 gl:R
 ankle-circles ft:154 iv:0 o:ft,iv,20 z:foot c:40,12 gl:R
@@ -804,44 +804,44 @@ pf-band h:strap h2:strap b:rh~rf;lh~rf c:32,14
 inv-band ft:138 iv:-18>28 b:rf~@30/14/70 z:foot c:58,14 gl:R
 ev-band ft:138 iv:20>-22 b:rf~@30/14/-60 z:foot c:58,14 gl:R
 iso-inv ab:-3 ab2:-3 iv:2>7 z:foot c:58,14
-iso-ev w:L wl:18 iv2:0>-4 gl:L z:foot c:50,14
+iso-ev w:L wl:20.5 iv2:0>-4 gl:L z:foot c:50,14 ab2:9
 iso-df at2:p52,14,-16 kn2:0 iv:0 z:foot c:40,14 gl:R
 iso-pf z:foot c:36,12 gl:R
-towel-scrunch bf:y tc:0>52 ft:90 z:foot c:44,18 gl:R
-marble-pickup bf:y tc:0>50 rl:0>4 z:foot c:44,18 gl:R
+towel-scrunch bf:y tc:0>52 ft:90 z:foot c:44,18 gl:R rl:0>3
+marble-pickup bf:y tc:0>50 rl:0>4.5 z:foot c:44,18 gl:R
 toe-spread bf:y ts:0>1 ft:90 z:foot c:66,34 gl:R
 toe-spread-band bf:y ts:0>1 ft:90 z:foot c:66,34 toeband:y gl:R
 big-toe-lift bf:y tb:0>-42 tc:0 ft:90 z:foot c:56,22 gl:R
 short-foot bf:y tc:0>9 ft:90>91 z:foot c:52,18 gl:R
 big-toe-press bf:y tb:0>14 ft:90 sh:0 z:foot c:56,22 gl:R
 toe-lift-hold bf:y tc:0>-34 ft:90 sh:0 z:foot c:44,18 gl:R
-toe-curl-hold bf:y tc:0>50 ft:90 sh:0 z:foot c:44,18 gl:R
+toe-curl-hold bf:y tc:0>50 ft:90 sh:0 z:foot c:44,18 gl:R rl:0>3
 heel-walk ft:114 ft2:114
 toe-walk ft:58 ft2:58 h:rest h2:rest
 seated-heel-raise z:foot c:34,10
 seated-toe-raise z:foot c:34,10
 toe-taps z:foot c:34,10
-heel-drop-step h:rest h2:rest
-step-calf-stretch h:rest h2:rest
+heel-drop-step h:rest h2:lrail rh:109 noax:y stx:25,62 pf:p8 fx:20.7>17.5 fx2:20.7>17.5 fy:15.3>7 fy2:15.3>7 hx:18 hy:104>95.8 ft:62>112 ft2:62>112 nf:y c:30,8
+step-calf-stretch h:rest h2:lrail rh:106 noax:y stx:25,62 pf:p8 fx:18>17.5 fx2:18>17.5 fy:11>7 fy2:11>7 hx:18 hy:99.8>95.8 ft:90>112 ft2:90>112 nf:y c:30,8
 towel-calf-stretch h:strap h2:strap tw:rh~rf;lh~rf
-pf-toe-stretch on:y th:90 sh:0 bf:y tc:-10>-44 h:heelR h2:toesR c:44,16 gl:R
-foot-ball-roll bf:y rl:5 z:foot c:36,14 th:90 gl:R
-star-reach c:36,8 h:wall h2:wall
+pf-toe-stretch on:y th:90 sh:0 bf:y tc:-10>-44 h:heelR h2:toesR c:44,16 gl:R t:26
+foot-ball-roll bf:y rl:4 z:foot c:36,14 th:90 gl:R
+star-reach c:36,8 h:rest h2:lrail nowf:y
 tandem-stance th:9 sh:9 ft:90 th2:-9 sh2:-9 ft2:90 ab:-5.6 ab2:-5.6 h:rest h2:rest t:0 tl:-2>2 c:46,8
 tandem-walk ab:-5.6 ab2:-5.6 c:46,8
-balance-head-turns hr:-60>60 th2:30 sh2:-20 ft2:80 c:50,8 h:wall h2:wall
+balance-head-turns hr:-60>60 th2:30 sh2:-20 ft2:80 c:50,8 h:rest h2:lrail nowf:y
 balance-ball-throw h:fk h2:same i:ball th2:24 sh2:-24 ft2:75 c:36,8 noballs:y
 single-hop air:y th2:30 sh2:-40 ft2:70 c:34,8
 pogo-hops air:y
-side-hops air:y pf:p9 hz:-10>10 hy:88>90 fy:0>4 fy2:0>4 fzs:y ft:90>62 kn:0 c:64,8
+side-hops air:y pf:p9 hz:-10>10 hy:88>90 fy:0>8 fy2:0>8 fzs:y ft:90>62 kn:0 c:64,8
 hop-stick h:fk h2:same pf:p6 hx:0>-12 hy:88>71 fx:0 fx2:-16>-26 fy2:16>15 ft:90 ft2:60>45 t:0>24
-knee-to-wall c:20,8 pf:p8 hx:-2>12 hy:83>73 fx:16 fx2:-30 fy2:0>3 ft:90 ft2:90>72 t:2>5
-kneel-ankle-rock h:thigh h2:thigh
+knee-to-wall c:20,8 pf:p8 hx:-2>12 hy:83>73 fx:16 fx2:-30 fy2:0>3 ft:90 ft2:90>72 t:2>5 wx:42
+kneel-ankle-rock h:fthigh h2:fthigh
 weight-shift-side pf:p13 hz:-9>9 hy:87.5 tl:0 t:0 ft:90 kn:8 h:rest h2:rest c:66,8
 seated-wipers sh:30 ft:122 iv:-20>26 z:foot c:58,12
 foot-top-stretch h:rail h2:rail c:30,8 gl:R pf:p8 hx:0 hy:87 fx:-22 fy:9.3>11.8 fx2:3 ft:40>10 ft2:90
 heel-raise-ball bb:aball
-toe-balance th2:26 sh2:-40 ft2:60
+toe-balance th2:26 sh2:-40 ft2:60 h:rest h2:lrail nowf:y c:36,8
 chin-tuck hg:3.5>-2.5 nt:0>4 c:14,6
 chin-tuck-lying hg:0 nt:-93>-80 c:16,10 z:up
 chin-tuck-wall hg:3>-1.5 nt:0>3 c:14,6
@@ -859,7 +859,7 @@ levator-stretch nt:0>30 hr:0>-34 ns:0>-8 h2:nape h:seat gl:R c:52,8
 scalene-stretch nt:0>-12 ns:0>-24 hr:0>16 h2:collar h:rest gl:R c:64,7
 shrugs c:62,7
 shoulder-rolls ua:2 fa:20 sy:2 px:0 o:sy,px,4,5 h:rest h2:rest c:40,8
-shrug-weight h:fk h2:same i:db,db2 c:58,7
+shrug-weight h:fk h2:same i:db,db2 c:58,7 uo:8 fo:4 ua:2 fa:6
 shrug-hold c:62,7
 thoracic-ext-chair t:0 nt:0>-26 lf:0>-20 h:nape h2:nape c:26,8
 thoracic-rotation hr:0>18 lt:-6>42 h:cross h2:cross c:56,10
@@ -869,7 +869,7 @@ quad-neck-tuck c:24,8
 towel-rotation hr:0>60 h:towelneck h2:towelneck tw:rh~nr;nr~nl;nl~lh c:52,8
 towel-extension h:towelneck h2:towelneck gh:0>5 tw:rh~nr;nr~nl;nl~lh c:34,8
 posture-reset t:4>0 lf:26>-4 nt:34>0 px:5>-1 c:24,7
-gaze-stability h:fk ua:80 fa:92 pm:bk i:card h2:rest hr:-24>24 c:44,8
+gaze-stability h:fk ua:80 fa:92 pm:in i:card h2:rest hr:-24>24 c:44,8 cu:66
 neck-flex-stretch h:nape h2:nape c:30,7
 suboccipital-ball z:up c:14,10
 rotation-stretch h2:chin h:rest hr:20>74 c:58,7
@@ -878,7 +878,7 @@ wall-ball-massage i:ballb gapw:y noballs:y c:34,8
 belly-breathing h:breast h2:belly c:30,22
 towel-roll-thoracic h:fk h2:same
 lying-head-roll hr:-52>52 c:40,34 z:up
-desk-break h:fk h2:same lf:14>0 px:4>-3 c:28,8
+desk-break h:fk h2:same lf:14>0 px:4>-3 c:28,8 noback:y
 hug-stretch h:cross h2:cross lf:0>20 px:4>8 c:44,9
 wall-ball-press hg:2>-1 nt:0>1 c:24,7
 retraction-ext c:28,7
@@ -886,46 +886,46 @@ side-head-lift ns:12>-20 th:20 sh:-20 th2:20 sh2:-20 ft:70 ft2:70 t:0 nt:0 c:4,1
 walk-head-turns hr:-46>46 h:rest h2:rest c:48,8
 neck-semicircle nt:26 hr:0 ns:-32>32 c:66,10
 head-glides hg:5>-3.5 nt:0>2 t:0 c:14,6
-thread-needle lt:0>-42 hr:0>-34 h:floor>thread h2:floor px:0>6 c:32,14
-side-rest th:26 sh:-26 th2:22 sh2:-30 ft:66 ft2:66 t:0 nt:0 pillow:y c:6,20
-side-rest-knees th:52 sh:-36 ft:60 th2:52 sh2:-36 ft2:60 ab:3 ab2:3 t:0 nt:0 pillow:y bb:kpillow c:8,26
+thread-needle lt:0>-42 hr:0>-34 h:floor>thread h2:floor px:0>6 c:32,14 t:78>98 nt:80>108 bend:y
+side-rest th:26 sh:-26 th2:22 sh2:-30 ft:66 ft2:66 t:0 nt:0 pillow:y c:6,20 noboxes:y
+side-rest-knees th:52 sh:-36 ft:60 th2:52 sh2:-36 ft2:60 ab:3 ab2:3 t:0 nt:0 pillow:y bb:kpillow c:8,26 noboxes:y
 tuck-and-turn hg:-2.5 nt:3 hr:-56>56 c:56,8
 chest-opener-towel h:fk h2:same ua:172 fa:172 uo:8>86 fo:8>86 pm:up c:42,26
 band-retraction hg:4>-2.5 nt:0>3 h:towelneck h2:towelneck gh:12 b:rh~hr;hr~hl;hl~lh c:26,8
-driving-turn h:fk h2:same ua:52 fa:86 hr:0>72 lt:0>8 i:wheel c:46,9
-pelvic-tilt lf:-9>7 t:-90 nl:y c:12,7
-double-knee-chest h:shinR h2:shinL
-cat-camel fixneck:y c:16,8 t:78 lf:26>-22 nt:142>34
-childs-pose h:floor h2:floor c:22,12 th:0>62 sh:-90 th2:0>62 sh2:-90 hx:-28>-67 hy:44>22
-bird-dog h:floor h2:fk ua2:0>94 fa2:0>94 pm2:in c:30,12 th2:0 sh2:-90 ft2:-90
+driving-turn h:fk h2:same ua:52 fa:86 hr:0>72 lt:0>8 i:wheel c:46,9 cu:74
+pelvic-tilt lf:-9>7 t:-90 nl:y c:12,7 nt:-84
+double-knee-chest h:rest>shinR h2:rest>shinL
+cat-camel fixneck:y c:16,8 t:78 lf:30>-20 nt:150>50
+childs-pose h:floor h2:floor c:22,12 th:0>62 sh:-90 th2:0>62 sh2:-90 hx:-28>-67 hy:44>22 bend:y ua:14 fa:14
+bird-dog h:floor h2:floor>fk ua2:0>94 fa2:0>94 pm2:in c:30,12 th2:0 sh2:-90 ft2:-90
 dead-bug ua:180 fa:180 ua2:180>262 fa2:180>262 h:fk h2:fk c:22,14
 prone-press-up h:floor h2:floor c:18,8
-sphinx h:prop h2:prop c:18,8
+sphinx h:prop h2:prop c:18,8 mv:y
 prone-chest-lift c:18,8
 prone-superman h:fk h2:same c:20,12
 side-plank-knees t:0 nt:0 gy:15>26 gt:10>25 tl:26>0 th:0 sh:-88 ft:-10 th2:0 sh2:-88 ft2:-10 h:hipside h2:uprop c:10,10
 side-plank t:0 nt:0 gy:15>32 gt:6>18 tl:28>0 th:0 sh:0 ft:90 th2:0 sh2:0 ft2:90 h:hipside h2:uprop c:10,10
-plank-knees h:prop h2:prop nc:y c:18,8 hy:48>24
-plank h:prop h2:prop nc:y c:18,8 hy:48>25
+plank-knees h:prop h2:prop nc:y c:18,8 hy:29>17.6 hx:-31.5>-26.7 th:-57.9>-74 th2:-57.9>-74 sh:-89 sh2:-89 pu:1
+plank h:prop h2:prop nc:y c:18,8 hy:24>26 pf:p8 kd:y fx:-113 fy:9.6 ft:-10 hx:-30.5>-28 pu:1 nt:78 fx2:-113 fy2:9.6 ft2:-10
 curl-up h:cross h2:cross t:-90>-72 nt:-88>-56 c:18,9
 ab-brace h:belly h2:belly c:26,20
 side-bend-stand t:0 hr:0 ls:0>22 tl:0>8 ns:0>8 h:fk h2:hip ua:2 fa:2 uo:6>3 fo:2>0 ul0:y c:76,7
 stand-extension h:back h2:back lf:0>-24 t:0>-4 nt:0>-30 c:22,8
-stand-flexion h:fk h2:same lf:0>52 t:0>92 nt:0>118 c:24,8 ua:4>10 fa:4>8
-seated-flexion h:shins h2:shins lf:0>32 t:0>62 nt:0>84 c:26,8
+stand-flexion h:fk h2:same lf:0>42 t:0>78 nt:0>104 c:24,8 ua:4>10 fa:4>8
+seated-flexion h:rest>shins h2:rest>shins lf:0>32 t:0>62 nt:0>84 c:26,8 sl:0>0.15
 sciatic-glide-sit lf:16 h:rest h2:rest c:24,8
-sciatic-glide-lie h:ham2R h2:ham2R c:16,8
+sciatic-glide-lie h:ham2R h2:ham2R c:16,8 hf:0.42
 brace-arm-raise h:fk h2:same c:22,10
 pallof-press h:grip2 h2:grip2 gx:15>44 gh:38 b:rh~@0/126/-96 c:46,14
 woodchop h:grip2 h2:grip2 lt:26>-26 t:0>28 i:dbh ff:y hr:20>-14 c:44,9 gx:20 gh:66>8 gz:22>-14
-lift-technique h:fk h2:same i:box t:62>4 th:104>0 sh:-28>0 ua:36>20 fa:14>80 lf:4>0 nt:44>0 c:32,8 noboxes:y
+lift-technique h:lift h2:lift i:box t:62>4 th:104>0 sh:-28>0 ua:36>20 fa:14>80 lf:4>0 nt:44>0 c:32,8 noboxes:y qx:30>26 qy:14>92
 front-carry h:fk h2:same i:box noboxes:y c:32,8
 brisk-walk h:fk h2:fk ua2:22>-20 fa2:64>14 c:30,7
-bed-roll-out t:0 nt:0 tl:0>58 th:62 sh:-20>-26 ft:70 th2:62 sh2:-20>-26 ft2:70 h:front h2:under c:10,16
+bed-roll-out t:0 nt:0 tl:0>58 th:62 sh:-20>-26 ft:70 th2:62 sh2:-20>-26 ft2:70 h:front>hipside h2:under>uhand c:10,16
 lumbar-roll-sit lf:20>-4 t:4>0 nt:22>0 c:16,7
-supported-lean h:prop h2:prop
-rest-90-90 c:18,9
-seated-cat-cow h:knee h2:knee lf:26>-18 t:4>0 nt:44>-20 c:20,8
+supported-lean h:rest>prop h2:rest>prop ty:90 t:0>50 nt:0>42
+rest-90-90 c:18,9 tx0:-3 ty:49
+seated-cat-cow h:thigh h2:thigh lf:26>-18 t:4>0 nt:44>-20 c:20,8 hf:0.55
 reverse-crunch lf:0>16 c:18,8
 seated-pelvic-tilt lf:16>-12 t:0 nt:10>-4 c:16,7
 wall-pelvic-tilt lf:-12>4 c:16,7
@@ -933,38 +933,38 @@ hollow-hold h:fk h2:same c:18,8
 half-kneel-chop h:grip2 h2:grip2 lt:26>-22 gx:26 b:rh~@30/190/60 hr:16>-14 c:42,9 gh:64>10 gz:22>-14
 golfer-lift h:fk c:26,8 clean:y t:0>58 nt:0>70 th2:0>-58 sh2:0>-58 ft2:90>10 ua:4>14 fa:6>14 h2:hold qx:38 qy:96
 ball-sit-march c:32,8
-incline-plank h:ttop h2:ttop c:20,8
+incline-plank h:ttop h2:ttop c:20,8 pf:p8 fx:-43 fx2:-43 hx:-22>0 hy:86>77.7 t:48>30 nt:50>34 ft:90 ft2:90 pu:1
 seated-extension h:back h2:back lf:0>-22 t:0>-4 nt:0>-26 c:22,8
 seated-lean-back h:cross h2:cross c:24,8
 overhead-reach h:fk h2:same c:34,7
-kneel-hold-tall h:rest>cross h2:rest>cross
+kneel-hold-tall h:fthigh>cross h2:fthigh>cross
 head-press-pillow z:up c:14,9
 neck-diagonal-iso h:foreside h2:rest hr:18 nt:0>4 c:54,6
 chin-fist-iso h:fist h2:rest nt:0>4 c:44,6
 jaw-open-iso h:fist h2:rest nt:-2>-3 c:44,6
 iso-hand-knee h:knee h2:rest gl:B c:24,9
-iso-hand-knee-cross h:knee2 h2:knee2 c:28,12
+iso-hand-knee-cross h:knee2 h2:knee2 c:28,12 hf:0.7
 iso-seated-abs h:thigh h2:thigh lf:0>6 c:30,8
 iso-side-wall-press w:L wl:27 tl:0>-1 hx:0 h2:lwall h:rest gl:L c:54,8
 iso-back-wall-press c:20,8
 iso-back-bed-press c:20,11
-iso-trunk-twist h:kneeside2 h2:rest lt:-12>-18 hr:-6 c:52,10
+iso-trunk-twist h:kneeside2 h2:rest lt:-12>-18 hr:-6 c:52,10 hf:0.55 t:8
 heel-squeeze-stand th:0 sh:0 ro:16 ro2:16 ab:-3 ab2:-3 dx:0 c:62,10
 pendulum h:fk h2:rail2 c:28,8
-table-slide h:table h2:rest c:36,14
+table-slide h:table h2:rest c:36,14 tdn:y
 wand-flex h:fk h2:same st:rh~lh pm:down c:26,12
 wand-er ua:92 fa:180 fo:-4>56 uo:8 fo2:4>-52 ua2:92 fa2:180 h:fk h2:fk st:rh~lh c:48,24
 wand-ext h:fk h2:same st:rh~lh pm:bk c:-28,9
-wand-abd el:6>92 pl:80 h:fk h2:stick2 st:rh~lh c:68,8
-wall-walk h:wall h2:rest c:20,8
-wall-walk-side w:L wl:40 h:rest h2:fk el2:46>150 pl2:86 pm2:down gl:L c:62,8 nowf:y
+wand-abd el:30>92 pl:12>80 h:fk h2:stick2 st:rh~lh c:68,8
+wall-walk h:wall h2:rest c:20,8 mv:y wx:30
+wall-walk-side w:L wl:42 h:rest h2:swall el2:46>150 pl2:86 pm2:down gl:L c:62,8 nowf:y wh:-20>46 wx:4
 towel-ir h:back h2:nape bk:0>9 tw:rh~lh c:-140,8 z:up
 cross-body el:6>88 pl:0>-34 h:fk h2:rest>elbow2 c:46,9
 doorway-stretch el:90 pl:80 fa:180 fo:0 ff:y h:fk h2:same pm:fw door:y t:0>10 px:0>-3 c:36,8 nowf:y clean:y
 scap-squeeze h:fk h2:same px:4>-4 c:-146,12 z:up
 scap-set px:3>-3 sy:4>-1 h:rest h2:rest c:-146,12
-iso-flex h:fk h2:rest cu:80 pm:in c:24,8 z:up
-iso-ext wb0:elbow h:fk cu:80 pm:in c:24,8
+iso-flex h:fk h2:rest cu:80 pm:in c:24,8 z:up wf:y
+iso-ext wb0:elbow h:fk cu:80 pm:in c:24,8 ua:-28 fa:62 wf:y
 iso-abd w:L wl:31 h:rest h2:fk ua2:4 fa2:90 uo2:10>12 fo2:0 gl:L c:54,10 z:up
 iso-er h:fk ua:4 fa:90 uo:6 fo:2>5 cu:70 pm:in post:out c:80,8 z:up
 iso-ir h:fk ua:4 fa:90 uo:6 fo:2>-1 cu:0 pm:in post:in c:18,9 z:up
@@ -973,11 +973,11 @@ ir-band ua:4 fa:90 uo:8 fo:50>-36 h:fk cu:80 pm:in b:rh~@24/100/86 c:50,24 z:up
 row-band h:fk h2:same cu:80 pm:in b:rh~@92/112/0;lh~@92/112/0 px:4>-4 c:28,10
 pull-apart el:90 pl:4>80 h:fk h2:same cu:80 pm:down b:rh~lh px:3>-4 c:52,16
 band-ext h:fk h2:same cu:80 pm:bk b:rh~@92/140/0;lh~@92/140/0 c:28,8
-scaption el:5>140 pl:35 pm:in h:fk h2:same i:db,db2 c:52,8
+scaption el:12>140 pl:35 pm:in h:fk h2:same i:db,db2 c:52,8
 front-raise el:4>90 pl:0 h:fk pm:down c:34,8
-side-raise el:5>90 pl:88 h:fk h2:same i:db,db2 pm:down c:66,8
+side-raise el:12>90 pl:88 h:fk h2:same i:db,db2 pm:down c:66,8
 overhead-press h:fk h2:same uo:20>6 fo:0>-4 i:db,db2 pm:fw c:44,8
-wall-slide h:fwall h2:fwall wh:6>24 noan:y c:20,8
+wall-slide h:fwall h2:fwall wh:-3>17 noan:y c:20,8 wx:26 mv:y
 wall-angel el:82>150 pl:88 fa:180 fo:4>22 ff:y h:fk h2:same pm:fw c:58,8
 prone-y h:fk h2:same uo:32 fo:32 pm:in c:26,20
 prone-y-hold h:fk h2:same uo:32 fo:32 pm:in c:26,20
@@ -987,21 +987,21 @@ one-arm-row h2:rail2 h:fk px:4>-4 c:28,8
 prone-ext h:fk h2:same pm:up c:20,12
 side-er t:0 nt:0 th:24 sh:-26 th2:24 sh2:-26 ft:66 ft2:66 ua:2 uo:4 fa:88 fo:-54>42 h:fk cu:80 pm:in c:12,22 z:up
 supine-punch h:fk h2:rest px:0>7 ua:180 uo:0 i:none cu:86 c:22,10
-quad-weight-shift c:20,9
-ball-circles h:wall h2:rest o:wh0,wz,5 c:24,9 i:ballw
+quad-weight-shift c:20,9 ua:0 fa:0
+ball-circles h:wall h2:rest o:wh0,wz,5 c:24,9 i:ballw mv:y wx:42 noballs:y
 sleeper-stretch t:0 nt:0 th:44 sh:-34 th2:44 sh2:-34 ft:60 ft2:60 ua2:90 uo2:0 fa2:90>30 fo2:-90>-28 h2:fk h:wrist2 gl:L c:10,28 z:up
-kneel-arm-reach c:22,10
-d2-band el:24>148 pl:-60>50 h:fk cu:80 b:rh~@10/22/-34 c:48,8
+kneel-arm-reach c:22,10 ua:26 fa:26 hx:-28>-46
+d2-band el:44>148 pl:-48>50 h:fk cu:80 b:rh~@10/22/-34 c:48,8
 throw-band el:92>72 pl:82>8 fa:200>44 ff:y h:fk cu:80 b:rh~@-92/140/20 c:34,9
-wall-dribble h:wall h2:rest i:ballw c:22,8 noballs:y
+wall-dribble h:wall h2:rest i:ballw c:22,8 noballs:y mv:y wx:28
 supine-arm-hold h:fk h2:rest ua:180 fa:180 uo:0 fo:0 o:ua,uo,7 fa0:y c:24,12 lock:y
 waiter-walk h:fk h2:rest ua:178 fa:180 c:32,8
-pulley-flex h:fk h2:fk ua2:158>24 fa2:166>120 cu:80 b:rh~@16/196/0;lh~@16/196/0 rope:y c:36,8 norods:y noballs:y
+pulley-flex h:fk h2:fk ua2:158>24 fa2:166>120 cu:80 b:rh~@16/196/0;lh~@16/196/0 rope:y c:36,8 norods:y noballs:y ua:20>160 fa:84>166
 hand-behind-head h:rest>nape ew:0 c:44,8
 bent-over-fly h:fk h2:same ua:0 fa:0 uo:4>78 fo:4>78 i:db,db2 pm:in c:44,14
 er-band-90 el:90 pl:82 fa:90>178 fo:0 ff:y h:fk cu:80 pm:down b:rh~@86/118/20 c:36,10
 quad-push-plus lf:-4>10 px:-4>5 c:20,9
-elbow-bend pm:sup h:fk h2:rest c:36,8
+elbow-bend pm:sup h:fk h2:rest c:36,8 uo:7
 elbow-bend-assist pm:sup h:fk h2:wrist2 c:36,8
 elbow-ext-stretch pm:up h:fk h2:wrist2 c:30,12
 elbow-weight-hang pm:up h:fk h2:rest cu:78 ua:106 fa:162>108 uo:12 fo:12 bx:-36/6.5/25/11/6.5/11 c:26,14
@@ -1010,16 +1010,16 @@ forearm-sup h:table wr:90 fl0:y fo:0 pr:0>82 pm:in cu:12 c:52,24 z:hand h2:rest
 forearm-pro h:table wr:90 fo:0 pr:0>-82 pm:in cu:12 c:52,24 z:hand h2:rest
 hammer-sup h:table wr:90 fo:0 pr:0>76 pm:in cu:80 i:hammer c:48,18 z:hand h2:rest
 hammer-pro h:table wr:90 fo:0 pr:0>-76 pm:in cu:80 i:hammer c:48,18 z:hand h2:rest
-sup-band h:table wr:90 fo:0 pr:-80>76 pm:in cu:80 b:rh~rf c:48,14 h2:rest
-pro-band h:table wr:90 fo:0 pr:80>-76 pm:in cu:80 b:rh~rf c:48,14 h2:rest
+sup-band h:table wr:90 fo:0 pr:-80>76 pm:in cu:80 b:rh~rf c:48,14 h2:rest edge:y
+pro-band h:table wr:90 fo:0 pr:80>-76 pm:in cu:80 b:rh~rf c:48,14 h2:rest edge:y
 bicep-curl h:fk h2:rest pm:sup c:36,8 z:up
-hammer-curl h:fk h2:rest pm:in c:36,8 z:up
+hammer-curl h:fk h2:rest pm:in c:36,8 z:up uo:7
 reverse-curl h:fk h2:rest pm:pro c:36,8 z:up
 band-curl h:fk h2:same pm:sup cu:80 b:rh~rf;lh~lf c:36,8
 concentration-curl h:fk h2:thigh pm:sup lf:8 c:38,10
 table-curl h:fk h2:rest pm:sup cu:80 wr0:y c:30,12
 tricep-overhead h:fk h2:elbowup2 pm:in c:-145,10
-tricep-overhead-band h:fk h2:back pm:in cu:80 b:rh~lh c:-140,8
+tricep-overhead-band h:fk h2:back pm:in cu:80 b:rh~lh c:-140,8 noback:y
 tricep-kickback h:fk h2:rail2 pm:in c:28,8
 tricep-pushdown h:fk h2:rest pm:pro cu:80 b:rh~@34/200/12 c:36,8
 iso-elbow-flex h:fk nt:0 pm:up under:y h2:rest c:34,8
@@ -1031,26 +1031,26 @@ ecc-wrist-flex h:table pm:up cu:80 h2:rest edge:y c:30,12 z:hand
 towel-twist h:fk h2:same pr:-26>26 pr2:26>-26 pm:down cu:82 wr:84 tw:rh~lh c:46,14 z:up
 wrist-ext-stretch h:fk h2:hand2 pm:down wr:88>14 cu:4 back2:y c:38,10 z:up
 wrist-flex-stretch h:fk h2:hand2 pm:up wr:88>14 cu:4 c:38,10 z:up
-biceps-wall-stretch el:40>74 pl:150>160 h:fk h2:rest pm:in cu:0 wb0:hand c:52,8
+biceps-wall-stretch el:40>74 pl:150>160 h:fk h2:rest pm:in cu:0 wb0:hand c:52,8 wallf:y
 triceps-stretch h:fk h2:elbowup2 pm:in cu:10 c:-145,10 z:up
 ulnar-glide el:90 pl:78 ef:0>128 eb:up h:fk h2:rest pm:down wb:0>40 cu:4 c:60,8 z:up
 median-glide el:90 pl:80 h:fk h2:rest pm:up wb:-50>58 cu:4 c:60,8 z:up
 radial-glide h:fk h2:rest ua:4>-24 fa:4>-24 pm:bk wb:0>-64 cu:30 sy:0>-3 c:-40,8 z:up
-table-elbow-slide h:table h2:rest c:34,14
+table-elbow-slide h:table h2:rest c:34,14 tdn:y wr:90 i:cloth
 pour-water h:table wr:90 fo:0 pr:0>-58 pm:in cu:56 i:cup rlift:y c:46,16 z:hand h2:rest
-doorknob-turn h:fk ua:26 fa:86 wr:86 pr:-36>40 pm:down cu:58 i:knob h2:rest c:44,14 z:up
+doorknob-turn h:fk ua:26 fa:86 wr:86 pr:-36>40 pm:down cu:58 i:knob h2:rest c:44,14 z:up nowf:y
 hand-to-mouth h:rest>mouth h2:rest c:40,8
 elbow-circles h:fk ua:6 fa:92 fo:0 o:fa,fo,22 cu:30 pm:in h2:rest c:40,10
-ball-roll-forearm h:table h2:rest c:34,14 z:hand
-knee-pushup h:floor h2:floor nc:y c:20,9 th:-57>-76 th2:-57>-76 sh:-92 sh2:-92 t:57>76 nt:60>78 hx:-28>-22 hy:29>15
-chair-pushup h:seat h2:seat hy:46>54 nf:y c:42,8
-farmer-carry h:fk i:bag cu:86 h2:rest c:36,8
+ball-roll-forearm h:table h2:rest c:34,14 z:hand lifty:4.6
+knee-pushup h:floor h2:floor nc:y c:20,9 th:-57>-76 th2:-57>-76 sh:-92 sh2:-92 t:57>76 nt:60>78 hx:-28>-22 hy:29>15 bend:y
+chair-pushup h:seat h2:seat hy:46>58 c:42,8 arms:y pf:p8.4 fx:2 hx:-38 ft:90 ft2:90
+farmer-carry h:fk i:bag cu:86 h2:rest c:36,8 uo:13 fo:6 ua:0 fa:4
 bag-hold-90 h:fk i:bag cu:86 pm:up h2:rest c:36,8 z:up
 sup-stretch h:table wr:90 fo:0 pr:30>88 pm:in cu:6 h2:wrist2 c:52,24 z:hand
 pro-stretch h:table wr:90 fo:0 pr:-30>-88 pm:in cu:6 h2:wrist2 c:52,24 z:hand
 key-turn-drill h:table wr:90 fo:0 pr:-44>44 pm:in cu:80 i:rod h2:rest c:48,18 z:hand
-table-wipe h:table ua:30 fa:82 uo:6 fo:0 o:ua,uo,12 c:40,22 h2:rest i:cloth
-shelf-lift h:fk i:box1 cu:40 h2:rest pm:in c:30,8
+table-wipe h:table ua:30 fa:82 uo:6 fo:0 o:ua,uo,12 c:40,22 h2:rest i:cloth tdn:y
+shelf-lift h:fk i:box1 cu:40 h2:rest pm:in c:30,8 ua:10>80 fa:136>95 ty:129 tx0:52
 wrist-bend h:table pm:down edge:y cu:8 wr:44>142 h2:rest c:30,12 z:hand
 wrist-ext-weight h:table pm:down edge:y cu:80 h2:rest c:30,12 z:hand
 wrist-flex-weight h:table pm:up edge:y cu:80 h2:rest c:30,12 z:hand
@@ -1069,7 +1069,7 @@ finger-spread h:table pm:down cu:0 sp:0>13 ta:0>26 h2:rest c:46,48 z:hand
 finger-band h:up cu:50>12 sp:0>13 ta:0>26 to:46>0 i:rubber h2:rest c:50,14 z:hand
 putty-squeeze h:up cu:40>84 to:30>62 i:ballh h2:rest c:50,14 z:hand
 putty-pinch h:up cu:34>58 c2:0.6 to:30>66 i:ballp h2:rest c:50,14 z:hand
-key-pinch h:table pm:in cu:62>72 to:10>34 ta:8>-10 i:coin h2:rest c:42,20 z:hand
+key-pinch h:table pm:in cu:62>72 to:10>34 ta:8>-10 i:key h2:rest c:42,20 z:hand
 thumb-opposition h:up cu:10>52 c2:0.7 to:0>72 h2:rest c:50,12 z:hand
 thumb-circles h:up cu:8 to:10 ta:10 o:to,ta,26,22 h2:rest c:50,12 z:hand
 thumb-band h:table pm:in cu:30 to:0 ta:0>42 i:rubber2 h2:rest c:42,20 z:hand
@@ -1088,7 +1088,7 @@ rice-dig h:fk h2:rest noh:y boxz:35 ua:12 fa:12 uo:16 fo:8 c:44,14
 wrist-ext-band h:table pm:down edge:y cu:80 b:rh~rf h2:rest c:32,10
 wrist-flex-band h:table pm:up edge:y cu:80 b:rh~rf h2:rest c:32,10
 tabletop-mcp h:up cu:0>84 c2:0 h2:rest c:26,12 z:hand
-ball-palm-roll h:table pm:down cu:14 ballh:y h2:rest c:36,20 z:hand
+ball-palm-roll h:table pm:down cu:14 ballh:y h2:rest c:36,20 z:hand lifty:5.2
 jar-open h:table pm:down cu:62 pr:-26>26 i:jar h2:jar2 lifty:9 c:44,26 z:hand
 scissors h:table pm:in cu:24>58 to:10>44 i:scissors h2:rest c:42,22 z:hand
 cup-grip h:fk pm:in cu:56 i:cup h2:rest wr:88>96 fa:88>112 c:38,14 z:up
@@ -1096,7 +1096,7 @@ finger-tap h:table pm:down cu:10 fi:0>-24 h2:rest c:40,20 z:hand
 thumb-lift h:table pm:in cu:0 ta:0>40 h2:rest c:36,16 z:hand
 dart-thrower h:table pm:in pr:-30 edge:y wr:128>58 cu:46 h2:rest c:40,14 z:hand
 hand-pump-raised h:fk cu:0>88 pm:fw h2:elbow2 c:42,8
-hand-elevation h:fk h2:rest pm:in ua:112 fa:112 uo:12 fo:12 wr:112 noboxes:y bx:-30/5/27/14/5/12;-8/10/30/15/10/12 c:26,14
+hand-elevation h:fk h2:rest pm:in ua:112 fa:112 uo:12 fo:12 wr:112 noboxes:y bx:-41/8.2/25/8/8.2/11;-26/11.4/27/8/11.4/11;-9/13.8/29/10/13.8/11 c:26,14
 thumb-press-hold h:table pm:in cu:64 to:28>36 ta:0>-10 h2:rest c:42,20 z:hand
 hand-weight-bear h:ttop h2:ttop c:26,10
 coin-flip h:up cu:38>54 c2:0.7 to:44>62 i:coin h2:rest c:50,14 z:hand
@@ -1112,19 +1112,38 @@ iso-hands-behind h:fk h2:same uo:-4 fo:-16 cu:60 pm:in px:2>-5 c:-36,8 z:up
 iso-biceps-hand h:fk pm:up cu:70 h2:wrist2 c:42,10
 iso-triceps-hand h:fk pm:in cu:80 h2:wrist2 under2:y c:42,10
 iso-brachioradialis h:fk pm:in cu:70 h2:wrist2 c:42,10
-iso-arm-back-wall wb0:hand h:fk h2:same pm:bk wb:0 cu:0 c:26,8
+iso-arm-back-wall wb0:hand h:fk h2:same pm:bk wb:0 cu:0 c:26,8 wallf:y
 iso-wrist-thumb-side h:table pm:in cu:6 h2:thumb2 c:44,16 z:hand
 iso-wrist-little-side h:table pm:in cu:6 h2:rest c:36,14 z:hand
-iso-towel-grip h:table pm:in cu:50>78 i:roll2 h2:rest c:42,16 z:hand
+iso-towel-grip h:table pm:in cu:64>78 i:roll2 h2:rest c:42,16 z:hand
 iso-finger-lift h:table pm:down cu:0 h2:hand2 back2:y c:42,24 z:hand
 iso-paper-squeeze h:up cu:0 sp:6>0 i:card2 h2:rest c:50,14 z:hand
 iso-thumb-out h:table pm:in cu:4 ta:14>18 h2:thumb2 c:44,18 z:hand
-single-leg-mini-squat th2:15>8 sh2:-40>-84
+single-leg-mini-squat th2:15>8 sh2:-40>-84 h:rest h2:lrail nowf:y c:36,8
 soleus-wall-stretch c:20,8 pf:p8 hx:-2>4 hy:82>71 fx:-24 fx2:16 ft:90 ft2:90 t:2>4
 wall-pushup h:wall h2:wall c:20,8
 wall-pushup-hold h:wall h2:wall c:20,8
-hip-thrust c:20,8 th:125>97 sh:53>26.8 t:-60>-88 nt:-50>-80 h:belly h2:belly nc:y
+hip-thrust c:20,8 th:125>97 sh:53>26.8 t:-62>-88 nt:-50>-80 h:belly h2:belly nc:y noboxes:y bx:-80/11.7/0/18/14.3/20 noax:y pf:p8 fx:52 fx2:52 ft:90 ft2:90 hx:-18>-11 hy:13>38
 stand-hinge-wall c:26,8 h:hip h2:hip
+quad-rock-back hx:-28>-46
+wall-calf-stretch pf:p8 fx:-38 fx2:12 hx:-13>0 hy:85>79.5 t:5>12 ft:90 ft2:90 c:20,8
+weight-shift-front pf:p8 fx:-15 fx2:15 hx:-8>8 hy:85.5 ft:90 ft2:90 t:0 h:rest h2:lrail nowf:y c:36,8
+balance h:rest h2:lrail nowf:y c:40,8
+knee-lift-balance h:rest h2:lrail nowf:y c:36,8
+t-balance h:rest h2:lrail nowf:y c:36,8
+stand-march h:rest h2:lrail clean:y c:36,8
+high-knee-drill h:rest h2:lrail clean:y c:36,8
+step-over h:rest h2:lrail clean:y c:36,8 over:y
+heel-press-towel boxz:8.4 boxw:9
+short-arc boxz:8.4 boxw:9
+short-arc-weight boxz:8.4 boxw:9
+step-up over:y noax:y pf:p8 fx:18 fy:17 fx2:-32>18 fy2:0>17 hx:-2>18 hy:83>106 t:14>2 ft:90 ft2:90
+high-step-up over:y noax:y pf:p8 fx:18 fy:25 fx2:-32>18 fy2:0>25 hx:-2>18 hy:83>114 t:18>2 ft:90 ft2:90
+step-up-knee-lift over:y noax:y pf:p8 fx:18 fy:17 fx2:-32>40 fy2:0>58 hx:-2>18 hy:83>106 t:14>0 ft:90 ft2:90
+step-down noax:y stx:-12,26 pf:p8 fx:8 fy:17 fx2:32>36 fy2:20>1.5 hx:5>-1 hy:105>82 t:2>22 ft:90 ft2:98>104
+cushion-balance rh:106 h:rest h2:lrail nowf:y c:36,8 noax:y noboxes:y bx:4/5.5/0/26/5.5/18 pf:p8 fx:0 fy:11 fx2:0>22 fy2:11>20 hx:0 hy:99.6>98.5 ft:90 ft2:90 nf:y
+split-squat-hold rl2:-0.9>-1.1
+reverse-lunge rl2:0>-1.1
 `;
 const MOVES3 = {}; LINES.trim().split('\n').forEach(l => { const i = l.indexOf(' '); MOVES3[l.slice(0, i)] = l.slice(i + 1); });
 const parseMove = s => { const o = {}; s.split(' ').forEach(w => { const i = w.indexOf(':'); if (i > 0) o[w.slice(0, i)] = w.slice(i + 1).split('>'); }); return o; };
@@ -1225,6 +1244,9 @@ function legOf(H, K, A, fwd, foot, s) { /* fwd: the way the knee points */
   return { T: H, q1, q2: qmul(qinv(q1), qs), q3: qmul(qz(foot.a), qx(foot.i)), qs, qf: qmul(qs, qmul(qz(foot.a), qx(foot.i))), knee: K, ankle: A };
 }
 const footPt = (l, v) => add(l.ankle, qrot(l.qf, v));
+const PL = { lrail: 1, floor: 1, prop: 1, wall: 1, ttop: 1, rail: 1, rail2: 1, hold: 1, pole: 1, seat: 1 }; /* hands that stay where they are put */
+const SHOE = []; [-6.4, 4, 12, 15].forEach(x => [-3.6, 0, 3.6].forEach(z => { SHOE.push([x, x > 13 ? -1.6 : -3.2, z]); SHOE.push([x, x > 13 ? 0.2 : x > 11 ? 2.4 : 4.5, z * 0.8]); }));
+const lowShoe = l => Math.min(...SHOE.map(v => footPt(l, v)[1]));
 const lowest = l => Math.min(...[[-6.4, -3.2, 0], [12, -3.2, 0], [15, -1.6, 0]].map(v => footPt(l, v)[1]));
 function armBones(S, E, W, F, N, s, fwd, twistOnly) { /* shoulder, elbow, wrist, fingers' direction, palm's direction */
   const up = norm(sub(E, S)), fo = norm(sub(W, E)), ref = norm(cross(up, fwd)), c = cross(up, fo), nn = norm(add(c, mul(ref, 0.16 * Math.max(0, 1 - len(c) * 2.2) + 0.012)));
@@ -1243,8 +1265,11 @@ function prep(ex) {
   if (has('ul') && !W.uo) set('uo', Math.acos(clamp(A.ul, 0, 1)) / D, Math.acos(clamp(B.ul, 0, 1)) / D);
   if (has('fl') && !W.fo) set('fo', Math.acos(clamp(A.fl, 0, 1)) / D, Math.acos(clamp(B.fl, 0, 1)) / D);
   if (has('fg') && !W.cu && pos !== 'qu') set('cu', Math.max(0, -A.fg), Math.max(0, -B.fg));
+  if (pos === 'sd') { if (!W.t) set('t', 0); if (!W.nt) set('nt', 0); if (!W.tl) set('tl', 9); }
+  if (pos === 'hk' && !W.ft2) set('ft2', -84);
   const M = { mode: {} };
   for (const k in W) { const v = W[k]; if (NUM.test(v[0])) { set(k, +v[0], v[1] === undefined ? +v[0] : +v[1]); } else M.mode[k] = v; }
+  if (M.mode.noax) [A, B].forEach(o => { delete o.ax; delete o.ay; });
   ['th', 'sh', 'ft'].forEach(k => { if (!has(k + '2')) set(k + '2', A[k], B[k]); });
   if (!has('nt')) set('nt', A.t, B.t);
   /* the props of the flat drawing, read as real things */
@@ -1264,7 +1289,9 @@ function prep(ex) {
   });
   if (M.mode.noprop) { S.boxes = []; S.balls = []; S.rods = []; }
   if (M.mode.noballs) S.balls = []; if (M.mode.norods) S.rods = []; if (M.mode.noboxes) S.boxes = [];
-  if (M.mode.w === undefined && back === null) { /* nothing */ }
+  if (M.mode.stx && step) { const v = M.mode.stx[0].split(',').map(Number); step.x0 = v[0]; step.x1 = v[1]; }
+  if (M.mode.bxs) { const v = M.mode.bxs[0].split(',').map(Number); S.boxes.forEach(b => { b.c[0] += v[0]; b.c[1] += v[1] / 2; b.h[1] += v[1] / 2; }); S.balls.forEach(b => { b.c[0] += v[0]; b.c[1] += v[1]; }); }
+  if (M.mode.nowb) back = null;
   if (M.mode.nowf || M.mode.w || M.mode.clean) front = null; if (M.mode.clean) { back = null; table = null; support = null; } if (table || support || M.mode.clean) S.rods = [];
   if (pos === 'st' && table && [].concat(M.mode.h || [], M.mode.h2 || []).some(m => /^(rail2?|hold)$/.test(m))) table = null;
   const E = { ex, A, B, M: M.mode, pos, S, seat, support, table, front, back, step, side: M.mode.fr && M.mode.fr[0] === 'side' || pos === 'sd', lie: pos === 'li' || pos === 'pr' || pos === 'fl' };
@@ -1294,9 +1321,28 @@ function prep(ex) {
   E.glow = GLOW(ex.id); E.oneSide = M.mode.gl ? M.mode.gl[0] : (E.glow.leg ? (Math.abs(A.th - B.th) + Math.abs(A.sh - B.sh) + Math.abs(A.ft - B.ft) + Math.abs((A.ab || 0) - (B.ab || 0)) + Math.abs((A.kn || 0) - (B.kn || 0)) > 0.5 && Math.abs((A.th - B.th) - (A.th2 - B.th2)) + Math.abs((A.sh - B.sh) - (A.sh2 - B.sh2)) + Math.abs((A.ft - B.ft) - (A.ft2 - B.ft2)) + Math.abs((A.ab || 0) - (B.ab || 0) - (A.ab2 || 0) + (B.ab2 || 0)) > 0.5 ? 'R' : 'B') : oneArm ? 'R' : 'B');
   if (M.mode.o) E.orb = M.mode.o[0].split(',');
   E.auto = pos === 'pr' && !W.lf || pos === 'li' && !W.lf && !('ax' in A) && !W.nl;
+  settle(E);
   /* a wall behind or an elbow wall is placed where the body meets it */
-  if (back || M.mode.wb0) { let m = 1e9; E.back = null; [0, 0.5, 1].forEach(u => { const b = body3(E, u, 0); m = Math.min(m, M.mode.gapw ? b.hip[0] - 17 : M.mode.wb0 && M.mode.wb0[0] === 'elbow' ? b.arms[0].elbow[0] - 4.6 : M.mode.wb0 && M.mode.wb0[0] === 'hand' ? b.arms[0].wrist[0] - 3 : M.mode.wb0 && M.mode.wb0[0] === 'heel' ? footPt(b.legs[0], [-6.4, 0, 0])[0] - 1 : b.hip[0] - 13); }); E.back = { x: m }; }
+  if (back || M.mode.wb0) { let m = 1e9; E.back = null; [0, 0.5, 1].forEach(u => { const b = body3(E, u, 0); m = Math.min(m, M.mode.gapw ? b.hip[0] - 17 : M.mode.wb0 && M.mode.wb0[0] === 'elbow' ? b.arms[0].elbow[0] - 4.6 : M.mode.wb0 && M.mode.wb0[0] === 'hand' ? b.arms[0].wrist[0] - 3 : M.mode.wb0 && M.mode.wb0[0] === 'heel' ? footPt(b.legs[0], [-6.4, 0, 0])[0] - 1 : Math.min(b.hip[0] - 12, b.up([-11, 20, 0])[0], b.up([-11.6, 38, 0])[0], b.up([-11, 46, 0])[0]) - 0.4); if (M.wb0 && M.wb0[0] === 'elbow') m = Math.min(m, b.hip[0] - 12.4, b.up([-11.8, 38, 0])[0]); }); E.back = { x: m }; }
   return E;
+}
+const STEPS = E => E.orb ? [[0.5, 0], [0.5, 0.25], [0.5, 0.5], [0.5, 0.75]] : [[0, 0], [0.2, 0], [0.4, 0], [0.6, 0], [0.8, 0], [1, 0]];
+function settle(E) { /* furniture comes within reach, and hands that hold on stay in one place */
+  const M = E.M, us = STEPS(E); E.pt = null; if (M.over) { const k = E.S.boxes[0]; E.block = E.step ? [E.step.x0, E.step.x1, E.step.y] : k ? [k.c[0] - k.h[0], k.c[0] + k.h[0], k.c[1] + k.h[1]] : null; }
+  /* knees that kneel stay where they are, and so does the front foot of a half kneel */
+  if (E.pos === 'hk' || E.pos === 'qu' && !M.nc) { const on = [['sh', 'th'], ['sh2', 'th2']].map(k => Math.abs(E.A[k[0]] + 90) < 3 && Math.abs((k[0] in E.B ? E.B : E.A)[k[0]] + 90) < 3 && Math.min(E.A[k[1]], k[1] in E.B ? E.B[k[1]] : 0) > -55), b = body3(E, 0, 0); if (on[0] || on[1]) E.kn = { on, x: b.legs[on[1] ? 1 : 0].knee[0], a: E.pos === 'hk' ? b.legs[0].ankle[0] : null }; }
+  if (E.seat && !M.keepseat) { let lo = null, bk = 1e9; us.forEach(q => { const b = body3(E, q[0], q[1]); if (!lo || b.hip[1] < lo[1]) lo = b.hip; }); us.forEach(q => { const b = body3(E, q[0], q[1]); if (Math.abs(b.hip[0] - lo[0]) + Math.abs(b.hip[1] - lo[1]) < 9) bk = Math.min(bk, b.hip[0] - 11.8, b.up([-11, 20, 0])[0], b.up([-11.6, 38, 0])[0]); }); E.seat.x = E.seat.back && !M.noback ? Math.max(bk - 2 + 21, lo[0] - 6) : lo[0] + 4; }
+  if (E.seat) { let lo = 1e9; us.forEach(q => { lo = Math.min(lo, body3(E, q[0], q[1]).hip[1]); }); E.seat.y = lo - 10.4; }
+  if ('ty' in E.A && E.table) E.table.y = E.A.ty; if ('tx0' in E.A && E.table) E.table.x0 = E.A.tx0;
+  if (E.table && E.h.some(h => h && h.length > 1 && h[1] === 'prop')) { const e = body3(E, 1, 0).arms[0].elbow[0], d = e - 7 - E.table.x0; E.table.x0 += d; E.table.x1 += d; }
+  if (M.wf && E.front) { let m = -1e9; us.forEach(q => { const a = body3(E, q[0], q[1]).arms[0]; m = Math.max(m, a.wrist[0] + Math.max(0, a.F[0]) * 8.6 + 1.4); }); E.front.x = m; }
+  if ('wx' in E.A && E.front) E.front.x = body3(E, 0, 0).arms[0].T[0] + E.A.wx + 3;
+  const hold = [0, 1].map(i => { const m = E.h[i]; return m && m.length === 1 && PL[m[0]] ? m[0] : ''; }), ref = E.A.pu || 0; if (!hold[0] && !hold[1]) return;
+  const pt = [null, null], b0 = body3(E, ref, 0), R = 53.2; [0, 1].forEach(i => { if (hold[i]) pt[i] = b0.want[i]; });
+  /* how much nearer it has to stand */
+  let near = 0; us.forEach(q => { const b = body3(E, q[0], q[1]); [0, 1].forEach(i => { if (!hold[i] || /floor|prop|seat|lrail/.test(hold[i])) return; const S = b.arms[i].T, w = M.mv ? b.want[i] : pt[i], dy = w[1] - S[1], dz = w[2] - S[2]; near = Math.max(near, w[0] - S[0] - Math.sqrt(Math.max(400, R * R - dy * dy - dz * dz))); }); });
+  if (near > 0 && !M.far) { if (E.front) E.front.x -= near; if (E.support) E.support.x -= near; if (E.table && hold.indexOf('ttop') >= 0) { E.table.x0 -= near; E.table.x1 -= near; } pt.forEach(p => { if (p) p[0] -= near; }); }
+  if (!M.mv) E.pt = pt;
 }
 function body3(E, u, ph) {
   const p = {}, A = E.A, B = E.B, M = E.M, s1 = E.pos; for (const k in A) p[k] = lerp(A[k], k in B ? B[k] : A[k], u); for (const k in B) if (!(k in A)) p[k] = B[k];
@@ -1316,10 +1362,11 @@ function body3(E, u, ph) {
       else { const sy = soft(sho[1], 9.8, 2); t = Math.atan2(sho[0] - h2[0], sy - h2[1]) / D; nt += t - p.t; } }
     hip = h2;
   }
-  if (s1 === 'qu') hip = [hip[0], hip[1] + (E.M.nc ? 0 : 4.2)];
+  if (E.kn) { const T = Math.asin(clamp((E.kn.x - hip[0]) / 44, -0.97, 0.97)); hip = [hip[0], (s1 === 'hk' ? 8.6 : 5.2) + 44 * Math.cos(T)]; if (E.kn.on[0]) th = T / D; if (E.kn.on[1]) th2 = T / D; }
+  if (s1 === 'qu' && !E.kn) hip = [hip[0], hip[1] + (E.M.nc ? 0 : 4.2)];
   if (s1 === 'qu') { const kn = Math.min(hip[1] - 44 * Math.cos(th * D), hip[1] - 44 * Math.cos(th2 * D)); if (kn < 5) hip = [hip[0], hip[1] + 5 - kn]; }
-  if (s1 === 'hk') hip = [hip[0], hip[1] + 3];
-  const hipC = V(hip[0], hip[1], g('hz')), tq = qmul(qmul(qz(-t * D), qx(g('tl') * D)), qy(-g('tw') * D)), lq = qmul(qmul(qz(-lf * D), qx(g('ls') * D)), qy(-g('lt') * D)), nod = -(nt - t - lf) * D, nq = qmul(qmul(qz(nod), qx(g('ns') * D)), qy(-g('hr') * D));
+  if (s1 === 'hk' && !E.kn) hip = [hip[0], hip[1] + 3];
+  let hipC = V(hip[0], hip[1], g('hz')), tq = qmul(qmul(qz(-t * D), qx(g('tl') * D)), qy(-g('tw') * D)), lq = qmul(qmul(qz(-lf * D), qx(g('ls') * D)), qy(-g('lt') * D)), nod = -(nt - t - lf) * D; let nq = qmul(qmul(qz(nod), qx(g('ns') * D)), qy(-g('hr') * D));
   const sy = [g('sy'), 'sy2' in p ? p.sy2 : g('sy')], px = [g('px'), 'px2' in p ? p.px2 : g('px')], J2 = [0, 14, 0], J3 = [0, 55, 0];
   const lum = v => add(J2, qrot(lq, sub(v, J2))), up = v => add(hipC, qrot(tq, v[1] > 14 ? lum(v) : v)), hd = v => { v = add(v, [g('hg'), 0, 0]); return up(add(J3, qrot(nq, sub(v, J3)))); }, tdir = v => qrot(tq, qrot(lq, v));
   const b = { hip: hipC, up, hd, tdir, p, trunk: { T: hipC, q1: tq, q2: lq, q3: nq, x1: [sy[0], sy[1], px[0], px[1]], x2: [g('hg'), 0, 0, 0] }, legs: [], arms: [] };
@@ -1328,9 +1375,9 @@ function body3(E, u, ph) {
     const s = l[9], H = add(hipC, qrot(tq, [0, (i ? 0 : g('hd')), s * HIPZ])), a = g(l[3]), ft = (l[2] - 90) * D; let K, An, fw, rel = ft - l[1] * D;
     const q = qmul(qmul(qz(l[0] * D), qx(-s * a * D)), qy(-s * g(l[4]) * D)), kn = g(l[5]);
     if (M[l[7]] || M.pf) {
-      if (M.pf) { An = V((i ? g('fx2') : g('fx')), 3.2 + (i ? g('fy2') : g('fy')), s * +M.pf[0].slice(1)); fw = norm([Math.cos(kn * D), 0.02, s * Math.sin(kn * D)]); }
+      if (M.pf) { An = V((i ? g('fx2') : g('fx')), 3.2 + (i ? g('fy2') : g('fy')), s * +M.pf[0].slice(1)); fw = M.kd ? [0.25, -1, 0] : norm([Math.cos(kn * D), 0.02, s * Math.sin(kn * D)]); }
       else { const v = M[l[7]][0].slice(1).split(',').map(Number); An = V(H[0] + v[0], v[1], H[2] + s * v[2]); fw = norm([Math.cos(kn * D) * 0.8, Math.cos(kn * D), s * Math.sin(kn * D)]); }
-      const r = legIK(H, An, fw); K = r[0]; An = r[1]; fw = r[2]; if (Math.abs(len(sub(An, H)) - 85.95) < 0.2 && M.pf) fw = norm([Math.cos(kn * D), 0, s * Math.sin(kn * D)]);
+      const r = legIK(H, An, fw); K = r[0]; An = r[1]; fw = r[2]; if (Math.abs(len(sub(An, H)) - 85.95) < 0.2 && M.pf && !M.kd) fw = norm([Math.cos(kn * D), 0, s * Math.sin(kn * D)]);
       const L = legOf(H, K, An, fw, { a: 0, i: 0 }, s), yaw = qmul(qy(-s * g('fo2t', 0) * D), I4), want = qmul(qy(-s * (g('tu')) * D), qz(ft)); L.q3 = qmul(qinv(L.qs), want); L.qf = want; b.legs.push(L); return;
     }
     K = add(H, qrot(q, [0, -44, 0])); const qs = qmul(q, qz((l[1] - l[0]) * D)); An = add(K, qrot(qs, [0, -42, 0])); fw = qrot(q, [1, 0, 0]);
@@ -1345,10 +1392,22 @@ function body3(E, u, ph) {
   let lift = 0;
   if (s1 === 'st' && !E.step && !M.air && !M.nf) { lift = -Math.min(lowest(b.legs[0]), lowest(b.legs[1])); if (Math.abs(lift) > 26) lift = 0; }
   if (lift) { const d = [0, lift, 0]; b.hip = hipC[1] += lift; b.hip = hipC; b.trunk.T = hipC; b.legs.forEach(l => { l.T = add(l.T, d); l.knee = add(l.knee, d); l.ankle = add(l.ankle, d); }); }
+  if (E.kn && E.kn.a !== null) { const L = b.legs[0], x = E.kn.a, An = [x, 3.3, L.ankle[2]], r = legIK(L.T, An, [1, 0.2, 0]), N = legOf(L.T, r[0], r[1], r[2], { a: 0, i: 0 }, 1); N.q3 = qinv(N.qs); N.qf = I4; b.legs[0] = N; }
+  /* a foot that crosses a step or a low thing goes over it, not through it */
+  if (M.over && E.block) [0, 1].forEach(i => { const L = b.legs[i], a = L.ankle[0], w = clamp(Math.min(a + 19 - E.block[0], E.block[1] - a + 10) / 5, 0, 1), m = E.block[2] + 0.3 - lowShoe(L); if (w > 0 && m > 0) relift(i, m * w * w * (3 - 2 * w)); });
+  /* a kneeling, lying or kneeling-up foot rests on the mat, not in it */
+  if (s1 === 'qu' || s1 === 'hk' || s1 === 'pr') [0, 1].forEach(i => { if (M.pf || s1 === 'hk' && !i) return; for (let n = 0; n < 2; n++) { const m = lowShoe(b.legs[i]) - 0.2; if (m < 0 || m < 6 && b.legs[i].knee[1] < 9.5 && s1 !== 'pr' && Math.abs(b.legs[i].ankle[1] - b.legs[i].knee[1]) < 7) relift(i, -m); } });
+  /* the body leans until hands that hold on can reach */
+  if (E.pt && !E.side && !M.stiff) {
+    const same = i => E.h[i][0] === 'prop' || E.h[i][0] === 'floor' && s1 === 'qu' && !M.bend, lim = i => E.h[i][0] === 'prop' ? 27.9 : same(i) ? 53 : 53.6, shAt = (T, i) => { const s = i ? -1 : 1, q1 = qmul(qmul(qz(-T * D), qx(g('tl') * D)), qy(-g('tw') * D)); return add(hipC, qrot(q1, lum([px[i], 50.6 + sy[i], s * SHZ]))); };
+    const off = T => { let m = -1e9; [0, 1].forEach(i => { if (!E.pt[i]) return; const Sq = shAt(T, i), d = len(sub(Sq, E.pt[i])) - lim(i) + (same(i) && Sq[1] < E.pt[i][1] + 4 ? 60 : 0); m = Math.max(m, same(i) ? Math.abs(d) - (E.h[i][0] === 'prop' ? 0 : 0.5) : d); }); return m; };
+    if (off(t) > 0.05) { let best = [off(t), 0]; for (let d = 1; d <= 75 && best[0] > 0.05; d += 1) for (const k of [d, -d]) { const o = off(t + k); if (o < best[0] - 0.01) best = [o, k]; } const d = best[1]; t += d; nt += d * 0.8; tq = qmul(qmul(qz(-t * D), qx(g('tl') * D)), qy(-g('tw') * D)); nq = qmul(qmul(qz(-(nt - t - lf) * D), qx(g('ns') * D)), qy(-g('hr') * D)); b.trunk.q1 = tq; b.trunk.q3 = nq; }
+  }
   /* arms */
   const fwd = tdir([1, 0.5, 0]), ctx = { E, p, g, b, up, hd, tdir, s1, fwd };
   const Sh = s => up([(s > 0 ? px[0] : px[1]), 50.6 + (s > 0 ? sy[0] : sy[1]), s * SHZ]);
   const solveArm = (mode, i) => handOf(ctx, mode, i, i ? -1 : 1, Sh(i ? -1 : 1));
+  b.want = []; ctx.want = b.want;
   const order = E.h[1][0] && /2$/.test(String(E.h[0][0])) && !/^(knee|thigh|shin)2$/.test(E.h[0][0]) ? [1, 0] : [0, 1];
   order.forEach(i => { const m = E.h[i] || ['rest'], a = solveArm(m[0], i); let r = a; if (m[1] && m[1] !== m[0]) { const c = solveArm(m[1], i), S = Sh(i ? -1 : 1), W = mixv(a.W, c.W, u), o = mixv(norm(perp(sub(a.E, S), norm(sub(a.W, S)))), norm(perp(sub(c.E, S), norm(sub(c.W, S)))), u), R = reach(S, W, o); r = { E: R[0], W: R[1], F: norm(mixv(a.F, c.F, u)), N: norm(mixv(a.N, c.N, u)) }; }
     const s = i ? -1 : 1, bones = armBones(Sh(s), r.E, r.W, r.F, r.N, s, fwd), k = i ? '2' : ''; const cu = i && !('cu2' in p) ? (r.cu || (E.h[1][0] === 'same' ? g('cu') : 0)) : (('cu' + k) in p ? p['cu' + k] : (r.cu || 0)); 
@@ -1358,21 +1417,23 @@ function body3(E, u, ph) {
     const gt = g('gt', 0), G = qmul(qz(gt * D), [0.5, -0.5, -0.5, 0.5]);
     const map = v => qrot(E.Gq, v), q0 = qframe([0, 0, 1], [1, 0, 0], [0, 1, 0]), Q = qmul(qz((gt + 0) * D), q0), t0 = V(-10, g('gy', 15.6), 0), f = v => add(qrot(Q, v), t0);
     b.legs.forEach(l => { l.T = f(l.T); l.knee = f(l.knee); l.ankle = f(l.ankle); l.q1 = qmul(Q, l.q1); l.qf = qmul(Q, l.qf); l.qs = qmul(Q, l.qs); });
+    [0, 1].forEach(i => { for (let n = 0; n < 2; n++) { const m = lowShoe(b.legs[i]) - 0.2; if (m < 0) { const x1 = b.legs[i].x1, x2 = b.legs[i].x2; relift(i, -m); b.legs[i].x1 = x1; b.legs[i].x2 = x2; } } });
     b.arms.forEach(a => { a.T = f(a.T); a.elbow = f(a.elbow); a.wrist = f(a.wrist); a.palm = f(a.palm); a.q1 = qmul(Q, a.q1); a.qh = qmul(Q, a.qh); a.F = qrot(Q, a.F); a.N = qrot(Q, a.N); a.front = qrot(Q, a.front); });
     b.trunk.T = f(b.trunk.T); b.trunk.q1 = qmul(Q, b.trunk.q1); b.hip = b.trunk.T; b.up = v => f(up(v)); b.hd = v => f(hd(v));
   }
+  b.legs.concat(b.arms).forEach(l => ['q2', 'q3'].forEach(k => { const q = l[k]; if (q && q[3] < 0) l[k] = [-q[0], -q[1], -q[2], -q[3]]; })); /* a joint bends the short way round */
   return b;
 }
 const PALM = { in: s => [0, 0, -s], out: s => [0, 0, s], down: () => [0, -1, 0], up: () => [0, 1, 0], fw: () => [1, 0, 0], bk: () => [-1, 0, 0] };
 /* where a hand goes */
 function handOf(c, mode, i, s, S) {
   const { E, p, g, b, up, hd, tdir, s1, fwd } = c, near = !i, M = E.M, k = i ? '2' : '', leg = b.legs[i], oth = b.legs[1 - i];
-  const to = (W, F, N, out, cu) => { const r = reach(S, W, out || tdir([-0.45, -0.8, s * 0.6])); return { E: r[0], W: r[1], F: F, N: N, cu }; };
+  const pt = E.pt && E.pt[i], to = (W, F, N, out, cu) => { c.want[i] = W; if (pt && PL[mode]) W = pt; const r = reach(S, W, out || tdir([-0.45, -0.8, s * 0.6])); return { E: r[0], W: r[1], F: F, N: N, cu }; };
   const onLeg = (l, f, x, z, y) => add(mixv(l.T, l.knee, f), qrot(l.q1, [x, y || 0, z]));
   switch (mode) {
     case 'rest':
       if (s1 === 'si' || s1 === 'fl' || s1 === 'hk') { const f = s1 === 'fl' ? 0.42 : 0.6; return to(onLeg(leg, f, 9.8, s * 1.5), norm(add(sub(leg.knee, leg.T), [0, 0, -s * 8])), qrot(leg.q1, [-1, 0, 0]), [-0.35, -0.35, s]); }
-      if (s1 === 'tb') return to(V(E.seat.x + 34, E.table.y + 3.4, s * 13), [0.8, 0, -s * 0.5], [0, -1, 0], [-0.4, -0.2, s]);
+      if (s1 === 'tb') return to(V(S[0] + (M.edge ? 21 : 38), E.table.y + 3.2, s * (M.edge ? 9 : 13)), [M.edge ? 0.3 : 0.8, 0, -s * 0.5], [0, -1, 0], [-0.4, -0.2, s]);
       if (E.lie) { const x = s1 === 'pr' ? -1 : 1; return to(V(S[0] + x * 50.5, 3 + (s1 === 'li' ? 0 : 0), s * 26), [x, 0, s * 0.05], s1 === 'pr' ? [0, 1, 0] : [0, -1, 0], [0, 0.25, s]); }
       { const E1 = add(S, mul(dir(p.t > 30 ? 2 : 1, 9, s), 28)), W1 = add(E1, mul(dir(p.t > 30 ? 6 : 14, 3, s), 26)); return { E: E1, W: W1, F: norm(add(sub(W1, E1), [2, 0, 0])), N: [0.12, 0, -s], cu: 22 }; }
     case 'same': case 'fk': case 'table': {
@@ -1383,31 +1444,37 @@ function handOf(c, mode, i, s, S) {
       else if (('el' + kk) in p && !M.ff) F0 = U; else F0 = dir(v('fa', 10), v('fo', 0), s);
       let W1 = add(E1, mul(F0, 26)), E2 = E1; const ty = E.table ? E.table.y + 3.2 + g('lifty') : 0; if (E.table && (mode === 'table' || s1 === 'tb') && !M.under && W1[1] < ty) { const r = reach(S, V(W1[0], ty, W1[2]), [-0.4, -0.5, s * 0.8]); E2 = r[0]; W1 = r[1]; F0 = norm(sub(W1, E2)); }
       if (E.lie && W1[1] < 3) { const r = reach(S, V(W1[0], 3, W1[2]), [0, 0.4, s]); E2 = r[0]; W1 = r[1]; F0 = norm(sub(W1, E2)); }
+      if (M.tdn && E.table) { const r = reach(S, V(W1[0], ty, W1[2]), [-0.4, -0.5, s * 0.8]); E2 = r[0]; W1 = r[1]; F0 = norm(sub(W1, E2)); }
       let F = F0; if (('wr' + kk) in p && !(('wb') in p)) F = dir(p['wr' + kk], v('wo', 0), s); if (E.table && mode === 'table' && Math.abs(p.wr - 90) < 1) F = norm([F0[0], 0, F0[2]]);
       const nn = norm(cross(norm(sub(E2, S)), F0)), hinge = len(cross(norm(sub(E2, S)), F0)) > 0.12 ? nn : norm(cross(norm(sub(E2, S)), fwd)), ant = norm(cross(hinge, F0)), pm = (M['pm' + kk] || M.pm || [s1 === 'tb' ? 'down' : Math.abs(F0[1]) < 0.35 && F0[0] > 0.8 && !E.items.length ? 'down' : 'in'])[0];
       let N = pm === 'sup' ? ant : pm === 'pro' ? mul(ant, -1) : PALM[pm](s); N = perp(N, F); if (len(N) < 0.15) N = perp([0.2, -1, -0.1], F); N = norm(N);
+      if (M.wallf) { F = norm([0, F[1], F[2]]); N = [-1, 0, 0]; }
       if (('pr' + kk) in p) N = qrot(qaxis(F, -s * p['pr' + kk] * D), N); if (('wb' + kk) in p) { const a = p['wb' + kk] * D, F2 = add(mul(F, Math.cos(a)), mul(N, -Math.sin(a))); N = norm(add(mul(N, Math.cos(a)), mul(F, Math.sin(a)))); F = F2; }
       if (('wd' + kk) in p) { const q = qaxis(N, p['wd' + kk] * D * s); F = qrot(q, F); }
       return { E: E2, W: W1, F: norm(F), N, cu: E.items.some(x => /db|stick|bag|hammer|rod|handle/.test(x)) ? 78 : 12 };
     }
     case 'floor': { const kk = i && ('ua2' in p) ? '2' : '', a = add(S, add(mul(dir(p['ua' + kk], 0, s), 28), mul(dir(p['fa' + kk], 0, s), 26))); return to(V(a[0], 3.2, S[2] + s * (M.wide ? 12 : 1.5)), [1, 0, s * 0.05], [0, -1, 0], [-0.8, 0.1, s * 0.6], 0); }
-    case 'prop': { const y = E.table && s1 !== 'pr' && s1 !== 'qu' ? E.table.y + 3.6 : 3.6, X = V(S[0] + g('pxx', 0), y, S[2] - s * 1), dy = S[1] - y, e = V(X[0] + (dy < 28 ? Math.sqrt(Math.max(0, 784 - dy * dy)) : 0), Math.max(y, S[1] - 28), X[2]); return { E: e, W: add(e, [25.6, y - e[1], -s * 5]), F: [1, 0, -s * 0.15], N: [0, -1, 0], cu: 15 }; }
+    case 'prop': { const y = E.table && s1 !== 'pr' && s1 !== 'qu' ? E.table.y + 3.6 : 3.6, X0 = V(S[0] + g('pxx', 0), y, S[2] - s * 1), X = pt || X0, dy = S[1] - y, e = V(X[0] + (dy < 28 ? Math.sqrt(Math.max(0, 784 - dy * dy)) : 0), Math.max(y, S[1] - 28), X[2]); c.want[i] = X0; if (pt) return { E: add(S, mul(norm(sub(X, S)), 28)), W: add(add(S, mul(norm(sub(X, S)), 28)), [25.6, 0, -s * 4]), F: [1, 0, -s * 0.15], N: [0, -1, 0], cu: 15 }; return { E: e, W: add(e, [25.6, y - e[1], -s * 5]), F: [1, 0, -s * 0.15], N: [0, -1, 0], cu: 15 }; }
     case 'under': return { E: add(S, mul(norm([0.93, 0.3, 0.12]), 28)), W: add(add(S, mul(norm([0.93, 0.3, 0.12]), 28)), mul(norm([-0.35, 0.93, 0.1]), 26)), F: norm([-0.8, 0.6, 0]), N: [0, 0, 1], cu: 15 };
     case 'uprop': { const e = add(S, qrot(qinv(qmul(qz(g('gt') * D), qframe([0, 0, 1], [1, 0, 0], [0, 1, 0]))), [0, -28, 0])); return { E: e, W: add(e, [26, 0, 0]), F: [1, 0, 0], N: qrot(qinv(qmul(qz(g('gt') * D), qframe([0, 0, 1], [1, 0, 0], [0, 1, 0]))), [0, -1, 0]), cu: 15 }; }
+    case 'uhand': { const iq = qinv(qmul(qz(g('gt') * D), qframe([0, 0, 1], [1, 0, 0], [0, 1, 0]))), h0 = g('gy', 15.6), Sw = qrot(qinv(iq), S), y = Sw[1] + h0; return to(add(S, qrot(iq, [g('qx', 4), 3.4 - y, g('qz', 8)])), qrot(iq, [0.9, 0, 0.5]), qrot(iq, [0, -1, 0]), qrot(iq, [0.2, 0.2, -1]), 0); }
     case 'front': return to(V(24, 27, -12.5), [0.75, 0.3, -0.35], [0, 0, -1], [0.3, -0.5, s]);
+    case 'lrail': return to(V(S[0] + g('qx', 9), g('rh', 94.5), -36), [0.96, -0.02, -0.1], [0, -1, 0], [-0.5, -0.4, s * 0.8], 4);
+    case 'lift': return to(V(g('qx', 30), g('qy', 40), s * 14), norm([0.45, -0.85, 0]), [0, 0, -s], [-0.4, 0.1, s], 25);
+    case 'fthigh': return to(onLeg(b.legs[0], g('hf', 0.56) - i * 0.03, 9.6, s * 3 - 1), norm(add(sub(b.legs[0].knee, b.legs[0].T), [0, 0, -s * 16])), qrot(b.legs[0].q1, [-1, 0, 0]), [-0.3, -0.2, s]);
     case 'hip': return to(up([4, 6, s * 16.5]), norm(tdir([0.6, -0.5, -s * 0.6])), tdir([0, 0, -s]), tdir([-0.6, 0, s]));
     case 'hipside': return to(up([0, 2, s * 19]), tdir([0.1, -1, 0]), tdir([0, 0, -s]), tdir([-0.6, 0, s]));
     case 'back': return to(up([-14.5, 13 + g('bk'), s * 7]), norm(tdir([0, -0.35 + g('bk') * 0.02, -s])), tdir([1, 0, 0]), tdir([-0.8, 0, s]));
-    case 'rail': { const h = E.support ? 100 : 92, x = E.support ? E.support.x - 1 : S[0] + 34; return to(V(x - 3.5, h + 3.5, s * 11), [0.9, 0.1, 0], [0, -1, 0], [-0.3, -0.7, s * 0.6], 50); }
-    case 'wall': { const f = dir(p.ua, 0, s), w = add(add(S, mul(f, 28)), mul(dir(p.fa, 0, s), 26)), x = (E.front ? E.front.x - 3 : w[0]) - (E.items.indexOf('ballw') < 0 ? 0 : 13); return to(V(x, Math.max(w[1], S[1] - 34) + g('wh0'), S[2] + s * g('wz', 0)), [0.12, 1, 0], [1, 0, 0], [-0.3, -0.9, s * 0.5], 0); }
-    case 'fwall': { const w = add(S, [0, 0, 0]), x = E.front.x - 4, a = g('wh', 0), e = V(x, S[1] - 6 + a, S[2]); const d = Math.min(27.9, len(sub(e, S))); const e2 = add(S, mul(norm(sub(e, S)), 28)); return { E: e2, W: add(e2, mul(norm([0.02, 1, 0]), 26)), F: [0, 1, 0], N: [0, 0, -s], cu: 20 }; }
+    case 'rail': { const h = E.support ? 100 : 92, x = E.support ? E.support.x - 1 : S[0] + 34; return to(V(x - 3.5, h + 3.5, s * 11), [0.9, 0.1, 0], [0, -1, 0], [-0.3, -0.7, s * 0.6], E.support ? 50 : 6); }
+    case 'wall': { const f = dir(p.ua, 0, s), w = add(add(S, mul(f, 28)), mul(dir(p.fa, 0, s), 26)), x = (E.front ? E.front.x - 2.9 : w[0]) - (E.items.indexOf('ballw') < 0 ? 0 : 15.4), top = S[1] + Math.sqrt(Math.max(0, 2820 - (x - S[0]) * (x - S[0]))); return to(V(x, Math.min(top, Math.max(w[1], S[1] - 34) + g('wh0')), S[2] + s * g('wz', 0)), [0.12, 1, 0], [1, 0, 0], [-0.3, -0.9, s * 0.5], 0); }
+    case 'fwall': { const w = add(S, [0, 0, 0]), x = E.front.x - 3.6, dx = x - S[0], k = clamp(g('wh', 0), -20, Math.sqrt(Math.max(0, 784 - dx * dx))), e2 = V(x, S[1] + k, S[2] + s * Math.sqrt(Math.max(0, 784 - dx * dx - k * k))); return { E: e2, W: add(e2, mul(norm([0.02, 1, 0]), 26)), F: [0, 1, 0], N: [0, 0, -s], cu: 20 }; }
     case 'ttop': return to(V(Math.max((E.table ? E.table.x0 : 0) + 5, S[0] + 10 + g('tx')), (E.table ? E.table.y : 70) + 3, s * 14), [1, 0, 0], [0, -1, 0], [-0.8, 0.1, s * 0.5], 0);
-    case 'seat': return to(V((E.seat ? E.seat.x : -38) - 1, (E.seat ? E.seat.y : 38) + g('sup', 0), s * 21.5), [0.5, -0.85, 0], [0, 0, -s], [-0.9, 0, s * 0.4], 30);
-    case 'thigh': return to(onLeg(leg, 0.62, 9.6, 0), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [-1, 0, 0]), [-0.3, -0.2, s]);
-    case 'knee': return to(onLeg(leg, 0.86, 9.2, 0), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [-1, 0, 0]), [-0.3, -0.2, s]);
-    case 'knee2': return to(onLeg(oth, 0.84, 8.6, -s * 3), norm(add(sub(oth.knee, oth.T), [0, 0, -s * 14])), qrot(oth.q1, [-1, 0, 0]), [-0.2, -0.3, s]);
-    case 'kneeside2': return to(onLeg(oth, 0.86, 1, -s * 9), norm(add(sub(oth.knee, oth.T), [0, 0, 0])), [0, 0, s], [-0.2, -0.3, s]);
-    case 'kneeout': return to(onLeg(leg, 0.8, 1, s * 9.2), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [0, 0, -s]), [-0.3, -0.1, s]);
+    case 'seat': return to(V((E.seat ? E.seat.x : -38) - 1, (E.seat ? E.seat.y : 38) + (M.arms ? 24.6 : 6.6), s * (M.arms ? 22.4 : 20.6)), M.arms ? [0.95, -0.25, 0] : [0.35, -0.92, -s * 0.12], M.arms ? [0, -1, 0] : [0, 0, -s], [-0.9, 0, s * 0.4], M.arms ? 40 : 34);
+    case 'thigh': return to(onLeg(leg, g('hf', 0.62), 9.6, 0), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [-1, 0, 0]), [-0.3, -0.2, s]);
+    case 'knee': return to(onLeg(leg, g('hf', 0.86), 9.2, 0), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [-1, 0, 0]), [-0.3, -0.2, s]);
+    case 'knee2': return to(onLeg(oth, g('hf', 0.84), 8.6, -s * 3), norm(add(sub(oth.knee, oth.T), [0, 0, -s * 14])), qrot(oth.q1, [-1, 0, 0]), [-0.2, -0.3, s]);
+    case 'kneeside2': return to(onLeg(oth, g('hf', 0.86), 1, -s * 9), norm(add(sub(oth.knee, oth.T), [0, 0, 0])), [0, 0, s], [-0.2, -0.3, s]);
+    case 'kneeout': return to(onLeg(leg, 0.74, 1, s * 9.2), norm(sub(leg.knee, leg.T)), qrot(leg.q1, [0, 0, -s]), [-0.3, -0.1, s]);
     case 'shin': return to(add(leg.knee, qrot(leg.qs, [7, -9, s * 2])), qrot(leg.qs, [0.1, -0.35, -s]), qrot(leg.qs, [-1, 0, 0]), [0, 0.3, s], 35);
     case 'shinR': return to(add(b.legs[0].knee, qrot(b.legs[0].qs, [7, -8 - i * 5, s * 4])), qrot(b.legs[0].qs, [0.1, -0.2, -s]), qrot(b.legs[0].qs, [-1, 0, 0]), [0, 0.3, s], 35);
     case 'shinL': return to(add(b.legs[1].knee, qrot(b.legs[1].qs, [7, -8 - i * 5, s * 4])), qrot(b.legs[1].qs, [0.1, -0.2, -s]), qrot(b.legs[1].qs, [-1, 0, 0]), [0, 0.3, s], 35);
@@ -1416,7 +1483,7 @@ function handOf(c, mode, i, s, S) {
     case 'ankles': return to(add(leg.ankle, [3, 5, s * 2]), [0.7, -0.4, -s * 0.5], [0, -1, 0], [-0.2, -0.1, s], 35);
     case 'toesR': return to(footPt(b.legs[0], [12, 4 , 0]), qrot(b.legs[0].qf, [0.2, -1, 0.1]), qrot(b.legs[0].qf, [-1, 0, 0]), [-0.2, 0.2, s], 40);
     case 'heelR': return to(footPt(b.legs[0], [-2, 7, s * 3]), qrot(b.legs[0].qf, [0.7, -0.6, 0]), qrot(b.legs[0].qf, [0, 0, -s]), [-0.2, 0.2, s], 40);
-    case 'shins': return to(add(mixv(leg.T, leg.ankle, 0.42 + g('sl', 0) + 0.18 * u01(c)), [0, 9.5, 0]), norm(sub(leg.ankle, leg.T)), [0, -1, 0], [-0.3, 0.1, s], 5);
+    case 'shins': { const k = clamp(0.42 + g('sl', 0) + 0.18 * u01(c), 0, 1), at = mixv(leg.T, leg.ankle, k); if (Math.abs(leg.knee[1] - leg.ankle[1]) < 20) return to(add(at, [0, 9.5, 0]), norm(sub(leg.ankle, leg.T)), [0, -1, 0], [-0.3, 0.1, s], 5); const m = clamp(g('sl', 0) + 0.45 * u01(c), 0, 0.8); return to(add(mixv(leg.knee, leg.ankle, m), qrot(leg.qs, [8.6, 0, s * 1.5])), norm(sub(leg.ankle, leg.knee)), qrot(leg.qs, [-1, 0, 0]), [-0.1, 0.3, s], 8); }
     case 'strap': { const f = footPt(b.legs[0], [8, -2, 0]), d = norm(sub(f, up([4, 38, 0]))), w = add(up([6, 38, s * 9]), mul(d, 26)); return to(w, d, [0, 0, -s], tdir([-0.6, -0.4, s]), 80); }
     case 'strapback': { const f = footPt(b.legs[0], [6, 0, 0]), w = add(S, [6, 9, s * 6]); return to(w, [-0.7, 0.7, 0], [0, 0, -s], [0.8, 0.5, s * 0.5], 80); }
     case 'fore': return to(add(hd([10.4, 76.4, 0]), tdir([1.7, -3.2, s * 4.6])), tdir([-0.12, 0.62, -s * 0.78]), tdir([-1, 0, -s * 0.1]), tdir([0.5, -0.7, s * 0.75]));
@@ -1426,13 +1493,13 @@ function handOf(c, mode, i, s, S) {
     case 'crown': return to(hd([-6, 80, s * 8]), hd2(c, [-0.35, -0.2, -s]), tdir([0.3, -1, 0]), tdir([0.4, 0.3, s]), 10);
     case 'over': return to(add(hd([0, 83, 0]), tdir([0, 0, s * 3])), qrot(b.trunk.q1, qrot(nq0(b), [0, -0.55, -s])), tdir([0, -1, 0]), tdir([0.1, 0.5, s]), 10);
     case 'up': { const e = V(S[0] + 8, E.table.y + 3.8, S[2] * 0.92), d = norm([0.34, 1, -s * 0.05]); return { E: e, W: add(e, mul(d, 26)), F: norm([0.16, 1, 0]), N: [0.95, -0.1, s * 0.3], cu: 0 }; }
-    case 'hold': return to(V(g('qx', 36), g('qy', 96), S[2] * 0.85), [0.95, -0.05, 0], [0, -1, 0], [-0.4, -0.6, s * 0.6], 30);
+    case 'hold': return to(V(g('qx', 36), g('qy', 96), S[2] * 0.85), [0.95, -0.05, 0], [0, -1, 0], [-0.4, -0.6, s * 0.6], 6);
     case 'pole': return to(V(g('qx', 42), Math.min(S[1] - 12, 104), s * 4.5), [0.6, 0.5, 0], [0, 0, -s], [-0.2, -0.8, s * 0.6], 55);
     case 'front2': return to(add(S, [46, -8, -s * 1]), [1, 0, 0], [0, 0, -s], [0.2, -1, 0], 8);
-    case 'ham2': return to(onLeg(b.legs[1], 0.7, -8.6, s * 5), qrot(b.legs[1].q1, [0, 0.2, -s]), qrot(b.legs[1].q1, [1, 0, 0]), [0, 0.2, s], 30);
-    case 'ham2R': return to(onLeg(b.legs[0], 0.7, -8.6, s * 5), qrot(b.legs[0].q1, [0, 0.2, -s]), qrot(b.legs[0].q1, [1, 0, 0]), [0, 0.2, s], 30);
+    case 'ham2': return to(onLeg(b.legs[1], g('hf', 0.7), -8.6, s * 5), qrot(b.legs[1].q1, [0, 0.2, -s]), qrot(b.legs[1].q1, [1, 0, 0]), [0, 0.2, s], 30);
+    case 'ham2R': return to(onLeg(b.legs[0], g('hf', 0.7), -8.6, s * 5), qrot(b.legs[0].q1, [0, 0.2, -s]), qrot(b.legs[0].q1, [1, 0, 0]), [0, 0.2, s], 30);
     case 'rail2': return to(V(S[0] + 24, Math.max(62, S[1] - 45), S[2] + s * 1), [0.95, -0.05, 0], [0, -1, 0], [-0.4, -0.5, s * 0.6], 12);
-    case 'lwall': { const z = -(p.wl || 27), e = V(S[0] + 6, S[1] - 26, z + 5); return { E: e, W: add(e, [1, 25.9, 0]), F: [0, 1, 0], N: [0, 0, -1], cu: 0 }; }
+    case 'lwall': { const z = -(p.wl || 27), e = V(S[0] + 6, S[1] - 26, z + 5); return { E: e, W: add(e, [1, 25.9, -2.3]), F: [0, 1, 0], N: [0, 0, -1], cu: 0 }; }
     case 'jar2': { const o = b.arms[0]; return to(V(o.wrist[0] - 2, E.table.y + 4.6, o.wrist[2] - 9), [0.8, 0, 0.5], [0.1, 0, 1], [-0.3, -0.2, s], 30); }
     case 'chin': return to(add(hd([11, 63, 0]), tdir([1.6, -4, s * 5])), tdir([-0.35, 0.55, -s * 0.8]), tdir([-1, 0.2, 0]), tdir([0.4, -0.9, s * 0.6]), 15);
     case 'fist': return to(add(hd([7.6, 58.6, 0]), tdir([1, -7.2, s * 1])), tdir([-0.05, 1, 0]), tdir([-1, 0, 0]), tdir([0.4, -0.8, s * 0.6]), 88);
@@ -1472,30 +1539,33 @@ function sceneOf(E) { /* what stands still */
   const o = [], box = (c, h, t, r) => o.push({ m: 'box', c, h, r: r === undefined ? 1.2 : r, t }), rod = (a, b, r, t) => o.push({ m: 'rod', a, b, r, t }), M = E.M, s = E.pos, b0 = body3(E, 0, 0), b1 = body3(E, 1, 0);
   E.floorY = 0;
   if (s === 'li' || s === 'pr' || s === 'qu' || s === 'fl' || s === 'sd') {
-    const xs = []; [b0, b1].forEach(b => { b.legs.forEach(l => xs.push(l.ankle[0] - 8, l.ankle[0] + 12)); xs.push(b.hd([0, 72, 0])[0] - 14, b.hd([0, 72, 0])[0] + 14, b.arms[0].wrist[0], b.arms[1].wrist[0]); });
+    const xs = []; [b0, b1].forEach(b => { b.legs.forEach(l => xs.push(l.ankle[0] - 8, l.ankle[0] + 12)); xs.push(b.hd([0, 72, 0])[0] - 14, b.hd([0, 72, 0])[0] + 14, b.arms[0].wrist[0], b.arms[1].wrist[0], b.hip[0] - 14); });
     let x0 = Math.max(-150, Math.min(...xs) - 6), x1 = Math.min(150, Math.max(...xs) + 8);
     if (M.bed) { const r = M.bed[0].split(',').map(Number); x0 = r[0]; x1 = r[1]; box([(x0 + x1) / 2, -4, 0], [(x1 - x0) / 2, 4, 40], C.mat, 2); box([(x0 + x1) / 2, -26, 0], [(x1 - x0) / 2 - 2, 18, 38], C.wood, 2); E.floorY = -44; }
     else { E.floorY = -2.6; box([(x0 + x1) / 2, -1.3, 0], [(x1 - x0) / 2, 1.3, s === 'fl' || M.wide ? 46 : 38], C.mat); }
   }
-  if (E.seat) { const x = E.seat.x, y = b0.hip[1] - (E.M.hy ? 10.4 : 10.4); E.seat.y = Math.min(y, b1.pos === 'si' ? y : 999); if (s === 'st' || E.ex.id === 'low-chair-stand' || E.ex.id === 'sit-stand-single') E.seat.y = Math.min(b0.hip[1], b1.hip[1]) - 10.2; const Y = E.seat.y; box([x - 1, Y - 2.2, 0], [20, 2.2, 20], C.seat, 2); [[-19, -17], [-19, 17], [16, -17], [16, 17]].forEach(l => rod([x + l[0], 0, l[1]], [x + l[0], Y - 3, l[1]], 1.5, C.wood)); if (E.seat.back && !M.noback) { [-17, 17].forEach(z => rod([x - 20, Y - 2, z], [x - 21, Y + 46, z], 1.5, C.wood)); box([x - 21, Y + 38, 0], [1.7, 9, 18.5], C.seat, 1.6); } }
+  if (E.seat) { const x = E.seat.x, y = b0.hip[1] - (E.M.hy ? 10.4 : 10.4); E.seat.y = Math.min(y, b1.pos === 'si' ? y : 999); if (s === 'st' || E.ex.id === 'low-chair-stand' || E.ex.id === 'sit-stand-single') E.seat.y = Math.min(b0.hip[1], b1.hip[1]) - 10.2; const Y = E.seat.y; box([x - 1, Y - 2.2, 0], [20, 2.2, 18.4], C.seat, 2); [[-19, -16], [-19, 16], [16, -16], [16, 16]].forEach(l => rod([x + l[0], 0, l[1]], [x + l[0], Y - 3, l[1]], 1.5, C.wood)); if (E.seat.back && !M.noback) { [-17, 17].forEach(z => rod([x - 20, Y - 2, z], [x - 21, Y + 46, z], 1.5, C.wood)); box([x - 21, Y + 38, 0], [1.7, 9, 18.5], C.seat, 1.6); } }
   if (E.support) { const x = E.support.x + 2, h = 100; rod([x, 0, -17], [x, h, -17], 1.6, C.wood); rod([x, 0, 17], [x, h, 17], 1.6, C.wood); box([x, h - 7, 0], [1.8, 8, 19], C.seat, 1.6); box([x + 20, 44, 0], [20, 2.2, 19], C.seat, 2);[-16, 16].forEach(z => rod([x + 38, 0, z], [x + 38, 42, z], 1.5, C.wood)); }
   const legsAt = (x0, x1, y, z) => [[x0, -z], [x0, z], [x1, -z], [x1, z]].forEach(l => rod([l[0], 0, l[1]], [l[0], y, l[1]], 1.5, C.wood));
   const railer = E.h.some(h => h && h.some(m => m === 'rail' || m === 'rail2' || m === 'hold')) && !E.support;
   if (railer) { /* something steady to hold */ const a = E.h.findIndex(h => h && h.some(m => m === 'rail' || m === 'rail2' || m === 'hold')), w = E.h[a][0] === 'rail2' || E.h[a][0] === 'rail' || E.h[a][0] === 'hold' ? mixv(b0.arms[a].wrist, b1.arms[a].wrist, 0.5) : b1.arms[a].wrist, low = w[1] - 3.4, both = E.h[0][0] === 'rail' && E.h[1] && E.h[1][0] === 'rail', z = both ? 0 : -14, hz = both ? 20 : 15; box([w[0] + 13, low - 2, z], [12, 2, hz], C.seat, 1.8); legsAt(w[0] + 4, w[0] + 23, low - 3, hz - 3); if (!both) o.slice(-4).forEach(r => { r.a[2] += z; r.b[2] += z; }); }
-  if (E.table) { const T = E.table; let x0 = Math.max(T.x0, b0.hip[0] + 13.5), x1 = Math.max(T.x1, x0 + 24); if (s === 'st') x0 = T.x0; if (M.edge) { x1 = Math.min(b0.arms[0].wrist[0], b1.arms[0].wrist[0]) - 2.4; x0 = Math.min(x0, x1 - 22); } else if (s === 'tb') x1 = Math.max(x1, Math.max(b0.arms[0].palm[0], b1.arms[0].palm[0]) + 16); if (s === 'li') box([(x0 + x1) / 2, T.y / 2, 0], [(x1 - x0) / 2, T.y / 2, 26], C.step, 2.4); else if (!M.noh) { box([(x0 + x1) / 2, T.y - 2, 0], [(x1 - x0) / 2, 2, 36], C.seat, 1.6); legsAt(x0 + 3, x1 - 3, T.y - 3, 32); } }
+  if (E.table) { const T = E.table; let x0 = Math.max(T.x0, b0.hip[0] + 13.5), x1 = Math.max(T.x1, x0 + 24); if (s === 'st') x0 = T.x0; if (M.edge) { x1 = Math.min(b0.arms[0].wrist[0], b1.arms[0].wrist[0]) - 2.4; x0 = Math.min(b0.hip[0] + 13.8, x1 - 12); } else if (s === 'tb') x1 = Math.max(x1, Math.max(b0.arms[0].palm[0], b1.arms[0].palm[0]) + 16); if (s === 'li') box([(x0 + x1) / 2, T.y / 2, 0], [(x1 - x0) / 2, T.y / 2, 26], C.step, 2.4); else if (!M.noh) { box([(x0 + x1) / 2, T.y - 2, 0], [(x1 - x0) / 2, 2, 36], C.seat, 1.6); legsAt(x0 + 3, x1 - 3, T.y - 3, 32); } }
   if (E.front) box([E.front.x + 3, 102, 0], [3, 102, 44], C.wall, 0.8);
   if (E.back) box([E.back.x - 3, 102, 0], [3, 102, 44], C.wall, 0.8);
   if (M.w) { const z = -(M.wl ? +M.wl[0] : 27); if (!M.wl && 'wl' in E.A) M.wl = [E.A.wl]; const zz = -(E.A.wl || 27); box([0, s === 'si' ? 60 : 102, zz - 3], [52, s === 'si' ? 60 : 102, 3], C.wall, 0.8); }
-  if (E.step) { const y = E.step.y; box([(E.step.x0 + E.step.x1) / 2, y / 2, 0], [(E.step.x1 - E.step.x0) / 2, y / 2, 24], C.step, 1.8); }
+  if (E.step && !M.stepL) { const y = E.step.y; box([(E.step.x0 + E.step.x1) / 2, y / 2, 0], [(E.step.x1 - E.step.x0) / 2, y / 2, 24], C.step, 1.8); }
   if (M.stepL) box([4, (b0.legs[1].ankle[1] - 3.4) / 2, -13], [20, (b0.legs[1].ankle[1] - 3.4) / 2, 11], C.step, 1.8);
+  if (E.h[1] && E.h[1].indexOf('lrail') >= 0) { const w = b0.arms[1].wrist; box([w[0] + 5, w[1] - 5.1, -46], [20, 1.8, 15], C.seat, 1.6); [[-16, -58], [-16, -34], [26, -58], [26, -34]].forEach(l => rod([w[0] + l[0], 0, l[1]], [w[0] + l[0], w[1] - 6.5, l[1]], 1.5, C.wood)); }
+  if (M.arms) [-1, 1].forEach(k => { const z = k * 22.4, Y = E.seat.y + 20; box([E.seat.x + 1, Y, z], [17, 1.5, 3], C.wood, 1.2); rod([E.seat.x + 14, 0, z], [E.seat.x + 14, Y, z], 1.4, C.wood); rod([E.seat.x - 15, 0, z], [E.seat.x - 15, Y, z], 1.4, C.wood); });
   if (M.door) [-1, 1].forEach(k => box([b1.arms[0].wrist[0] + 6, 95, k * Math.abs(b1.arms[0].wrist[2])], [3, 95, 3], C.wood, 0.8));
-  if (M.post) { const w = b0.arms[0].palm; box([w[0], 95, w[2] + (M.post[0] === 'out' ? 5.8 : -5.8)], [3.4, 95, 3], C.wood, 0.8); }
+  if (M.post) { const w = b0.arms[0].palm; box([w[0], 95, w[2] + (M.post[0] === 'out' ? 8.2 : -7)], [3.4, 95, 3], C.wood, 0.8); }
   if (M.pole) box([(E.A.qx || 42) + 3, 95, 0], [2.6, 95, 2.6], C.wood, 0.8);
   if (M.bx) M.bx[0].split(';').forEach(q => { const n = q.split('/').map(Number); box(n.slice(0, 3), n.slice(3), C.cloth, Math.min(4, n[4] * 0.8)); });
-  if (M.lintel) { const w = b1.arms[0].palm; box([w[0] + 2, w[1] + 5, 0], [3.4, 3.4, 40], C.wood, 0.8); [-37, 37].forEach(z => box([w[0] + 2, w[1] / 2, z], [3, w[1] / 2 + 4, 3], C.wood, 0.8)); }
-  E.S.boxes.forEach(b => box('boxz' in E.A ? [b.c[0], b.c[1], E.A.boxz] : b.c, 'boxz' in E.A ? [b.h[0], b.h[1], 13] : b.h, b.soft ? C.cloth : b.h[1] > 12 ? C.step : C.wood, Math.min(b.soft ? 4 : 1.6, b.h[1] * 0.9, b.h[0] * 0.9)));
-  const roll = /towel|bolster/i.test((E.ex.eq || []).join() + E.ex.id);
-  E.S.balls.forEach(b => { const big = b.r > 15, y = big ? b0.hip[1] - 9.6 - b.r : b.c[1]; if (roll) o.push({ m: 'rod', a: [b.c[0], Math.max(b.r, b.c[1]), -17], b: [b.c[0], Math.max(b.r, b.c[1]), 17], r: b.r, t: C.cloth }); else if (big) { const r = (b0.hip[1] - 9.4) / 2; o.push({ m: 'ball', c: [b0.hip[0], r, 0], r: [r * 1.12, r, r * 1.12], t: [0.38, 0.60, 0.74] }); } else o.push({ m: 'ball', c: [b.c[0], b.c[1], b.c[2] + (s === 'tb' ? b0.arms[0].wrist[2] : s === 'si' ? HIPZ : 0)], r: [b.r, b.r, b.r], t: C.ball }); });
+  if (M.lintel) { const w = b1.arms[0].palm; box([w[0] + 2, w[1] + 7, 0], [3.4, 3.4, 40], C.wood, 0.8); [-37, 37].forEach(z => box([w[0] + 2, w[1] / 2, z], [3, w[1] / 2 + 4, 3], C.wood, 0.8)); }
+  const bw = 'boxw' in E.A ? E.A.boxw : 13;
+  E.S.boxes.forEach(b => box('boxz' in E.A ? [b.c[0], b.c[1], E.A.boxz] : b.c, 'boxz' in E.A ? [b.h[0], b.h[1], bw] : b.h, b.soft ? C.cloth : b.h[1] > 12 ? C.step : C.wood, Math.min(b.soft ? 4 : 1.6, b.h[1] * 0.9, b.h[0] * 0.9)));
+  const roll = /towel|bolster|short-arc/i.test((E.ex.eq || []).join() + E.ex.id);
+  E.S.balls.forEach(b => { const big = b.r > 15, y = big ? b0.hip[1] - 9.6 - b.r : b.c[1]; if (roll) o.push({ m: 'rod', a: [b.c[0], Math.max(b.r, b.c[1]), 'boxz' in E.A ? E.A.boxz - bw : -17], b: [b.c[0], Math.max(b.r, b.c[1]), 'boxz' in E.A ? E.A.boxz + bw : 17], r: b.r, t: C.cloth }); else if (big) { const r = (b0.hip[1] - 9.4) / 2; o.push({ m: 'ball', c: [b0.hip[0], r, 0], r: [r * 1.12, r, r * 1.12], t: [0.38, 0.60, 0.74] }); } else o.push({ m: 'ball', c: [b.c[0], b.c[1], b.c[2] + (s === 'tb' ? b0.arms[0].wrist[2] : s === 'si' ? HIPZ : 0)], r: [b.r, b.r, b.r], t: C.ball }); });
   if (!(M.b || M.tw || M.st)) E.S.rods.forEach(r => rod(r.a, r.b, 0.8, C.band));
   if (s === 'hk') box([b0.legs[1].knee[0] - 8, 1.6, -HIPZ], [15, 1.6, 10], C.mat, 1.4);
   if (M.pillow) { const h = b0.hd([0, 71, 0]); const y = Math.max(3, (h[1] - 8) / 2); box([h[0], y, h[2] - 2], [13, y, 18], C.cloth, Math.min(4, y * 0.9)); }
@@ -1508,7 +1578,7 @@ function itemsOf(E, b, u) { /* what moves with the body */
   [['b', C.band, 0.75], ['tw', C.cloth, 1.7], ['st', C.wood, 1.1]].forEach(k => { if (M[k[0]]) M[k[0]][0].split(';').forEach(l => { let [p, q] = l.split('~').map(pt); if (k[0] === 'st') { const d = norm(sub(q, p)); p = add(p, mul(d, -9)); q = add(q, mul(d, 9)); } rod(p, q, M.rope ? 0.45 : k[2], M.rope ? C.wood : k[1]); if (/@/.test(l) && !M.rope) ball(pt(l.split('~')[1]), 2.4, C.iron); }); });
   if (M.rope) o.push({ m: 'ring', c: [16, 196, 0], r: [4, 4, 4], q: qx(Math.PI / 2), t: C.iron });
   if (M.lo) { const kn = M.lo[0] === 'k', f = [0, 1].map(i => { const l = b.legs[i]; return kn ? { c: mixv(l.T, l.knee, 0.78), q: l.q1, r: 8.4 } : { c: mixv(l.knee, l.ankle, 0.86), q: l.qs, r: 4.7 }; }); f.forEach(x => rod(add(x.c, qrot(x.q, [0, -1.9, 0])), add(x.c, qrot(x.q, [0, 1.9, 0])), x.r, C.band)); if (len(sub(f[0].c, f[1].c)) > f[0].r * 2) [-1, 1].forEach(k => { const e = i => add(f[i].c, qrot(f[i].q, [k * f[i].r * 0.86, 0, (i ? 1 : -1) * f[i].r * 0.42])); rod(e(0), e(1), 1.3, C.band); }); }
-  if (M.bb) { const kn = M.bb[0][0] === 'k', a = [0, 1].map(i => { const l = b.legs[i]; return kn ? mixv(l.T, l.knee, 0.9) : add(l.ankle, qrot(l.qs, [-1, 3, 0])); }), c = mixv(a[0], a[1], 0.5), g = Math.max(2.5, len(sub(a[0], a[1])) / 2 - (kn ? 5.6 : 3.6)); /pillow/.test(M.bb[0]) ? box(c, kn ? [9, 6, g] : [6, 7, g], b.legs[0].qs, C.cloth, Math.min(2.4, g * 0.8)) : o.push({ m: 'ball', c, r: kn ? [8.5, 8.5, Math.max(g, 4)] : [4.4, 4.4, Math.max(g, 3)], t: C.ball }); }
+  if (M.bb) { const kn = M.bb[0][0] === 'k', a = [0, 1].map(i => { const l = b.legs[i]; return kn ? mixv(l.T, l.knee, 0.9) : add(l.ankle, qrot(l.qs, [-1, 3, 0])); }), c = mixv(a[0], a[1], 0.5), g = Math.max(2.5, len(sub(a[0], a[1])) / 2 - (kn ? 5.6 : 3.6)); if (!kn && E.floorY > -1) c[1] = Math.max(c[1], 7.3); /pillow/.test(M.bb[0]) ? box(c, kn ? [9, 6, g] : [6, 7, g], b.legs[0].qs, C.cloth, Math.min(2.4, g * 0.8)) : o.push({ m: 'ball', c, r: kn ? [8.5, 8.5, Math.max(g, 4)] : [4.4, 4.4, Math.max(g, 3)], t: C.ball }); }
   const db = i => { const h = H(i), d = h.x; rod(add(h.g, mul(d, -7)), add(h.g, mul(d, 7)), 1.25, C.iron); [-1, 1].forEach(k => rod(add(h.g, mul(d, k * 5.6)), add(h.g, mul(d, k * 9.6)), 3.7, C.iron)); };
   const mid = () => mixv(H(0).g, H(1).g, 0.5);
   E.items.forEach(k => {
@@ -1524,27 +1594,28 @@ function itemsOf(E, b, u) { /* what moves with the body */
       case 'ballh': ball(add(h.g, mul(h.a.N, 1.6)), 3.6, C.ball); break;
       case 'ballp': ball(add(add(h.a.wrist, mul(h.a.F, 9)), mul(h.a.N, 4.4)), 2.1, C.ball); break;
       case 'coin': o.push({ m: 'rod', a: add(add(h.a.wrist, mul(h.a.F, 8.6)), mul(h.a.N, 4.6)), b: add(add(h.a.wrist, mul(h.a.F, 9.2)), mul(h.a.N, 4.8)), r: 1.9, t: C.ball }); break;
+      case 'key': { const y = [0, 1, 0], c = add(add(h.a.wrist, mul(h.a.F, 8.2)), add(mul(y, 4.6), mul(h.a.N, 2.4))); o.push({ m: 'rod', a: add(c, mul(y, -0.4)), b: add(c, mul(y, 0.4)), r: 2.2, t: C.ball }); rod(c, add(c, mul(h.a.F, 8)), 0.55, C.ball); break; }
       case 'box': box(add(mid(), [5, 1, 0]), [11, 9, Math.max(6, Math.abs(H(0).g[2] - H(1).g[2]) / 2 - 1)], I4, C.wood, 1); break;
       case 'box1': box(add(h.g, mul(h.a.N, 4)), [4.5, 7, 4], I4, C.red, 1); break;
-      case 'bag': { const g = h.g; rod(g, add(g, [-6, -10, 0]), 0.7, C.wood); rod(g, add(g, [6, -10, 0]), 0.7, C.wood); box(add(g, [0, -20, 0]), [9.5, 10.5, 4.5], I4, [0.36, 0.52, 0.46], 2); break; }
+      case 'bag': { const g = h.g; rod(g, add(g, [-6, -10, 0]), 0.7, C.wood); rod(g, add(g, [6, -10, 0]), 0.7, C.wood); box(add(g, [0, -20, 1.5]), [9.5, 10.5, 3.6], I4, [0.36, 0.52, 0.46], 2); break; }
       case 'hammer': rod(add(h.g, mul(h.x, -6)), add(h.g, mul(h.x, 20)), 1, C.wood); rod(add(add(h.g, mul(h.x, 20)), mul(h.a.F, -4.6)), add(add(h.g, mul(h.x, 20)), mul(h.a.F, 5.4)), 2.4, C.iron); break;
       case 'rod': rod(add(h.g, mul(h.x, -6)), add(h.g, mul(h.x, 7)), 1.8, C.red); rod(add(h.g, mul(h.x, 7)), add(h.g, mul(h.x, 18)), 0.6, C.iron); break;
       case 'pen': { const t = add(add(h.a.wrist, mul(h.a.F, 9)), mul(h.a.N, 4)); rod(add(t, [2, -4.6, 0]), add(t, [-4, 9, 2]), 0.8, C.red); box([h.a.wrist[0] + 14, E.table.y + 0.3, h.a.wrist[2] - 4], [13, 0.3, 10], I4, C.card, 0.2); break; }
-      case 'cup': { const c = add(h.g, mul(h.a.N, 2.6)); rod(add(c, mul(h.x, -6)), add(c, mul(h.x, 7)), 4, [0.55, 0.76, 0.88]); break; }
+      case 'cup': { const c = add(add(h.g, mul(h.a.F, -1.4)), mul(h.a.N, 2.8)); rod(add(c, mul(h.x, -6)), add(c, mul(h.x, 7)), 4, [0.55, 0.76, 0.88]); break; }
       case 'jar': { const c = add(add(h.a.wrist, mul(h.a.F, 5.6)), [0, -4, 0]); rod([c[0], E.table.y, c[2]], [c[0], c[1] - 1, c[2]], 5.2, [0.72, 0.86, 0.90]); rod([c[0], c[1] - 1, c[2]], [c[0], c[1] + 1.6, c[2]], 5.6, C.red); break; }
       case 'knob': { const c = add(add(h.a.wrist, mul(h.a.F, 7.4)), mul(h.a.N, 2.4)); ball(c, 3.2, C.ball); rod(c, [c[0] + 9, c[1], c[2]], 1.1, C.iron); box([c[0] + 11, 95, c[2] - 22], [1.8, 95, 32], I4, C.wood, 0.8); break; }
       case 'tray': { const c = add(h.a.palm, mul(h.a.N, 2.4)); box(c, [15, 0.8, 13], qmul(qframe(h.a.F, mul(h.a.N, 1), cross(h.a.F, h.a.N)), I4), C.wood, 0.6); ball(add(add(c, mul(h.a.N, 4)), mul(h.a.F, lerp(5, -5, u))), 3, C.ball); break; }
-      case 'card': box(add(add(h.a.wrist, mul(h.a.F, 11)), [0, 5, 0]), [0.4, 6.5, 5], I4, C.card, 0.3); break;
+      case 'card': box(add(h.g, add(mul(h.a.F, 1), [0, 9, 0])), [0.4, 7.5, 5.5], I4, C.card, 0.3); break;
       case 'card2': box(add(add(h.a.wrist, mul(h.a.F, 13)), mul(h.x, 1)), [0.18, 8, 6], qmul(h.a.qh, I4), C.card, 0.15); break;
       case 'paper': { const k = 1 - u * 0.62, c = [h.a.palm[0], E.table.y, h.a.palm[2]]; o.push({ m: 'ball', c: add(c, [0, 0.4 + u * 2.2, 0]), r: [15 * k, 0.5 + u * 3.4, 13 * k], t: C.card }); break; }
-      case 'scissors': { const t = add(add(h.a.wrist, mul(h.a.F, 7)), mul(h.a.N, 3)); [-1, 1].forEach(s => rod(t, add(add(t, mul([h.a.F[0], 0, h.a.F[2]], 15)), mul(h.x, s * lerp(3.4, 0.4, u))), 0.6, C.iron)); box(add(t, mul([1, 0, 0], 20)), [11, 0.25, 10], I4, C.card, 0.2); break; }
+      case 'scissors': { const d = norm([h.a.F[0], 0, h.a.F[2]]), t = add(add(h.a.wrist, mul(d, 12.5)), add(mul(h.a.N, 2.6), [0, 2.4, 0])), w = lerp(3.4, 0.4, u), k = lerp(4, 2.6, u); [-1, 1].forEach(s => { rod(t, add(add(t, mul(d, 14)), [0, s * w, 0]), 0.6, C.iron); const r = add(add(t, mul(d, -5.4)), [0, -s * k, 0]); rod(t, r, 0.6, C.red); o.push({ m: 'ring', c: r, r: [2.5, 2.5, 2.5], q: qx(Math.PI / 2), t: C.red }); }); box(add(t, mul(d, 17)), [10, 0.25, 10], I4, C.card, 0.2); break; }
       case 'rubber': o.push({ m: 'ring', c: add(add(h.a.wrist, mul(h.a.F, 9.4)), mul(h.a.N, 1.6)), r: [lerp(3.4, 5, u), 5, lerp(3, 2.6, u)], q: h.q, t: C.red }); break;
       case 'rubber2': o.push({ m: 'ring', c: add(add(h.a.wrist, mul(h.a.F, 6.4)), add(mul(h.x, 2 + u * 1.5), mul(h.a.N, 1))), r: [lerp(3.6, 5.6, u), 4, 2.8], q: h.q, t: C.red }); break;
       case 'ballb': ball(b.up([-13.2, 45, 9]), 3.4, C.ball); break;
       case 'roll': { const c = b.up([1, 28, 17.4]); rod(add(c, [-7, 0, 0]), add(c, [7, 0, 0]), 2.8, C.cloth); break; }
       case 'roll2': rod(add(h.g, mul(h.x, -9)), add(h.g, mul(h.x, 9)), 2.6, C.cloth); break;
       case 'cloth': box([h.a.palm[0], E.table.y + 0.7, h.a.palm[2]], [10, 0.7, 8], I4, C.ball, 0.5); break;
-      case 'wheel': o.push({ m: 'ring', c: add(mid(), [3, -3, 0]), r: [14, 14, 14], q: qz(-0.95), t: C.iron }); break;
+      case 'wheel': { const r = Math.abs(H(0).g[2] - H(1).g[2]) / 2 + 0.4; o.push({ m: 'ring', c: mid(), r: [r, 15, r], q: qz(-0.95), t: C.iron }); break; }
     }
   });
   if (M.toeband) { const f = b.legs[0]; o.push({ m: 'ring', c: footPt(f, [12.5, -1.6, 0]), r: [2.2, 2.4, 5.6 + u], q: f.qf, t: C.red }); }
