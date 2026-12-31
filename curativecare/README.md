@@ -1,6 +1,6 @@
 # Curative Care (online)
 
-`index.html` is the clinic app (the v19 build) with changes made for the online version. Before replacing it
+`index.html` is the clinic app (the v20 build) with changes made for the online version. Before replacing it
 with a newer build, port those changes: a plain build would bring back the sample patients and stop saving to
 the server.
 
@@ -11,6 +11,9 @@ the server.
 - Reception logins: the owner gives a one-time code in Settings. Reception signs in on the clinic page with their mobile number
   and chooses a password. `api.php` sends them a copy without medical data (`staff_view`) and takes in only the changes reception
   may make (`staff_merge`), so a new field that reception needs must be added to both.
+- Claude: `claude.php` is a connector (MCP) that the owner opens in Settings and approves with the owner login. `claude-actions.php`
+  holds what Claude may do. It follows the app's own rules for booking and billing, so a change to those must be made in both.
+  `.htaccess` gives it its addresses.
 - Exercise reminders: `remind.php` is started by the web host every 5 minutes (a cron job) and sends an empty message to the
   phones of patients who turned reminders on; `sw.js` shows it. `cal.php` makes a calendar file instead.
 - Pull down to refresh is in `cloud.js`. It also loads a newer version of the app when `index.html` has a newer date on the

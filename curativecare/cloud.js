@@ -128,7 +128,7 @@ const PENDING = 'cc-pending', SETUP_TOKEN = 'cc-setup-token', OLD_DATA = 'curati
 let app = null, ready = false, rev = 0, base = '', key = '', user = '';
 let dirty = false, force = false, pushing = null, pushTimer = 0, pollTimer = 0, retryMs = 4000, polling = false;
 let lastInput = Date.now(), reported = 0, notices = [], installEvent = null;
-let pat = false, access = {}, clock = null;
+let pat = false, access = {}, clock = null, claude = null;
 let staff = '', staffIn = {}, refused = 0, typedName = '';   /* staff: who is signed in at reception, or nothing for the owner */
 const files = new Map();
 
@@ -269,7 +269,7 @@ async function poll() {
   polling = true;
   try {
     const at = rev, j = await call({ action: 'pull', rev });
-    if ((el('plogin') || el('cc-clock')) && j.unchanged && await loadAccess() && !app.busy()) app.render();   /* a patient just used their code */
+    if ((el('plogin') || el('cc-clock') || el('cc-claude')) && j.unchanged && await loadAccess() && !app.busy()) app.render();   /* a patient just used their code */
     status('saved');
     /* apply only when nothing is being typed or open, so a form is never wiped under someone's hands */
     if (!j.unchanged && j.state && ready && !dirty && !pushing && rev === at && !app.busy()) {
@@ -634,7 +634,7 @@ async function remindKeep() {
 }
 
 /* ---- the clinic's side: giving, renewing and switching off a login ---- */
-async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify([access, staffIn, clock && clock.ok, clock && clock.on]); access = j.access || {}; staffIn = j.staff || {}; clock = j.clock || null; return JSON.stringify([access, staffIn, clock && clock.ok, clock && clock.on]) !== was; } catch (e) { return false; } }
+async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify([access, staffIn, claude, clock && clock.ok, clock && clock.on]); access = j.access || {}; staffIn = j.staff || {}; claude = j.claude || null; clock = j.clock || null; return JSON.stringify([access, staffIn, claude, clock && clock.ok, clock && clock.on]) !== was; } catch (e) { return false; } }
 /* the owner's side of a reception login */
 async function staffCode(sid, mobile) {
   if (dirty || pushing) await push();   /* somebody just added must reach the server first */
@@ -644,6 +644,8 @@ async function staffCode(sid, mobile) {
   return j.code;
 }
 async function staffBlock(sid, off) { staffIn = (await call({ action: 'sblock', sid, off })).staff || {}; }
+/* the owner's side of Claude's connection: '' looks, open, shut, off, key */
+async function claudeDo(what) { const j = await call({ action: 'claude', do: what }); claude = j.claude || null; return j.key || ''; }
 async function patientCode(pid) {
   if (dirty || pushing) await push();   /* somebody just added must reach the server first */
   if (dirty) throw { kind: 'net' };
@@ -796,6 +798,7 @@ root.CCCloud = {
   staffLogins: () => staffIn,
   access: () => access,
   clock: () => clock,
+  claude: () => claude, claudeDo,
   remind: remindState, remindOn, remindOff, remindText,
   remindAsked(v) { if (v) lsSet(ASKED, '1'); return !!lsGet(ASKED); },
   lang(l) { if (l) lsSet(PLANG, l); return lsGet(PLANG); },

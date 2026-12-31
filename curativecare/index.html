@@ -3571,7 +3571,8 @@ const CODE_HOURS=48,LOCK_MIN=15,STAFF_LOCK_MIN=5,MAX_FAILS=5;
 
 /* ============ selectors ============ */
 const pById=patientAt;
-const stById=id=>S.staff.find(s=>s.id===id);
+const CLAUDE={id:'claude',name:'Claude',role:'claude',branch:'all',off:true};/* the name on what Claude enters for the owner. It cannot sign in here */
+const stById=id=>S.staff.find(s=>s.id===id)||(id==='claude'?CLAUDE:undefined);
 const brById=id=>S.branches.find(b=>b.id===id)||S.branches[0];
 /* what patients read: the branch name without the staff-side "(Main)" */
 const brPub=id=>brById(id).name.replace(/\s*\(main\)\s*$/i,'');
@@ -5015,6 +5016,7 @@ function openAddPatient(pre){
 const openPatientEdit=pid=>openDlg({title:'Edit details',sub:esc(pById(pid).name),form:'pedit',data:{pid},body:patientFields(pById(pid))+'<button class="btn primary block" type="submit">Save details</button>'});
 
 /* ============ one patient, on one page ============ */
+const byCl=(id,w)=>id==='claude'?', '+w+' by Claude':'';/* so the owner can tell Claude's entries from their own */
 const areaTxt=p=>p.area&&REG[p.area]?(p.side==='both'?'Both sides, ':p.side?p.side[0].toUpperCase()+p.side.slice(1)+' ':'')+(p.side?REG[p.area][0].toLowerCase():REG[p.area][0]):'';
 function recHead(p){
   const clin=can('clin'),ns=noShows(p.id),uns=unsyncedCount(p),l=[p.age?esc(p.age)+' years':'','<span class="n">+91 '+esc(p.mobile)+'</span>',LNAME[p.lang],esc(brPub(p.branch)),clin?esc(areaTxt(p)):'',p.ref?'Referred by '+esc(p.ref):'',ns?'Missed '+plur(ns,'visit'):'',careLine(p),clin&&uns?plur(uns,'entry','entries')+' still on their phone':''].filter(Boolean);
@@ -5034,11 +5036,11 @@ function storyOf(p,f){
     else if(a.status!=='Done')ev(a.date,a.time,'visit',line(a.status==='No-show'?'Did not come':'Cancelled',w+(a.note?'. '+esc(a.note):''),btn('visit',id,'Open','sm quiet')),'faint');
     else{
       const x=clin?txLine(a):'',l=pay?led.filter(z=>z.apId===a.id&&z.type!=='session'):[],b=l.find(z=>z.type==='bill'),r=l.find(z=>z.type==='payment');
-      ev(a.date,a.time,'visit',line(esc(sessTxt(a)),w+(a.th||a.doneBy?', seen by '+esc(staffShort(a.th||a.doneBy)):''),btn('visit',id,clin&&!n?'Write a note':'Open','sm quiet'))+(x?'<p>'+esc(x)+'.</p>':'')+noteHTML(n)+(b?'<p class="muted">'+money(b.billed)+(r?' paid by '+esc(mode(r.mode))+', <button type="button" class="link" data-act="receipt" data-id="'+r.id+'">'+esc(r.receipt)+'</button>':dueOf(p.id)>0?', not paid':'')+'</p>':a.free?'<p class="muted">No charge: '+esc(a.free.reason)+'</p>':pay&&!isBilled(a)?'<p class="owes">Not billed yet</p>':''));
+      ev(a.date,a.time,'visit',line(esc(sessTxt(a)),w+(a.th||a.doneBy?', seen by '+esc(staffShort(a.th||a.doneBy)):'')+byCl(a.doneBy,'finished'),btn('visit',id,clin&&!n?'Write a note':'Open','sm quiet'))+(x?'<p>'+esc(x)+'.</p>':'')+noteHTML(n)+(b?'<p class="muted">'+money(b.billed)+(r?' paid by '+esc(mode(r.mode))+', <button type="button" class="link" data-act="receipt" data-id="'+r.id+'">'+esc(r.receipt)+'</button>':dueOf(p.id)>0?', not paid':'')+'</p>':a.free?'<p class="muted">No charge: '+esc(a.free.reason)+'</p>':pay&&!isBilled(a)?'<p class="owes">Not billed yet</p>':''));
     }
   });
   if(clin&&on('visit'))p.notes.filter(n=>inVisit.indexOf(n)<0&&(noted(n)||n.hist)).forEach(n=>ev(n.date,'23:58','visit',line('Note',', by '+esc(staffShort(n.by)),btn('ntedit',{pid:p.id,id:n.id},'Edit','sm quiet'))+noteHTML(n)+histHTML(n)));
-  if(pay&&on('pay'))led.filter(x=>f==='pay'||!x.apId).forEach(x=>ev(x.date,x.type==='package'?'23:55':'23:56','pay',line(esc(x.desc||PTYPES[x.type]),(x.sessions?', '+(x.sessions>0?'+':'')+plur(x.sessions,'session'):'')+(x.billed?', '+(x.billed<0?money(-x.billed)+' off':money(x.billed)):''),x.paid?'<p class="nowrap"><b>'+money(x.paid)+'</b> <span class="muted">'+esc(mode(x.mode))+'</span>'+(x.receipt?' <button type="button" class="link" data-act="receipt" data-id="'+x.id+'">'+esc(x.receipt)+'</button>':'')+'</p>':'')));
+  if(pay&&on('pay'))led.filter(x=>f==='pay'||!x.apId).forEach(x=>ev(x.date,x.type==='package'?'23:55':'23:56','pay',line(esc(x.desc||PTYPES[x.type]),(x.sessions?', '+(x.sessions>0?'+':'')+plur(x.sessions,'session'):'')+(x.billed?', '+(x.billed<0?money(-x.billed)+' off':money(x.billed)):'')+byCl(x.by,'entered'),x.paid?'<p class="nowrap"><b>'+money(x.paid)+'</b> <span class="muted">'+esc(mode(x.mode))+'</span>'+(x.receipt?' <button type="button" class="link" data-act="receipt" data-id="'+x.id+'">'+esc(x.receipt)+'</button>':'')+'</p>':'')));
   if(clin&&on('app')){
     p.urgent.filter(u=>!u.u).forEach(u=>ev(u.date,'23:59','app',line('Urgent symptoms reported')+'<p class="owes">'+esc(u.items.map(k=>UTXT[k]).join(', '))+'</p>'));
     const dia=p.diary.filter(e=>!e.u),fb=p.fb.filter(e=>!e.u);
@@ -5063,7 +5065,7 @@ function storyPart(p){
   const tf=TFS.filter(x=>x[0]==='all'||x[0]==='visit'||(x[0]==='pay'?can('pay'):clin));
   return '<section class="sheet story" id="history"><div class="between"><h2>History</h2><div class="row">'+(clin?btn('ntadd',{pid:p.id},'Add a note','sm')+'<input id="upst" type="file" accept="image/*,application/pdf" data-pid="'+p.id+'" class="sr"><label class="btn sm" for="upst">Add a file</label>':'')+btn('recsess',{pid:p.id},'Record a past visit','sm')+'</div></div>'+
    '<div class="sub" role="group" aria-label="Show" style="margin:0 0 6px">'+tf.map(x=>'<button type="button" data-act="tl" data-k="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
-   (next.length&&(f==='all'||f==='visit')?'<ol class="evs up">'+next.slice(0,3).map(a=>'<li><time>'+shortDay(a.date)+'</time><div><div class="between"><p><b>'+(a.status==='Requested'?'Asked for':'Booked')+'</b><span class="muted">, '+esc(a.time)+', '+esc(brPub(a.branch))+(a.mode==='Video'?', video call':'')+'</span></p>'+btn('visit',{id:a.id},'Open','sm quiet')+'</div></div></li>').join('')+(next.length>3?'<li><time></time><div class="muted">and '+(next.length-3)+' more booked</div></li>':'')+'</ol>':'')+
+   (next.length&&(f==='all'||f==='visit')?'<ol class="evs up">'+next.slice(0,3).map(a=>'<li><time>'+shortDay(a.date)+'</time><div><div class="between"><p><b>'+(a.status==='Requested'?'Asked for':'Booked')+'</b><span class="muted">, '+esc(a.time)+', '+esc(brPub(a.branch))+(a.mode==='Video'?', video call':'')+(a.status==='Requested'?'':byCl(a.by,'booked'))+'</span></p>'+btn('visit',{id:a.id},'Open','sm quiet')+'</div></div></li>').join('')+(next.length>3?'<li><time></time><div class="muted">and '+(next.length-3)+' more booked</div></li>':'')+'</ol>':'')+
    (l.length?'<ol class="evs">'+l.slice(0,cap).map(e=>{const d=e.date===last?'':shortDay(e.date)+(e.date.slice(0,4)===today().slice(0,4)?'':' '+e.date.slice(0,4));last=e.date;return '<li class="'+e.cls+'"><time>'+d+'</time><div>'+e.h+'</div></li>'}).join('')+'</ol>'+(l.length>cap?btn('needall',{k:'tl'+p.id},'Show '+(l.length-cap)+' older','quiet sm'):''):next.length&&f!=='pay'?'':'<p class="empty">'+(f==='all'?'Nothing has happened yet. Finished visits, notes, payments and what the patient sends from the app all show up here.':'Nothing here yet.')+'</p>')+'</section>';
 }
 function openNote(pid,id){
@@ -5411,6 +5413,18 @@ function recSection(){
     (a&&a.off?btn('rblock',{id:x.id,off:'0'},'Switch on','sm primary','aria-label="Switch on the login of '+n+'"'):btn('rcode',{id:x.id},a?'New code':'Give a login',a?'sm':'sm primary','aria-label="'+(a?'New code for ':'Give a login to ')+n+'"')+(a?btn('rblock',{id:x.id,off:'1'},'Switch off','sm quiet','aria-label="Switch off the login of '+n+'"'):''))+btn('stedit',{id:x.id},'Edit','sm quiet','aria-label="Edit '+n+'"')+'</span></li>'}).join('')+'</ul></div>':'')+
    '<form class="sheet stack" data-form="recadd"><h3 style="margin:0">Add a receptionist</h3><div class="form-grid" style="'+g+'">'+fld('Name','<input name="name" required autocomplete="off">')+fld('Their mobile number, 10 digits','<input name="mobile" inputmode="numeric" maxlength="18" required autocomplete="off">')+fld('Branch they work at','<select name="branch">'+S.branches.map(b=>opt(b.id,b.name)).join('')+opt('all','All branches')+'</select>')+'</div><div class="row"><button class="btn primary" type="submit">Add and get their code</button></div></form></div>';
 }
+/* Claude works in the clinic's records for the owner, through a connection that the owner opens and closes here */
+const claudeUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'claude';
+function claudeSection(){
+  const c=CC.claude();if(!c)return '<div id="cc-claude" class="sheet"><p class="muted">Checking…</p></div>';
+  const u=claudeUrl(),log=c.log.length?'<details class="sheet"><summary>What Claude did ('+(c.log.length>=50?'last 50':c.log.length)+')</summary><ul class="plines">'+c.log.map(l=>'<li style="display:block"><span class="muted">'+dayY(iso(new Date(l.at*1000)))+', '+clock(l.at*1000)+'</span><br><span style="overflow-wrap:anywhere">'+esc(l.text)+'</span></li>').join('')+'</ul></details>':'';
+  let h;
+  if(c.on)h='<div class="sheet stack"><p>'+mark('ok','Connected')+' Since '+dayY(iso(new Date(c.at*1000)))+(c.key?', with a key':'')+'. '+(c.seen?'Last used '+stamp(c.seen)+'.':'Not used yet.')+'</p><p>In Claude, open a new chat, press <b>+</b>, choose <b>Connectors</b> and switch on Curative Care. Then ask, for example, "Who still owes money?"</p><div class="row">'+btn('ccoff',{},'Disconnect Claude','warn')+'</div></div>';
+  else if(c.open)h='<div class="sheet stack"><p>'+mark('ask','Waiting for Claude')+' Until '+clock(c.open*1000)+'.</p><ol class="steps"><li>In Claude, on a computer, open <b>Customize</b>, then <b>Connectors</b>. Press <b>+</b> and choose <b>Add custom connector</b>.</li><li>Name it Curative Care and paste this address:<span class="code" style="display:block;font-size:15px;letter-spacing:0;text-align:left;overflow-wrap:anywhere;margin:8px 0">'+esc(u)+'</span>'+btn('copycode',{k:u},'Copy the address','sm primary')+'<br><span style="display:inline-block;margin-top:8px">If Claude asks how to sign in, choose <b>Automatic registration</b>.</span></li><li>Press <b>Connect</b>. A Curative Care page opens. Sign in there with your owner username and password, and press <b>Allow Claude</b>.</li></ol>'+
+    '<details><summary>Claude cannot open the sign-in page</summary><p>You can give Claude a key instead. Anybody who has the key can do what Claude can, so paste it only into the connector.</p><div class="row">'+btn('cckey',{},'Make a key','sm')+'</div></details><div class="row">'+btn('ccshut',{},'Stop waiting','quiet')+'</div></div>';
+  else h='<div class="sheet stack"><p>'+mark('off','Not connected')+'</p><div class="row">'+btn('ccopen',{},'Connect Claude','primary')+'</div></div>';
+  return '<div id="cc-claude" class="stack">'+h+log+'</div>';
+}
 /* what is wrong with a number for a reception login, or nothing */
 function recMobErr(m,id){
   if(m.length!==10)return 'Type a 10-digit mobile number.';
@@ -5453,6 +5467,7 @@ function viewSettings(){
    setSec('Treatments','The list to tap from when a visit is written up. One on each line.','<form class="sheet stack" data-form="txset"><textarea name="tx" rows="8" aria-label="Treatments" style="max-width:420px">'+esc(txList().join('\n'))+'</textarea><div><button class="btn primary" type="submit">Save treatments</button></div></form>')+
    setSec('Billing','The fee for a visit without a package, and the packages staff can sell. Only the owner can go over the largest staff discount.',billSettings())+
    setSec('Reception logins','Reception can book and move visits, add patients, finish visits, sell packages and take payments. They cannot see medical notes, change or delete payments, give refunds, or open Reports and Settings.',recSection())+
+   setSec('Claude','Ask Claude to book, bill or look something up, and it does it in these records. It asks for your yes before it saves money. It cannot delete, refund, erase a patient or change settings. Names, and notes you ask about, are sent to Claude. A new owner password disconnects it.',claudeSection())+
    setSec('Physiotherapists and owner','Names are used to record who treated a visit. They do not have a login of their own yet.',staffSection())+
    setSec('Patient language','','<div class="sheet">'+'<label class="tick"><input type="checkbox" data-act="setdraft"'+(S.settings.showDraft?' checked':'')+'><span>Show Hindi and Marathi text to patients before it is approved. Not recommended: a wrong instruction could hurt someone.</span></label></div>')+
    setSec('Your data','Everything is kept on your One8 server and is the same on every device you sign in on. It needs the internet.','<div class="sheet stack"><div class="row">'+btn('backup',{},'Download backup')+'<input id="impf" type="file" accept="application/json" class="sr"><label class="btn" for="impf">Restore from a backup</label></div><p class="muted">'+(S.lastBackup?'Last backup: '+fmt(S.lastBackup)+'.':'No backup yet.')+' A backup file holds everything, so keep it somewhere safe.</p></div>')+
@@ -5685,7 +5700,7 @@ const branchSel=()=>'<select data-sel="branch" aria-label="Branch">'+opt('all','
 function acctMenu(u){
   const as=noOwnerPw()?S.staff.filter(s=>!s.off&&s.id!==u.id):[];
   return '<div class="drop"><p><b>'+esc(u.name)+'</b><br><span class="muted">'+ROLE[u.role]+', '+(u.branch==='all'?'all branches':esc(brPub(u.branch)))+'</span></p>'+(slim()?'<div class="field"><span class="flabel">Branch</span>'+branchSel()+'</div>':'')+
-   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+(can('admin')?btn('torec',{},'Reception logins'):'')+(CC.installed()?'':btn('ccinstall',{},'Install on this device'))+btn('ccpw',{},'Change password')+btn('ccout',{},'Sign out')+'</div>';
+   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+(can('admin')?btn('torec',{},'Reception logins')+btn('torec',{to:'cc-claude'},'Claude'):'')+(CC.installed()?'':btn('ccinstall',{},'Install on this device'))+btn('ccpw',{},'Change password')+btn('ccout',{},'Sign out')+'</div>';
 }
 function renderStaff(){
   const gate=!me().id?viewStaffLogin:me().must?viewMustChange:null;
@@ -5761,7 +5776,13 @@ const keepTime=(d,ex)=>{if(d.time&&freeTimes(d.pid||'',d.branch,d.date,ex).index
 const ACTS={
   menu(){ui.menu=!ui.menu;render()},
   ccpw(){ui.menu=false;render();CC.changePassword()},
-  torec(){if(!can('admin'))return;closePanel();Object.assign(ui,{menu:false,tab:'settings'});render();const n=$('#reclogins');if(n){const s=n.closest('.set');s.style.scrollMarginTop=($('.top').offsetHeight||0)+'px';s.scrollIntoView({block:'start'})}},
+  ccopen(){CC.claudeDo('open').then(()=>render(),loginFail)},
+  ccshut(){CC.claudeDo('shut').then(()=>render(),loginFail)},
+  ccoff(){confirmDlg('Disconnect Claude? It can no longer see or change anything here. What it entered stays.','ccoff2',{},'Disconnect')},
+  ccoff2(){closeModal();CC.claudeDo('off').then(()=>{render();toast('Claude is disconnected')},loginFail)},
+  cckey(){CC.claudeDo('key').then(k=>{render();
+    openDlg({title:'Key for Claude',body:'<p class="code" style="font-size:15px;word-break:break-all">'+esc(k)+'</p><div class="row">'+btn('copycode',{k},'Copy the key','primary')+'</div><ol class="steps"><li>In Claude, add a custom connector with the address '+esc(claudeUrl())+'</li><li>As the way to sign in, choose <b>API key</b>, and <b>Authorization: Bearer</b>.</li><li>Paste the key there.</li></ol><p class="muted small">This is the only time you will see it. Do not send it to anybody.</p>'})},loginFail)},
+  torec(d){if(!can('admin'))return;closePanel();Object.assign(ui,{menu:false,tab:'settings'});render();const n=$('#'+(d.to||'reclogins'));if(n){const s=n.closest('.set');s.style.scrollMarginTop=($('.top').offsetHeight||0)+'px';s.scrollIntoView({block:'start'})}},
   rcode(d){const x=stById(d.id);if(x&&can('admin'))openRecCode(x)},
   rblock(d){const x=stById(d.id);if(!x||!can('admin'))return;CC.staffBlock(x.id,d.off==='1').then(()=>{render();toast(d.off==='1'?'Login switched off. Their devices are signed out.':'Login switched on again')},loginFail)},
   ccout(){ui.menu=false;closePanel();CC.signOut()},
@@ -5888,7 +5909,7 @@ const ACTS={
   ptab(){ps.askCan=ps.askDel=null;return false}/* the change of page itself is handled below */
 };
 /* only the owner may do these, whichever way they are asked for */
-const OWNERS=['erase','erase2','backup','restore2','stedit','clinic','branch','addbranch','hol','txset','billset','staffadd','staffedit','recadd','reccode','rcode','rblock','torec'],barred=k=>OWNERS.indexOf(k)>-1&&!can('admin');
+const OWNERS=['erase','erase2','backup','restore2','stedit','clinic','branch','addbranch','hol','txset','billset','staffadd','staffedit','recadd','reccode','rcode','rblock','torec','ccopen','ccshut','ccoff','ccoff2','cckey'],barred=k=>OWNERS.indexOf(k)>-1&&!can('admin');
 function act2(a,d){if(barred(a))return true;const f=ACTS[a];return !!f&&f(d)!==false}
 
 /* ============ forms this version changed ============ */

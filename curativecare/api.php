@@ -1000,6 +1000,22 @@ function close_note($p, $a, $sid) {
     $p->notes[] = (object) ($n + $words);
 }
 
+/* ---------- Claude, connected by the owner. claude.php does the work; the owner opens, watches and closes it here ---------- */
+function cl_rec() {
+    $r = read_rec('claude.php', array()) + array('open' => 0, 'codes' => array(), 'grants' => array(), 'ask' => array(), 'log' => array());
+    $now = time();
+    foreach ($r['codes'] as $k => $c) if ($c['exp'] < $now) unset($r['codes'][$k]);
+    foreach ($r['grants'] as $k => $g) if ($g['kind'] !== 'key' && $g['rexp'] < $now) unset($r['grants'][$k]);
+    return $r;
+}
+function cl_info() {
+    $r = cl_rec(); $at = 0; $seen = 0; $key = false;
+    foreach ($r['grants'] as $g) { $at = $at ? min($at, $g['at']) : $g['at']; $seen = max($seen, $g['seen']); $key = $key || $g['kind'] === 'key'; }
+    return array('open' => $r['open'] > time() ? $r['open'] : 0, 'on' => count($r['grants']), 'at' => $at, 'seen' => $seen, 'key' => $key, 'log' => array_reverse(array_slice($r['log'], -50)));
+}
+function cl_close() { $r = cl_rec(); $r['open'] = 0; $r['codes'] = $r['grants'] = $r['ask'] = array(); write_rec('claude.php', $r); }
+if (defined('CC_CLAUDE')) return;
+
 /* ---------- requests ---------- */
 if (server_var('REQUEST_METHOD') === 'GET') {
     out(200, array('ok' => true, 'configured' => (bool) read_rec('owner.php'), 'approvalOpen' => (bool) approval(), 'store' => store_kind()));
@@ -1051,6 +1067,7 @@ if ($action === 'setup') {
         'created' => time(),
     ));
     write_rec('sessions.php', array());   // a new password signs every other device out
+    cl_close();                           // and disconnects Claude
     start_session();
     out(200, array('ok' => true));
 }
@@ -1281,6 +1298,24 @@ if ($sid !== null && $action !== 'logout') {
     if (!in_array($action, array('paccess', 'pcode', 'pblock'), true)) fail(403, 'not_allowed');
 }
 
+/* ---------- the owner connects and disconnects Claude ---------- */
+if ($action === 'claude') {
+    $do = str_field($req, 'do');
+    $more = array();
+    if ($do === 'open' || $do === 'shut') { $r = cl_rec(); $r['open'] = $do === 'open' ? time() + 1800 : 0; write_rec('claude.php', $r); }
+    elseif ($do === 'off') cl_close();
+    elseif ($do === 'key') {   // for when Claude cannot use the sign-in page: shown once, one at a time
+        $r = cl_rec();
+        $key = 'cc_' . bin2hex(random_bytes(32));
+        foreach ($r['grants'] as $k => $g) if ($g['kind'] === 'key') unset($r['grants'][$k]);
+        $r['grants']['key'] = array('kind' => 'key', 'at' => time(), 'seen' => 0, 'access' => hash('sha256', $key), 'exp' => 0, 'rexp' => 0);
+        $r['open'] = 0;
+        write_rec('claude.php', $r);
+        $more['key'] = $key;
+    } elseif ($do !== '') fail(400, 'bad_request');
+    out(200, array('ok' => true, 'claude' => cl_info()) + $more);
+}
+
 /* ---------- the owner gives, renews and switches off reception logins ---------- */
 if ($action === 'scode' || $action === 'sblock') {
     list($data, $st) = load_state();
@@ -1328,6 +1363,7 @@ if ($action === 'password') {
     if ($problem !== '') fail(400, $problem);
     $owner['hash'] = password_hash($pw, PASSWORD_DEFAULT);
     write_rec('owner.php', $owner);
+    cl_close();
     $all = sessions();
     // the owner's other devices are signed out. Reception has its own logins and stays signed in.
     write_rec('sessions.php', array_filter($all, function ($s, $h) use ($session) { return $h === $session || isset($s['sid']); }, ARRAY_FILTER_USE_BOTH));
@@ -1368,7 +1404,7 @@ if (in_array($action, array('paccess', 'pcode', 'pblock'), true)) {
     if (count($kept) !== count($accounts)) write_rec('patients.php', $kept);
     $clock = array('ok' => time() - clock_at() < CLOCK_FRESH, 'at' => clock_at(), 'on' => count($subs), 'file' => __DIR__ . '/remind.php');
     if ($sid !== null) unset($clock['file']);
-    out(200, array('ok' => true, 'access' => $list, 'clock' => $clock) + ($sid === null ? array('staff' => staff_logins($st)) : array()) + ($action === 'pcode' ? array('code' => $code) : array()));
+    out(200, array('ok' => true, 'access' => $list, 'clock' => $clock) + ($sid === null ? array('staff' => staff_logins($st), 'claude' => cl_info()) : array()) + ($action === 'pcode' ? array('code' => $code) : array()));
 }
 
 if ($action === 'pull') {

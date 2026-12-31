@@ -4,6 +4,11 @@ Options -Indexes
 </IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule ^claude - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteRule ^claude/?$ claude.php [L]
+  RewriteRule ^claude/(authorize|token|register|resource)$ claude.php?do=$1 [L,QSA]
+  RewriteRule ^\.well-known/(openid-configuration|oauth-authorization-server)$ claude.php?do=server [L]
   RewriteRule ^private-data(/|$) - [F]
   RewriteRule \.(md|json)$ - [F]
 </IfModule>
