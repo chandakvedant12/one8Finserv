@@ -1,4 +1,4 @@
-/* Curative Care online: owner sign-in, sync between devices, and attached files kept on the server.
+/* Curative Care online: owner and reception sign-in, sync between devices, and attached files kept on the server.
    The app (index.html) works on its own data object. This file loads it from the server (api.php),
    sends changes back, and merges when two devices changed things at the same time, so that one
    device never silently writes over another. */
@@ -129,6 +129,7 @@ let app = null, ready = false, rev = 0, base = '', key = '', user = '';
 let dirty = false, force = false, pushing = null, pushTimer = 0, pollTimer = 0, retryMs = 4000, polling = false;
 let lastInput = Date.now(), reported = 0, notices = [], installEvent = null;
 let pat = false, access = {}, clock = null;
+let staff = '', staffIn = {}, refused = 0, typedName = '';   /* staff: who is signed in at reception, or nothing for the owner */
 const files = new Map();
 
 const el = id => document.getElementById(id);
@@ -234,6 +235,7 @@ function push() {
         } else {
           if (forced) force = false;
           rev = j.rev; base = snap;
+          if (j.state) keepServers(j, snap);
           if (!dirty) lsDel(PENDING);
         }
       }
@@ -250,6 +252,17 @@ function push() {
     } finally { pushing = null; }
   })();
   return pushing;
+}
+/* the server checks what reception sends. Where it kept something else, this device takes over what is on the server. */
+function keepServers(j, snap) {
+  const now = JSON.stringify(app.get());
+  base = j.state;
+  if (now === snap) app.set(JSON.parse(j.state));
+  else { app.set(mergeState(JSON.parse(snap), JSON.parse(now), JSON.parse(j.state)).state); dirty = true; }
+  if (!j.refused) return;
+  refused += j.refused;
+  app.render(app.busy() ? 1 : undefined);
+  flushNotices();
 }
 async function poll() {
   if (!ready || polling || pushing || dirty || document.hidden) return;
@@ -322,7 +335,14 @@ function show(res) {
   flushNotices();
 }
 function flushNotices() {
-  if (!notices.length || !ready || app.modalOpen()) return;
+  if (!ready || app.modalOpen()) return;
+  if (refused) {
+    refused = 0;
+    app.dialog({ title: 'Not everything was saved', sub: 'A reception login cannot make that change, so the clinic\'s records stay as they were. Ask the owner to do it.',
+      body: '<button type="button" class="btn primary block" data-act="closem">OK</button>' });
+    return;
+  }
+  if (!notices.length) return;
   const lines = notices.splice(0);
   app.dialog({ title: 'Changed on another device too', sub: 'Please check these. Nothing was written over without telling you.',
     body: '<ul class="steps">' + lines.slice(0, 20).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (lines.length > 20 ? '<p class="muted">And ' + (lines.length - 20) + ' more.</p>' : '') + '<button type="button" class="btn primary block" data-act="closem">OK</button>' });
@@ -425,17 +445,30 @@ function problem(e) {
 const PWERR = {
   short_password: 'Use at least 10 characters for the password.', long_password: 'That password is too long.',
   weak_password: 'That password is too easy to guess. Choose another.', bad_user: 'Username: 3 to 60 letters, numbers, dot, dash, underscore or @. No spaces.',
-  wrong: 'Username or password is not correct.', locked: 'Too many wrong tries. Wait 15 minutes.',
+  wrong: 'That is not correct. Check both boxes and try again.', locked: 'Too many wrong tries. Wait 15 minutes.',
+  staff_off: 'This login is switched off. Ask the clinic owner.',
   not_approved: 'This setup code is not approved yet. Send it in your Curative Care task, wait for the reply, then press the button again.'
 };
 const fld = (label, attrs) => '<div class="field"><label>' + label + '</label><input ' + attrs + '></div>';
 const errLine = '<p class="err" id="cc-err" role="alert" hidden></p>';
 function fail(msg) { const n = el('cc-err'); if (n) { n.textContent = msg; n.hidden = false; } }
 function loginScreen() {
-  screen('Sign in', 'Your owner login. It is the same on every device.',
-    '<form id="cc-login" class="stack">' + fld('Username', 'name="user" required autocapitalize="none" autocomplete="username"') +
-    fld('Password', 'name="pw" type="password" required autocomplete="current-password"') + errLine +
+  screen('Clinic sign in', 'For the owner and reception.',
+    '<form id="cc-login" class="stack">' + fld('Username or mobile number', 'name="user" required autocapitalize="none" autocomplete="username"') +
+    fld('Password', 'name="pw" type="password" required autocomplete="current-password"') + '<p class="muted small">Reception, first time here? Type your mobile number, and the code from the owner as the password.</p>' + errLine +
     '<button class="btn primary block" type="submit">Sign in</button></form><p><button type="button" class="link" id="cc-forgot">Forgot the password?</button></p><p><button type="button" class="link" id="cc-me">I am a patient</button></p>');
+}
+function forgotScreen() {
+  screen('Forgot the password?', '', '<p><b>Reception:</b> ask the clinic owner for a new code. Then sign in with your mobile number and that code.</p><p><b>Owner:</b> set a new password here.</p>' +
+    '<button type="button" class="btn block" id="cc-reset">I am the owner</button><p><button type="button" class="link" id="cc-retry">Back to sign in</button></p>');
+}
+/* reception, after typing the one-time code */
+function ownPasswordScreen(name) {
+  screen('Choose your password', 'Welcome, ' + esc(name) + '. From now on you sign in with your mobile number and this password.',
+    '<form id="cc-mypw" class="stack">' + (typedName ? '<input name="user" value="' + esc(typedName) + '" autocomplete="username" hidden>' : '') +
+    fld('Password, at least 10 characters', 'name="pw" type="password" required autocomplete="new-password"') +
+    fld('Type it again', 'name="pw2" type="password" required autocomplete="new-password"') + errLine +
+    '<button class="btn primary block" type="submit">Save and open the app</button></form>');
 }
 async function setupScreen(reset) {
   let token = lsGet(SETUP_TOKEN);
@@ -463,6 +496,7 @@ function passwordDialog() {
 /* They get a copy of their own data only. Each change goes to the server as a small message, kept on the
    phone until it has arrived. Sending the same message twice does no harm. */
 const DOOR = 'cc-door', QUEUE = 'cc-patient-queue', PLANG = 'cc-patient-lang';
+if (/[?&]staff\b/.test(location.search)) lsDel(DOOR);   /* the link for reception opens the clinic, also on a phone that opened the patient page before */
 const atPatientDoor = () => /[?&]me\b/.test(location.search) || lsGet(DOOR) === 'me';
 let ptag = '', ppid = '', queue = [], flushing = null, flushTimer = 0, stale = null;
 if (atPatientDoor()) { const m = document.querySelector('link[rel=manifest]'); if (m) m.href = 'patient.webmanifest'; }
@@ -600,7 +634,16 @@ async function remindKeep() {
 }
 
 /* ---- the clinic's side: giving, renewing and switching off a login ---- */
-async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify([access, clock && clock.ok, clock && clock.on]); access = j.access || {}; clock = j.clock || null; return JSON.stringify([access, clock && clock.ok, clock && clock.on]) !== was; } catch (e) { return false; } }
+async function loadAccess() { try { const j = await call({ action: 'paccess' }); const was = JSON.stringify([access, staffIn, clock && clock.ok, clock && clock.on]); access = j.access || {}; staffIn = j.staff || {}; clock = j.clock || null; return JSON.stringify([access, staffIn, clock && clock.ok, clock && clock.on]) !== was; } catch (e) { return false; } }
+/* the owner's side of a reception login */
+async function staffCode(sid, mobile) {
+  if (dirty || pushing) await push();   /* somebody just added must reach the server first */
+  if (dirty) throw { kind: 'net' };
+  const j = await call({ action: 'scode', sid, mobile });
+  staffIn = j.staff || {};
+  return j.code;
+}
+async function staffBlock(sid, off) { staffIn = (await call({ action: 'sblock', sid, off })).staff || {}; }
 async function patientCode(pid) {
   if (dirty || pushing) await push();   /* somebody just added must reach the server first */
   if (dirty) throw { kind: 'net' };
@@ -617,12 +660,13 @@ async function boot() {
   try {
     const st = await call({ action: 'status' });
     if (!st.configured) return setupScreen(false);
+    if (st.setpass) return ownPasswordScreen(st.setpass);
     if (!st.signedIn) return loginScreen();
     await enter(st);
   } catch (e) { problem(e); }
 }
 async function enter(st) {
-  key = st.key; user = st.user;
+  key = st.key; user = st.user; staff = st.staff || '';
   if (window.CCNative && window.CCNative.flush) window.CCNative.flush();
   lsDel(SETUP_TOKEN);
   const j = await call({ action: 'pull', rev: -1 });
@@ -641,7 +685,7 @@ async function enter(st) {
   loadAccess().then(c => { if (c && !app.busy()) app.render(); });
   clearInterval(pollTimer);
   pollTimer = setInterval(poll, 8000);
-  oldData();
+  if (!staff) oldData();
 }
 async function signOut() {
   if (!ready) return;
@@ -669,7 +713,7 @@ function oldData() {
 /* =================== events =================== */
 document.addEventListener('submit', async e => {
   const f = e.target, id = f.id;
-  if (id !== 'cc-login' && id !== 'cc-setup' && id !== 'cc-newpw') return;
+  if (id !== 'cc-login' && id !== 'cc-setup' && id !== 'cc-newpw' && id !== 'cc-mypw') return;
   e.preventDefault();
   const fd = new FormData(f), v = n => String(fd.get(n) || ''), b = f.querySelector('button[type=submit]');
   if (fd.has('pw2') && v('pw') !== v('pw2')) return fail('The two passwords are not the same.');
@@ -677,15 +721,18 @@ document.addEventListener('submit', async e => {
   lastInput = Date.now();
   try {
     if (id === 'cc-newpw') {
-      await call({ action: 'password', old: v('old'), password: v('pw') });
+      await call({ action: staff ? 'spass' : 'password', old: v('old'), password: v('pw') });
       app.close(); app.toast('Password changed');
     } else {
-      if (id === 'cc-login') await call({ action: 'login', user: v('user').trim(), password: v('pw') });
+      if (id === 'cc-login') { typedName = v('user').trim(); await call({ action: 'login', user: typedName, password: v('pw') }); }
+      else if (id === 'cc-mypw') await call({ action: 'spass', password: v('pw') });
       else await call({ action: 'setup', token: lsGet(SETUP_TOKEN) || '', user: v('user').trim(), password: v('pw') });
-      await enter(await call({ action: 'status' }));
+      const st = await call({ action: 'status' });
+      if (st.setpass) return ownPasswordScreen(st.setpass);
+      await enter(st);
     }
   } catch (err) {
-    if (err.kind === 'refused') fail(PWERR[err.code] || 'The server refused that (' + err.code + ').');
+    if (err.kind === 'refused') fail(id === 'cc-newpw' && err.code === 'wrong' ? 'The current password is not correct.' : PWERR[err.code] || 'The server refused that (' + err.code + ').');
     else if (err.kind === 'auth') sessionEnded();
     else if (err.kind === 'net') fail('No internet. Try again.');
     else fail('The server did not answer. Try again.');
@@ -696,7 +743,8 @@ document.addEventListener('click', async e => {
   if (!t || !t.id) return;
   if (t.id === 'cc-retry') boot();
   else if (t.id === 'cc-me') { lsSet(DOOR, 'me'); location.replace(location.pathname + '?me'); }
-  else if (t.id === 'cc-forgot') setupScreen(true);
+  else if (t.id === 'cc-forgot') forgotScreen();
+  else if (t.id === 'cc-reset') setupScreen(true);
   else if (t.id === 'cc-copy') {
     try { await navigator.clipboard.writeText(t.dataset.code); app.toast('Copied'); }
     catch (err) { app.toast('Could not copy. Select the code and copy it.'); }
@@ -743,7 +791,9 @@ root.CCCloud = {
   },
   ready: () => ready,
   patient: () => pat,
-  patientSend, patientLogin, patientPin, patientOut, patientCode, patientBlock,
+  patientSend, patientLogin, patientPin, patientOut, patientCode, patientBlock, staffCode, staffBlock,
+  staff: () => staff,
+  staffLogins: () => staffIn,
   access: () => access,
   clock: () => clock,
   remind: remindState, remindOn, remindOff, remindText,

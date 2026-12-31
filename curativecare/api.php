@@ -1,6 +1,6 @@
 <?php
 /*
- * Curative Care: the owner's sign-in, the clinic's data, and the patients' own sign-in.
+ * Curative Care: the owner's and reception's sign-in, the clinic's data, and the patients' own sign-in.
  *
  * Nothing here is public. Data lives in a folder above the web root when the host allows it,
  * and every data file starts with an "exit" line, so it shows nothing even if it is requested.
@@ -108,7 +108,7 @@ function sessions() {
     $now = time();
     $all = read_rec('sessions.php', array());
     foreach ($all as $h => $s) {
-        if ($now - $s['seen'] > IDLE_SECONDS || $now - $s['created'] > MAX_SECONDS) unset($all[$h]);
+        if ($now - $s['seen'] > IDLE_SECONDS || $now - $s['created'] > MAX_SECONDS || (!empty($s['set']) && $now - $s['created'] > 1800)) unset($all[$h]);
     }
     return $all;
 }
@@ -122,10 +122,10 @@ function current_session($active) {
     if ($active && time() - $all[$h]['seen'] > 60) { $all[$h]['seen'] = time(); write_rec('sessions.php', $all); }
     return $h;
 }
-function start_session() {
+function start_session($who = array()) {
     $t = bin2hex(random_bytes(32));
     $all = sessions();
-    $all[hash('sha256', $t)] = array('created' => time(), 'seen' => time());
+    $all[hash('sha256', $t)] = array('created' => time(), 'seen' => time()) + $who;
     if (count($all) > 40) { uasort($all, function ($a, $b) { return $b['seen'] - $a['seen']; }); $all = array_slice($all, 0, 40, true); }
     write_rec('sessions.php', $all);
     cookie($t, time() + MAX_SECONDS);
@@ -151,7 +151,18 @@ function password_problem($pw, $user) {
 function status_reply($session) {
     $owner = read_rec('owner.php');
     $data = array('ok' => true, 'configured' => (bool) $owner, 'signedIn' => (bool) $session, 'store' => store_kind());
-    if ($session && $owner) { $data['user'] = $owner['user']; $data['key'] = $owner['key']; }
+    if ($session && $owner) {
+        $all = sessions();
+        if (isset($all[$session]['sid'])) {   // reception: their own key, never the owner's
+            $sid = $all[$session]['sid'];
+            list($d, $st) = load_state();
+            $accounts = read_rec('staff.php', array());
+            $x = staff_of($st, $sid);
+            if (!$x || !isset($accounts[$sid]) || !empty($accounts[$sid]['off'])) $data['signedIn'] = false;
+            elseif (!empty($all[$session]['set'])) { $data['signedIn'] = false; $data['setpass'] = $x->name; }
+            else { $data['user'] = $x->name; $data['staff'] = $sid; $data['key'] = $accounts[$sid]['key']; }
+        } else { $data['user'] = $owner['user']; $data['key'] = $owner['key']; }
+    }
     out(200, $data);
 }
 
@@ -655,6 +666,340 @@ function run_reminders() {
 }
 if (defined('CC_TIMER')) { run_reminders(); exit; }
 
+/* ---------- reception: their own sign-in, and only what reception needs ----------
+ * The clinic's records say who works at reception (state.staff). The logins are kept apart, in staff.php.
+ * staff_view() copies out what reception may see: no medical notes, scores, exercises, files or settings.
+ * staff_merge() takes in what they changed, one checked value at a time. Everything else stays as it is here.
+ */
+define('S_TRIES', 5);
+define('S_IP_TRIES', 20);
+
+function s_tries() {
+    $now = time();
+    return array_values(array_filter(read_rec('stries.php', array()), function ($t) use ($now) { return $now - $t[0] < 900; }));
+}
+function s_check_tries() {   // counted apart from the owner's, so reception can never lock the owner out
+    $ip = hash('sha256', server_var('REMOTE_ADDR'));
+    if (count(array_filter(s_tries(), function ($t) use ($ip) { return $t[1] === $ip; })) >= S_IP_TRIES) fail(429, 'locked');
+}
+function s_add_try() {
+    $list = array_slice(s_tries(), -1000);
+    $list[] = array(time(), hash('sha256', server_var('REMOTE_ADDR')));
+    write_rec('stries.php', $list);
+}
+function s_mobile($t) {
+    $d = preg_replace('/\D/', '', $t);
+    $d = preg_replace('/^(91|0)(?=\d{10}$)/', '', $d);
+    return preg_match('/^\d{10}$/', $d) && preg_match('/^[\d\s+()-]+$/', $t) ? $d : '';
+}
+/* somebody at reception who still works here, or null */
+function staff_of($st, $sid) {
+    if ($st) foreach (get_list($st, 'staff') as $x) {
+        if (is_object($x) && isset($x->id) && $x->id === $sid) return isset($x->role) && $x->role === 'reception' && empty($x->off) ? $x : null;
+    }
+    return null;
+}
+function s_end_all($sid) {
+    $all = sessions();
+    foreach ($all as $h => $s) if (isset($s['sid']) && $s['sid'] === $sid) unset($all[$h]);
+    write_rec('sessions.php', $all);
+}
+function staff_logins($st) {
+    $list = new stdClass();
+    foreach (read_rec('staff.php', array()) as $id => $a) {
+        $id = (string) $id;
+        if (!staff_of($st, $id)) continue;
+        $list->$id = array('mobile' => $a['mobile'], 'set' => $a['hash'] !== '', 'exp' => $a['code'] !== '' ? (int) $a['exp'] : 0, 'off' => !empty($a['off']), 'at' => (int) $a['at'], 'seen' => (int) $a['seen']);
+    }
+    return $list;
+}
+
+/* the last day of an exercise plan that is running now: it says "in treatment" without saying which exercises */
+function plan_to($p) {
+    $today = clinic_day(); $last = '';
+    foreach (get_list($p, 'rx') as $r) {
+        if (!isset($r->start, $r->days) || $r->start > $today) continue;
+        $end = date('Y-m-d', strtotime($r->start . ' 12:00:00 +' . ((int) $r->days - 1) . ' days'));
+        if ($end >= $today && $end > $last) $last = $end;
+    }
+    return $last;
+}
+function staff_view($st) {
+    $s = new stdClass();
+    $s->v = 2; $s->billV7 = 1; $s->branchV11 = 1; $s->hoursV15 = 1; $s->v13 = isset($st->v13) ? $st->v13 : clinic_day();
+    $s->clinic = pick($st->clinic, array('name'));
+    $s->branches = get_list($st, 'branches');
+    $s->hol = get_list($st, 'hol');
+    $s->settings = pick(isset($st->settings) && is_object($st->settings) ? $st->settings : new stdClass(), array('fee', 'pkgs', 'discMax', 'showDraft'));
+    if (!isset($s->settings->showDraft)) $s->settings->showDraft = false;
+    $s->settings->tourOff = 1;
+    $s->staff = pick_each(get_list($st, 'staff'), array('id', 'name', 'role', 'branch', 'off'));
+    foreach (array('reviewed', 'protocols', 'voided') as $k) $s->$k = array();
+    foreach (array('revInfo', 'trOk', 'trEdit', 'dl') as $k) $s->$k = new stdClass();
+    $s->seq = isset($st->seq) && is_object($st->seq) ? $st->seq : new stdClass();
+    $s->rlog = isset($st->rlog) && is_object($st->rlog) ? $st->rlog : new stdClass();
+    $s->wait = pick_each(get_list($st, 'wait'), array('id', 'pid', 'branch', 'date', 'note', 'by'));
+    $s->patients = array(); $demo = 0;
+    foreach ($st->patients as $p) {
+        $q = pick($p, array('id', 'name', 'mobile', 'age', 'lang', 'branch', 'ref', 'consent', 'delReq', 'since', 'demo', 'discharged', 'deleted', 'remindTime', 'remindMore'));
+        $q->condition = ''; $q->history = '';
+        foreach (array('notes', 'rx', 'diary', 'fb', 'urgent', 'uploads', 'sc', 'sco') as $k) $q->$k = array();
+        foreach (array('acks', 'done', 'doneU') as $k) $q->$k = new stdClass();
+        $plan = plan_to($p);
+        if ($plan !== '') $q->planTo = $plan;
+        if (!empty($p->demo)) $demo = 1;
+        $s->patients[] = $q;
+    }
+    $s->demo = $demo;
+    $s->appts = pick_each(get_list($st, 'appts'), array('id', 'pid', 'branch', 'date', 'time', 'mode', 'status', 'note', 'walk', 'by', 'at', 'arr', 'told', 'free', 'doneAt', 'doneBy', 'prev', 'legacy', 'replaces', 'byPatient', 'th'));
+    $s->ledger = pick_each(get_list($st, 'ledger'), array('id', 'pid', 'branch', 'date', 'type', 'desc', 'sessions', 'billed', 'paid', 'mode', 'receipt', 'by', 'apId', 'old', 'of', 'nodate', 'hist'));
+    return $s;
+}
+function to_text($data) {
+    $t = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($t === false) fail(500, 'damaged');
+    return $t;
+}
+
+/* each check gives back the value to keep, or null when it is not acceptable */
+function is_id($v) { return is_string($v) && preg_match('/^[A-Za-z0-9_-]{1,40}$/D', $v) ? $v : null; }
+function is_day($v) { return is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $v : null; }
+function is_time($v) { return is_string($v) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $v) ? $v : null; }
+function is_ms($v) { return is_int($v) && $v > 1600000000000 && $v < (time() + 2 * 86400) * 1000 ? $v : null; }
+function is_money($v) { return (is_int($v) || is_float($v)) && abs($v) <= 10000000 ? $v : null; }
+function is_words($v, $max) {
+    if (!is_string($v) || !preg_match('//u', $v)) return null;
+    $v = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $v);
+    return preg_match_all('/./us', $v) <= $max ? $v : null;
+}
+function same($a, $b) { return json_encode($a) === json_encode($b); }
+
+function staff_merge($st, $new, $sid) {
+    $refused = 0;
+    $branches = array_map(function ($b) { return $b->id; }, get_list($st, 'branches'));
+    $people = array_map(function ($x) { return $x->id; }, get_list($st, 'staff'));
+    $one = function ($list) { return function ($v) use ($list) { return in_array($v, $list, true) ? $v : null; }; };
+    $words = function ($max) { return function ($v) use ($max) { return is_words($v, $max); }; };
+    $me = function () use ($sid) { return $sid; };
+    $states = array('Requested', 'Confirmed', 'Done', 'Cancelled', 'No-show');
+    /* takes over the changed values that pass their check. $drop: values that may also be taken away */
+    $take = function ($to, $from, $rules, $drop) use (&$refused) {
+        foreach ($rules as $k => $check) {
+            if (!isset($from->$k)) {
+                if (isset($to->$k)) { if (in_array($k, $drop, true)) unset($to->$k); else $refused++; }
+                continue;
+            }
+            if (isset($to->$k) && same($to->$k, $from->$k)) continue;
+            $v = $check === null ? null : $check($from->$k);
+            if ($v === null) $refused++; else $to->$k = $v;
+        }
+    };
+    $byId = function ($list) { $m = array(); foreach ($list as $x) if (is_object($x) && isset($x->id) && is_id($x->id) !== null) $m[' ' . $x->id] = $x; return $m; };
+
+    /* ---- patients: contact details only. Nobody can be removed. ---- */
+    $rules = array(
+        'name' => function ($v) { $v = is_words($v, 120); return $v !== null && trim($v) !== '' ? $v : null; },
+        'mobile' => function ($v) { return is_string($v) && preg_match('/^\d{10}$/D', $v) ? $v : null; },
+        'age' => function ($v) { return is_string($v) && preg_match('/^\d{0,3}$/D', $v) ? $v : null; },
+        'lang' => $one(array('en', 'hi', 'mr')), 'branch' => $one($branches), 'ref' => $words(200),
+        'discharged' => null,
+    );
+    $known = array();
+    $in = $byId(get_list($new, 'patients'));
+    foreach ($st->patients as $p) {
+        $known[' ' . $p->id] = true;
+        if (!empty($p->deleted)) continue;
+        if (!isset($in[' ' . $p->id])) { $refused++; continue; }
+        if (!empty($in[' ' . $p->id]->deleted)) $refused++;
+        else $take($p, $in[' ' . $p->id], $rules, array('discharged', 'ref'));
+    }
+    foreach ($in as $k => $q) {
+        if (isset($known[$k])) continue;
+        $p = new stdClass();
+        $p->id = $q->id;
+        foreach (array('name' => '', 'mobile' => '', 'age' => '', 'lang' => 'en', 'branch' => isset($branches[0]) ? $branches[0] : '') as $f => $v) $p->$f = $v;
+        unset($q->discharged);
+        $take($p, $q, $rules, array());
+        if ($p->name === '' || $p->mobile === '') { $refused++; continue; }
+        $cond = isset($q->condition) ? is_words($q->condition, 1000) : '';
+        $p->condition = $cond === null ? '' : $cond;
+        $p->history = ''; $p->consent = false; $p->delReq = false; $p->remindTime = '08:00'; $p->since = clinic_day();
+        foreach (array('notes', 'rx', 'diary', 'fb', 'urgent', 'uploads', 'sc', 'sco') as $f) $p->$f = array();
+        foreach (array('acks', 'done', 'doneU') as $f) $p->$f = new stdClass();
+        $st->patients[] = $p;
+        $known[$k] = true;
+    }
+    $live = array(); $person = array();
+    foreach ($st->patients as $p) if (empty($p->deleted)) { $live[] = $p->id; $person[$p->id] = $p; }
+
+    /* ---- visits: book, move, cancel, finish, undo. A visit is never removed. ---- */
+    $rules = array(
+        'branch' => $one($branches), 'date' => 'is_day', 'time' => 'is_time', 'mode' => $one(array('Clinic', 'Video')), 'status' => $one($states),
+        'note' => $words(500), 'walk' => $one(array(1)), 'by' => $me, 'at' => 'is_ms', 'arr' => 'is_ms', 'told' => 'is_ms',
+        'free' => function ($v) use ($sid) {
+            $why = is_object($v) && isset($v->reason) ? is_words($v->reason, 300) : null;
+            return $why === null ? null : (object) array('reason' => $why, 'date' => clinic_day(), 'by' => $sid);
+        },
+        'doneAt' => 'is_ms', 'doneBy' => $me, 'prev' => $one($states), 'replaces' => null, 'byPatient' => null, 'legacy' => null, 'th' => $one($people),
+    );
+    $drop = array('arr', 'told', 'free', 'doneAt', 'doneBy', 'prev', 'replaces', 'byPatient', 'th');
+    if (!isset($st->appts)) $st->appts = array();
+    $in = $byId(get_list($new, 'appts'));
+    $visits = array();
+    foreach ($st->appts as $a) {
+        $visits[$a->id] = $a;
+        if (!isset($in[' ' . $a->id])) { $refused++; continue; }
+        $n = $in[' ' . $a->id];
+        $was = $a->status;
+        if (!isset($n->pid) || $n->pid !== $a->pid) { $refused++; continue; }
+        $take($a, $n, $rules, $drop);
+        $p = isset($person[$a->pid]) ? $person[$a->pid] : null;
+        if ($was === 'Done' && $a->status !== 'Done') reopen_note($p, $a);
+        if ($was !== 'Done' && $a->status === 'Done') close_note($p, $a, $sid);
+    }
+    foreach ($in as $k => $n) {
+        if (isset($visits[$n->id])) continue;
+        $a = new stdClass();
+        $a->id = $n->id;
+        if (!isset($n->pid) || !in_array($n->pid, $live, true)) { $refused++; continue; }
+        $a->pid = $n->pid;
+        $take($a, $n, $rules, array());
+        if (!isset($a->branch, $a->date, $a->time, $a->mode, $a->status)) { $refused++; continue; }
+        if (!isset($a->note)) $a->note = '';
+        $a->by = $sid;
+        $st->appts[] = $a;
+        $visits[$a->id] = $a;
+    }
+
+    /* ---- the waiting list ---- */
+    $old = $byId(get_list($st, 'wait'));
+    $wait = array();
+    foreach ($byId(get_list($new, 'wait')) as $k => $w) {
+        if (isset($old[$k])) { $wait[] = $old[$k]; continue; }
+        $note = isset($w->note) ? is_words($w->note, 500) : '';
+        if (!isset($w->pid, $w->branch, $w->date) || !in_array($w->pid, $live, true) || !in_array($w->branch, $branches, true) || is_day($w->date) === null || $note === null) { $refused++; continue; }
+        $wait[] = (object) array('id' => $w->id, 'pid' => $w->pid, 'branch' => $w->branch, 'date' => $w->date, 'note' => $note, 'by' => $sid);
+    }
+    $st->wait = $wait;
+
+    /* ---- payments. Only the owner can delete an entry, change an amount, or give money back. ---- */
+    if (!isset($st->ledger)) $st->ledger = array();
+    $in = $byId(get_list($new, 'ledger'));
+    $keep = array(); $have = array(); $adjusted = array();
+    $name = 'Reception';
+    foreach (get_list($st, 'staff') as $x) if ($x->id === $sid) $name = $x->name;
+    foreach ($st->ledger as $l) {
+        $have[' ' . $l->id] = true;
+        if (!isset($in[' ' . $l->id])) {
+            // undoing a finished visit gives back its session or takes off its fee. Nothing else can go.
+            $undone = ($l->type === 'session' || $l->type === 'bill') && isset($l->apId) && isset($visits[$l->apId]) && $visits[$l->apId]->status !== 'Done';
+            if ($undone) continue;
+            $refused++; $keep[] = $l; continue;
+        }
+        $n = $in[' ' . $l->id];
+        foreach (array('pid', 'branch', 'type', 'sessions', 'billed', 'paid', 'mode', 'receipt', 'apId', 'old', 'of') as $k) {
+            $x = isset($l->$k) ? $l->$k : null; $y = isset($n->$k) ? $n->$k : null;
+            if (!same($x, $y) && !(is_numeric($x) && is_numeric($y) && (float) $x === (float) $y)) { $refused++; break; }
+        }
+        $date = isset($n->date) ? is_day($n->date) : null; $desc = isset($n->desc) ? is_words($n->desc, 300) : null;
+        $moved = $date !== null && $date !== $l->date; $worded = $desc !== null && $desc !== (isset($l->desc) ? $l->desc : '');
+        if ($moved || $worded) {
+            if ($l->type === 'payment' || $l->type === 'refund') $refused++;
+            else {
+                $l->hist = get_list($l, 'hist');
+                $l->hist[] = (object) array('by' => $name, 'at' => clinic_day(), 'date' => $l->date, 'billed' => $l->billed, 'paid' => $l->paid, 'sessions' => $l->sessions, 'mode' => $l->mode, 'desc' => isset($l->desc) ? $l->desc : '');
+                if ($moved) { $l->date = $date; unset($l->nodate); }
+                if ($worded) $l->desc = $desc;
+            }
+        }
+        $keep[] = $l;
+    }
+    $receipts = array();   // a receipt number is used once, also when its payment was deleted later
+    foreach ($keep as $l) if (!empty($l->receipt)) $receipts[$l->receipt] = true;
+    foreach (get_list($st, 'voided') as $v) if (!empty($v->entry->receipt)) $receipts[$v->entry->receipt] = true;
+    foreach ($in as $k => $n) {
+        if (isset($have[$k])) continue;
+        $type = isset($n->type) && is_string($n->type) ? $n->type : '';
+        $num = array();
+        foreach (array('sessions', 'billed', 'paid') as $f) $num[$f] = isset($n->$f) ? is_money($n->$f) : 0;
+        $text = array('desc' => isset($n->desc) ? is_words($n->desc, 300) : '', 'mode' => isset($n->mode) ? is_words($n->mode, 30) : '', 'receipt' => isset($n->receipt) ? $n->receipt : '');
+        $fits = !in_array(null, $num, true) && !in_array(null, $text, true) && isset($n->pid, $n->branch, $n->date) && in_array($n->pid, $live, true)
+            && in_array($n->branch, $branches, true) && is_day($n->date) !== null && is_string($text['receipt'])
+            && !isset($receipts[$text['receipt']]) && ($type === 'payment' ? (bool) preg_match('/^R-[A-Za-z0-9]{1,6}-\d{4,9}$/D', $text['receipt']) : $text['receipt'] === '');
+        if ($fits) {
+            $s = $num['sessions']; $b = $num['billed']; $p = $num['paid'];
+            $fits = $type === 'payment' ? $p > 0 && $b == 0 && $s == 0
+                : ($type === 'package' ? $s >= 1 && $s <= 200 && $s == floor($s) && $b >= 0 && $p == 0
+                : ($type === 'bill' ? $b >= 0 && $s == 0 && $p == 0
+                : ($type === 'session' ? $s <= -1 && $s >= -200 && $s == floor($s) && $b == 0 && $p == 0
+                : ($type === 'adjust' ? $b < 0 && $s == 0 && $p == 0 : false))));
+        }
+        if (!$fits) { $refused++; continue; }
+        $l = (object) (array('id' => $n->id, 'pid' => $n->pid, 'branch' => $n->branch, 'date' => $n->date, 'type' => $type) + $num + $text + array('by' => $sid));
+        foreach (array('apId', 'of') as $f) if (isset($n->$f) && is_id($n->$f) !== null) $l->$f = $n->$f;
+        foreach (array('old', 'nodate') as $f) if (!empty($n->$f)) $l->$f = 1;
+        if ($type === 'payment') $receipts[$l->receipt] = true;
+        if ($type === 'adjust') $adjusted[$n->pid] = true;
+        $keep[] = $l;
+        $have[$k] = 2;
+    }
+    /* a discount over the largest one staff may give is not taken */
+    $lim = isset($st->settings->discMax) ? (float) $st->settings->discMax : 10;
+    foreach ($adjusted as $pid => $x) {
+        $full = 0; $off = 0;
+        foreach ($keep as $l) if ($l->pid === (string) $pid) { $full += max(0, $l->billed); $off -= min(0, $l->billed); }
+        if ($off <= $full * $lim / 100 + 0.01) continue;
+        $keep = array_values(array_filter($keep, function ($l) use ($pid, $have) { return !($l->pid === (string) $pid && $l->type === 'adjust' && $have[' ' . $l->id] === 2); }));
+        $refused++;
+    }
+    $st->ledger = $keep;
+
+    /* ---- receipt numbers only go up, and messages that were sent are ticked off ---- */
+    if (!isset($st->seq) || !is_object($st->seq)) $st->seq = new stdClass();
+    foreach (get_list($st, 'branches') as $b) {
+        $c = $b->code; $n = isset($new->seq->$c) ? $new->seq->$c : 0; $was = isset($st->seq->$c) ? (int) $st->seq->$c : 0;
+        if (is_int($n) && $n > $was && $n <= $was + 1000) $st->seq->$c = $n;
+    }
+    if (!isset($st->rlog) || !is_object($st->rlog)) $st->rlog = new stdClass();
+    if (isset($new->rlog) && is_object($new->rlog)) foreach ($new->rlog as $k => $v) {
+        $k = (string) $k;
+        if (!isset($st->rlog->$k) && preg_match('/^(ap|due|low|ex|cb|nn):[A-Za-z0-9_:.-]{1,100}$/D', $k)) $st->rlog->$k = $name;
+    }
+    return $refused;
+}
+/* reception undid a finished visit: what the physiotherapist wrote becomes a draft again, as it does in the app */
+function reopen_note($p, $a) {
+    $note = null;
+    if ($p) foreach (get_list($p, 'notes') as $n) if (isset($n->apId) && $n->apId === $a->id) { $note = $n; break; }
+    if ($note || isset($a->pain) || !empty($a->tx)) {
+        $a->draft = (object) array('pain' => isset($a->pain) ? $a->pain : null, 'tx' => get_list($a, 'tx'));
+        if (isset($a->th)) $a->draft->th = $a->th;
+        if ($note) {
+            foreach (array('S', 'O', 'A', 'P', 'hist', 'by') as $k) if (isset($note->$k)) $a->draft->$k = $note->$k;
+            $p->notes = array_values(array_filter($p->notes, function ($n) use ($note) { return $n !== $note; }));
+        }
+    }
+    unset($a->pain, $a->tx, $a->doneAt);
+}
+
+/* reception finished a visit: what the physiotherapist had already written is kept, in their name */
+function close_note($p, $a, $sid) {
+    if (!isset($a->draft) || !is_object($a->draft)) return;
+    $z = $a->draft;
+    unset($a->draft);
+    if (isset($z->pain)) $a->pain = $z->pain;
+    if (!empty($z->tx)) $a->tx = $z->tx;
+    if (isset($z->th)) $a->th = $z->th;
+    $words = array();
+    foreach (array('S', 'O', 'A', 'P') as $k) $words[$k] = isset($z->$k) && is_string($z->$k) ? trim($z->$k) : '';
+    if (!$p || implode('', $words) === '') return;
+    foreach (get_list($p, 'notes') as $n) if (isset($n->apId) && $n->apId === $a->id) return;
+    $n = array('id' => 'n' . bin2hex(random_bytes(6)), 'date' => $a->date, 'branch' => $a->branch, 'by' => isset($z->by) ? $z->by : $sid, 'at' => time() * 1000, 'apId' => $a->id);
+    if (!empty($z->hist)) $n['hist'] = $z->hist;
+    if (!isset($p->notes) || !is_array($p->notes)) $p->notes = array();
+    $p->notes[] = (object) ($n + $words);
+}
+
 /* ---------- requests ---------- */
 if (server_var('REQUEST_METHOD') === 'GET') {
     out(200, array('ok' => true, 'configured' => (bool) read_rec('owner.php'), 'approvalOpen' => (bool) approval(), 'store' => store_kind()));
@@ -711,10 +1056,39 @@ if ($action === 'setup') {
 }
 
 if ($action === 'login') {
-    check_tries();
     $owner = read_rec('owner.php');
     $user = trim(str_field($req, 'user'));
     $pw = str_field($req, 'password');
+    $mobile = s_mobile($user);
+    if ($mobile !== '' && !($owner && strcasecmp($user, $owner['user']) === 0)) {
+        s_check_tries();
+        list($d, $st) = load_state();
+        $accounts = read_rec('staff.php', array());
+        $sid = '';
+        foreach ($accounts as $id => $a) if ($a['mobile'] === $mobile && staff_of($st, (string) $id)) $sid = (string) $id;
+        if ($sid !== '' && $accounts[$sid]['lock'] > time()) fail(429, 'locked');
+        $code = preg_replace('/[^A-Z0-9]/', '', strtoupper($pw));
+        $a = $sid !== '' ? $accounts[$sid] : null;
+        $by_code = $a && $a['code'] !== '';   // a code is waiting, so there is no password yet
+        $hash = $a ? ($by_code ? ($a['exp'] > time() && strlen($code) === 8 ? $a['code'] : '') : $a['hash']) : '';
+        $good = password_verify($by_code ? $code : $pw, $hash !== '' ? $hash : '$2y$10$abcdefghijklmnopqrstuuW1mZ8f3m8b8m0n0m0m0m0m0m0m0m0m0') && $hash !== '';
+        if (!$good) {
+            s_add_try();
+            $locked = false;
+            if ($a) {
+                if (++$accounts[$sid]['fails'] % S_TRIES === 0) { $accounts[$sid]['lock'] = time() + 900; $locked = true; }
+                write_rec('staff.php', $accounts);
+            }
+            fail($locked ? 429 : 403, $locked ? 'locked' : 'wrong');
+        }
+        if (!empty($a['off'])) fail(403, 'staff_off');
+        $accounts[$sid]['fails'] = 0;
+        $accounts[$sid]['seen'] = time();
+        write_rec('staff.php', $accounts);
+        start_session($by_code ? array('sid' => $sid, 'set' => 1) : array('sid' => $sid));
+        out(200, array('ok' => true));
+    }
+    check_tries();
     if (!$owner || strcasecmp($user, $owner['user']) !== 0 || !password_verify($pw, $owner['hash'])) { add_try(); fail(403, 'wrong'); }
     start_session();
     out(200, array('ok' => true));
@@ -856,6 +1230,86 @@ if (in_array($action, array('plogin', 'psetpin', 'ppull', 'psave', 'plogout', 'p
 
 $session = current_session(!empty($req['active']));
 if (!$session) fail(401, 'signed_out');
+$who = sessions();
+$sid = isset($who[$session]['sid']) ? $who[$session]['sid'] : null;   // null is the owner
+$setting = !empty($who[$session]['set']);
+
+/* ---------- what reception may ask for. Checked on every request, so switching a login off works at once. ---------- */
+if ($sid !== null && $action !== 'logout') {
+    list($data, $st) = load_state();
+    $accounts = read_rec('staff.php', array());
+    if (!staff_of($st, $sid) || !isset($accounts[$sid]) || !empty($accounts[$sid]['off'])) fail(401, 'signed_out');
+    if ($action === 'spass') {
+        s_check_tries();
+        if (!$setting && !password_verify(str_field($req, 'old'), $accounts[$sid]['hash'])) { s_add_try(); fail(403, 'wrong'); }
+        $pw = str_field($req, 'password');
+        $problem = password_problem($pw, $accounts[$sid]['mobile']);
+        if ($problem !== '') fail(400, $problem);
+        $accounts[$sid] = array('hash' => password_hash($pw, PASSWORD_DEFAULT), 'code' => '', 'exp' => 0, 'fails' => 0, 'lock' => 0, 'seen' => time()) + $accounts[$sid];
+        write_rec('staff.php', $accounts);
+        s_end_all($sid);
+        start_session(array('sid' => $sid));
+        out(200, array('ok' => true));
+    }
+    if ($setting) fail(401, 'signed_out');   // a code alone opens nothing but the choice of a password
+    if (time() - (int) $accounts[$sid]['seen'] > 3600 && !empty($req['active'])) { $accounts[$sid]['seen'] = time(); write_rec('staff.php', $accounts); }
+    if ($action === 'pull') {
+        if (isset($req['rev']) && (int) $req['rev'] === (int) $data['rev']) out(200, array('ok' => true, 'unchanged' => true, 'rev' => (int) $data['rev']));
+        out(200, array('ok' => true, 'rev' => (int) $data['rev'], 'state' => to_text(staff_view($st))));
+    }
+    if ($action === 'push') {
+        $text = str_field($req, 'state');
+        if (!empty($req['force'])) fail(403, 'not_allowed');
+        if ($text === '' || !isset($req['baseRev'])) fail(400, 'bad_request');
+        if (strlen($text) > MAX_STATE) fail(413, 'too_big');
+        $new = json_decode($text);
+        if (!is_object($new) || !isset($new->patients, $new->appts, $new->ledger) || !is_array($new->patients) || !is_array($new->appts) || !is_array($new->ledger)) fail(400, 'bad_data');
+        if ((int) $req['baseRev'] !== (int) $data['rev']) {
+            out(200, array('ok' => false, 'conflict' => true, 'rev' => (int) $data['rev'], 'state' => to_text(staff_view($st))));
+        }
+        $before = to_text($st);
+        $refused = staff_merge($st, $new, $sid);
+        $after = to_text($st);
+        $rev = $after === $before ? (int) $data['rev'] : store_state($data, $after, false);
+        $view = to_text(staff_view($st));
+        $reply = array('ok' => true, 'rev' => $rev);
+        if ($refused) $reply['refused'] = $refused;
+        // where the server kept something else than what was sent, their screen gets the real records back
+        if ($refused || json_decode($view, true) != json_decode($text, true)) $reply['state'] = $view;
+        out(200, $reply);
+    }
+    if (!in_array($action, array('paccess', 'pcode', 'pblock'), true)) fail(403, 'not_allowed');
+}
+
+/* ---------- the owner gives, renews and switches off reception logins ---------- */
+if ($action === 'scode' || $action === 'sblock') {
+    list($data, $st) = load_state();
+    $accounts = read_rec('staff.php', array());
+    $id = str_field($req, 'sid');
+    $x = staff_of($st, $id);
+    if (!$x) fail(404, 'missing');
+    $more = array();
+    if ($action === 'scode') {
+        $mobile = s_mobile(str_field($req, 'mobile'));
+        if ($mobile === '') fail(400, 'no_mobile');
+        $owner = read_rec('owner.php');
+        if (s_mobile($owner['user']) === $mobile) fail(400, 'mobile_taken');
+        foreach ($accounts as $o => $a) if ((string) $o !== $id && $a['mobile'] === $mobile && staff_of($st, (string) $o)) fail(400, 'mobile_taken');
+        $code = '';
+        for ($i = 0; $i < 8; $i++) $code .= substr(P_ALPHA, random_int(0, strlen(P_ALPHA) - 1), 1);
+        // a new code replaces the old password and signs their devices out
+        $accounts[$id] = array('mobile' => $mobile, 'code' => password_hash($code, PASSWORD_DEFAULT), 'exp' => time() + P_CODE_LIFE, 'hash' => '', 'fails' => 0, 'lock' => 0, 'off' => 0,
+            'at' => time(), 'seen' => isset($accounts[$id]) ? $accounts[$id]['seen'] : 0, 'key' => isset($accounts[$id]) ? $accounts[$id]['key'] : bin2hex(random_bytes(32)));
+        $more['code'] = $code;
+        s_end_all($id);
+    } else {
+        if (!isset($accounts[$id])) fail(404, 'missing');
+        $accounts[$id]['off'] = !empty($req['off']) ? 1 : 0;
+        if (!empty($req['off'])) s_end_all($id);
+    }
+    write_rec('staff.php', $accounts);
+    out(200, array('ok' => true, 'staff' => staff_logins($st)) + $more);
+}
 
 if ($action === 'logout') {
     $all = sessions();
@@ -875,7 +1329,8 @@ if ($action === 'password') {
     $owner['hash'] = password_hash($pw, PASSWORD_DEFAULT);
     write_rec('owner.php', $owner);
     $all = sessions();
-    write_rec('sessions.php', isset($all[$session]) ? array($session => $all[$session]) : array());
+    // the owner's other devices are signed out. Reception has its own logins and stays signed in.
+    write_rec('sessions.php', array_filter($all, function ($s, $h) use ($session) { return $h === $session || isset($s['sid']); }, ARRAY_FILTER_USE_BOTH));
     out(200, array('ok' => true));
 }
 
@@ -912,7 +1367,8 @@ if (in_array($action, array('paccess', 'pcode', 'pblock'), true)) {
     }
     if (count($kept) !== count($accounts)) write_rec('patients.php', $kept);
     $clock = array('ok' => time() - clock_at() < CLOCK_FRESH, 'at' => clock_at(), 'on' => count($subs), 'file' => __DIR__ . '/remind.php');
-    out(200, array('ok' => true, 'access' => $list, 'clock' => $clock) + ($action === 'pcode' ? array('code' => $code) : array()));
+    if ($sid !== null) unset($clock['file']);
+    out(200, array('ok' => true, 'access' => $list, 'clock' => $clock) + ($sid === null ? array('staff' => staff_logins($st)) : array()) + ($action === 'pcode' ? array('code' => $code) : array()));
 }
 
 if ($action === 'pull') {

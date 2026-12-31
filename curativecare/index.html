@@ -4964,7 +4964,7 @@ const dayY=d=>fmt(d,d.slice(0,4)===today().slice(0,4)?undefined:{day:'numeric',m
 const careOf=p=>once('care '+p.id,()=>{
   const t=today(),from=addDays(t,-CARE_DAYS),z=lastDone(p.id);
   if(finished(p))return {k:'fin',t:'Treatment finished '+dayY(p.discharged),s:'treatment finished'};
-  if((z&&z.date>=from)||visitsOf(p.id).some(a=>isOpen(a)&&a.date>=from)||ledgerFor(p.id).some(l=>l.type==='package'&&!l.nodate&&l.date>=from)||p.rx.some(r=>r.start<=t&&addDays(r.start,r.days-1)>=t))return {k:'on',t:'In treatment',s:''};
+  if((z&&z.date>=from)||visitsOf(p.id).some(a=>isOpen(a)&&a.date>=from)||ledgerFor(p.id).some(l=>l.type==='package'&&!l.nodate&&l.date>=from)||p.rx.some(r=>r.start<=t&&addDays(r.start,r.days-1)>=t)||(p.planTo||'')>=t)return {k:'on',t:'In treatment',s:''};/* planTo: reception is told that a plan runs, not what is in it */
   if(!z&&ledgerFor(p.id).some(l=>l.old&&l.sessions<0))return {k:'new',t:'Not in treatment, nothing booked',s:'nothing booked'};
   return z?{k:'away',t:'Not in treatment, last came '+dayY(z.date),s:'has not come for '+CARE_DAYS+' days'}:{k:'new',t:'Not in treatment, no visits yet',s:'no visits yet'};
 });
@@ -5396,8 +5396,39 @@ function billSettings(){
    '<table style="max-width:460px"><thead><tr><th>Package</th><th>Sessions</th><th>Price (₹)</th></tr></thead><tbody>'+[0,1,2].map(i=>{const x=pk[i]||{n:'',price:''};return '<tr><td style="vertical-align:middle">'+(i+1)+'</td><td><input name="n'+(i+1)+'" type="number" min="1" value="'+x.n+'" aria-label="Package '+(i+1)+', sessions"></td><td><input name="p'+(i+1)+'" type="number" min="0" step="any" value="'+x.price+'" aria-label="Package '+(i+1)+', price"></td></tr>'}).join('')+'</tbody></table><div><button class="btn primary" type="submit">Save billing settings</button></div></form>';
 }
 function staffSection(){
-  return '<div class="stack"><div class="sheet"><div class="tablewrap"><table class="fold"><thead><tr><th>Name</th><th>Role</th><th>Branch</th><th></th></tr></thead><tbody>'+S.staff.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.id===ui.user?' <span class="muted">(you)</span>':'')+(x.off?' <span class="muted">(left)</span>':'')+'</td><td>'+ROLE[x.role]+'</td><td>'+(x.branch==='all'?'All branches':esc(brPub(x.branch)))+'</td><td class="r"><div class="row" style="justify-content:flex-end">'+(x.id!==ui.user&&!x.off?btn('viewas',{id:x.id},'See what they see','sm quiet','aria-label="See what '+esc(x.name)+' sees"'):'')+btn('stedit',{id:x.id},'Edit','sm','aria-label="Edit '+esc(x.name)+'"')+'</div></td></tr>').join('')+'</tbody></table></div></div>'+
-   '<form class="sheet stack" data-form="staffadd"><h3 style="margin:0">Add a staff member</h3><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))">'+fld('Name','<input name="name" required>')+fld('Role','<select name="role">'+opt('physio','Physiotherapist')+opt('reception','Reception')+opt('owner','Owner')+'</select>')+fld('Branch','<select name="branch">'+opt('all','All branches')+S.branches.map(b=>opt(b.id,b.name)).join('')+'</select>')+'</div>'+errP()+'<div class="row"><button class="btn primary" type="submit">Add staff member</button></div></form></div>';
+  return '<div class="stack"><div class="sheet"><div class="tablewrap"><table class="fold"><thead><tr><th>Name</th><th>Role</th><th>Branch</th><th></th></tr></thead><tbody>'+S.staff.filter(x=>x.role!=='reception'||x.off).map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.id===ui.user?' <span class="muted">(you)</span>':'')+(x.off?' <span class="muted">(left)</span>':'')+'</td><td>'+ROLE[x.role]+'</td><td>'+(x.branch==='all'?'All branches':esc(brPub(x.branch)))+'</td><td class="r"><div class="row" style="justify-content:flex-end">'+(x.id!==ui.user&&!x.off?btn('viewas',{id:x.id},'See what they see','sm quiet','aria-label="See what '+esc(x.name)+' sees"'):'')+btn('stedit',{id:x.id},'Edit','sm','aria-label="Edit '+esc(x.name)+'"')+'</div></td></tr>').join('')+'</tbody></table></div></div>'+
+   '<form class="sheet stack" data-form="staffadd"><h3 style="margin:0">Add a staff member</h3><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))">'+fld('Name','<input name="name" required>')+fld('Role','<select name="role">'+opt('physio','Physiotherapist')+opt('owner','Owner')+'</select>')+fld('Branch','<select name="branch">'+opt('all','All branches')+S.branches.map(b=>opt(b.id,b.name)).join('')+'</select>')+'</div>'+errP()+'<div class="row"><button class="btn primary" type="submit">Add staff member</button></div></form></div>';
+}
+/* Reception signs in on its own device. The server keeps the logins and decides what reception gets to see. */
+const receptionists=()=>S.staff.filter(x=>x.role==='reception'&&!x.off);
+function recState(x){
+  const a=CC.staffLogins()[x.id],now=Date.now()/1000;
+  return !a?'No login yet.':a.off?'<b>Switched off.</b> They cannot sign in.':a.set?'<b>Has a login.</b> Last opened '+stamp(a.seen)+'.':a.exp>now?'<b>Code given '+stamp(a.at)+', not used yet.</b> It works until '+stamp(a.exp).replace(/^today at/,'today,')+'.':'<b>The code ran out before it was used.</b> Give them a new one.';
+}
+function recSection(){
+  const l=receptionists(),g='grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))';
+  return '<div class="stack" id="reclogins">'+(l.length?'<div class="sheet"><ul class="plines">'+l.map(x=>{const a=CC.staffLogins()[x.id],n=esc(x.name);return '<li style="flex-wrap:wrap"><span style="flex:1 1 220px"><b>'+n+'</b>, '+(x.branch==='all'?'all branches':esc(brPub(x.branch)))+'<br><span class="muted">'+recState(x)+(a?' Signs in with '+esc(a.mobile)+'.':'')+'</span></span><span class="row">'+
+    (a&&a.off?btn('rblock',{id:x.id,off:'0'},'Switch on','sm primary','aria-label="Switch on the login of '+n+'"'):btn('rcode',{id:x.id},a?'New code':'Give a login',a?'sm':'sm primary','aria-label="'+(a?'New code for ':'Give a login to ')+n+'"')+(a?btn('rblock',{id:x.id,off:'1'},'Switch off','sm quiet','aria-label="Switch off the login of '+n+'"'):''))+btn('stedit',{id:x.id},'Edit','sm quiet','aria-label="Edit '+n+'"')+'</span></li>'}).join('')+'</ul></div>':'')+
+   '<form class="sheet stack" data-form="recadd"><h3 style="margin:0">Add a receptionist</h3><div class="form-grid" style="'+g+'">'+fld('Name','<input name="name" required autocomplete="off">')+fld('Their mobile number, 10 digits','<input name="mobile" inputmode="numeric" maxlength="18" required autocomplete="off">')+fld('Branch they work at','<select name="branch">'+S.branches.map(b=>opt(b.id,b.name)).join('')+opt('all','All branches')+'</select>')+'</div><div class="row"><button class="btn primary" type="submit">Add and get their code</button></div></form></div>';
+}
+/* what is wrong with a number for a reception login, or nothing */
+function recMobErr(m,id){
+  if(m.length!==10)return 'Type a 10-digit mobile number.';
+  const o=receptionists().find(x=>x.id!==id&&(CC.staffLogins()[x.id]||{}).mobile===m);return o?'This number is already the login of '+o.name+'.':'';
+}
+function openRecCode(x){
+  const a=CC.staffLogins()[x.id];
+  openDlg({title:a?'New code for '+x.name:'Login for '+x.name,sub:a?(a.set?'Their old password stops working and their devices are signed out.':'The earlier code stops working.'):'They sign in with their mobile number.',form:'reccode',data:{id:x.id},
+   body:fld('Their mobile number, 10 digits','<input name="mobile" inputmode="numeric" maxlength="18" required autocomplete="off" value="'+esc(a?a.mobile:'')+'">')+'<button class="btn primary block" type="submit">Get the code</button>'});
+}
+const recFail=e=>{if(e&&e.kind==='refused'&&e.code==='mobile_taken')toast('Somebody else already signs in with this number.');else loginFail(e)};
+function issueRec(x,m){
+  if(coding)return;coding=true;
+  CC.staffCode(x.id,m).then(code=>{
+    const l=location.origin+location.pathname.replace(/[^/]*$/,'')+'?staff',msg='Hello '+first(x.name)+', this is your reception login for '+S.clinic.name+'.\n\n1. Open '+l+'\n2. Type your mobile number '+m+', and this code as the password: '+showCode(code)+'\n3. Choose your own password.\n\nThe code works once, for '+CODE_HOURS+' hours. Please do not share it.';
+    render();
+    openDlg({title:'Login for '+x.name,body:'<p class="code" id="codeshow">'+showCode(code)+'</p><div class="row"><a class="btn primary" href="'+waLinkTo(m,msg)+'" target="_blank" rel="noopener">Send on WhatsApp</a>'+btn('copycode',{k:msg},'Copy the message')+'</div><p><b>What they do</b></p><ol class="steps"><li>Open the link in the message: <span style="overflow-wrap:anywhere">'+esc(l)+'</span></li><li>Type their mobile number, '+esc(m)+', and this code as the password.</li><li>Choose their own password. After that, they sign in with the number and that password.</li></ol><p class="muted small">The code works once, for '+CODE_HOURS+' hours. This is the only time you will see it. If they lose it or forget their password, give them a new one.</p>'});
+  },recFail).then(()=>{coding=false});
 }
 /* holidays and other days a branch is shut. Days in a row are shown as one line. */
 function closedDays(){
@@ -5421,7 +5452,8 @@ function viewSettings(){
    setSec('Exercise reminders','A message on the patient\'s phone at the time they chose, on days when they still have exercises to do.',clockCard())+
    setSec('Treatments','The list to tap from when a visit is written up. One on each line.','<form class="sheet stack" data-form="txset"><textarea name="tx" rows="8" aria-label="Treatments" style="max-width:420px">'+esc(txList().join('\n'))+'</textarea><div><button class="btn primary" type="submit">Save treatments</button></div></form>')+
    setSec('Billing','The fee for a visit without a package, and the packages staff can sell. Only the owner can go over the largest staff discount.',billSettings())+
-   setSec('Staff','Names are used to record who treated a visit. Only your owner login opens the app for now.',staffSection())+
+   setSec('Reception logins','Reception can book and move visits, add patients, finish visits, sell packages and take payments. They cannot see medical notes, change or delete payments, give refunds, or open Reports and Settings.',recSection())+
+   setSec('Physiotherapists and owner','Names are used to record who treated a visit. They do not have a login of their own yet.',staffSection())+
    setSec('Patient language','','<div class="sheet">'+'<label class="tick"><input type="checkbox" data-act="setdraft"'+(S.settings.showDraft?' checked':'')+'><span>Show Hindi and Marathi text to patients before it is approved. Not recommended: a wrong instruction could hurt someone.</span></label></div>')+
    setSec('Your data','Everything is kept on your One8 server and is the same on every device you sign in on. It needs the internet.','<div class="sheet stack"><div class="row">'+btn('backup',{},'Download backup')+'<input id="impf" type="file" accept="application/json" class="sr"><label class="btn" for="impf">Restore from a backup</label></div><p class="muted">'+(S.lastBackup?'Last backup: '+fmt(S.lastBackup)+'.':'No backup yet.')+' A backup file holds everything, so keep it somewhere safe.</p></div>')+
    (S.patients.some(p=>p.demo)?setSec('Sample patients','A restored backup holds made-up patients from the trial.','<div class="sheet"><div class="row">'+btn('cleardemo',{},'Remove the sample patients')+'</div></div>'):'');
@@ -5458,7 +5490,7 @@ function accessCard(p){
    a.off?'<b>Switched off.</b> They cannot sign in.':a.pin?'<b>They have a login.</b> Last opened '+stamp(a.seen)+'. '+(a.rem?'Exercise reminders are on, every day at '+remTimes(p).join(', ')+'.':'Exercise reminders are not on.'):
    a.dead?'<b>Stopped after too many wrong tries.</b> Give them a new code.':a.exp>now?'<b>Code given '+stamp(a.at)+', not used yet.</b> It works until '+stamp(a.exp).replace(/^today at/,'today,')+'.':'<b>The code ran out before it was used.</b> Give them a new one.';
   return '<section class="sheet" id="plogin"><h3>Patient login</h3><p class="small" style="margin:8px 0 14px">'+say+'</p>'+(hid?'<p class="note small" style="margin-bottom:14px">'+(hid===1?'1 exercise in their plan is':hid+' exercises in their plan are')+' hidden from them until you mark '+(hid===1?'it':'them')+' as reviewed.</p>':'')+
-   '<div class="row">'+(a&&a.off?btn('pblock',{pid:p.id,off:'0'},'Switch on','sm primary'):btn('pcode',{pid:p.id},a?'Give a new code':'Give them a login',a&&a.pin?'sm':'sm primary'))+btn('seeapp',{pid:p.id},'See what they see','sm')+(a&&!a.off?btn('pblock',{pid:p.id,off:'1'},'Switch off','sm quiet'):'')+'</div></section>';
+   '<div class="row">'+(a&&a.off?btn('pblock',{pid:p.id,off:'0'},'Switch on','sm primary'):btn('pcode',{pid:p.id},a?'Give a new code':'Give them a login',a&&a.pin?'sm':'sm primary'))+(can('clin')?btn('seeapp',{pid:p.id},'See what they see','sm'):'')+(a&&!a.off?btn('pblock',{pid:p.id,off:'1'},'Switch off','sm quiet'):'')+'</div></section>';
 }
 const loginFail=e=>{const m={net:'No internet. Try again.',refused:e&&e.code==='no_mobile'?'Add a 10-digit mobile number first.':'The record is not on the server yet. Try again in a moment.'};if(e&&e.kind!=='auth')toast(m[e.kind]||'The server did not answer. Try again.')};
 let coding=false;
@@ -5646,14 +5678,14 @@ function navBtn(n,cnt,ico){
   return '<button type="button" data-act="tab" data-t="'+n[1][0]+'"'+(on?' aria-current="page"':'')+'>'+(ico?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+NICO[n[0]]+'"/></svg>':'')+n[0]+(c&&c[0]?'<span class="dot'+(c[1]?' red':'')+'" title="'+c[2]+'">'+c[0]+'</span>':'')+'</button>';
 }
 /* no password yet means one person on one device: the app opens straight in as the owner */
-const noOwnerPw=()=>!S.staff.some(s=>s.role==='owner'&&s.hash&&!s.off);
+const noOwnerPw=()=>!CC.staff()&&!S.staff.some(s=>s.role==='owner'&&s.hash&&!s.off);
 const ownerId=()=>(S.staff.find(s=>s.role==='owner'&&!s.off)||S.staff[0]).id;
 const roomy=()=>matchMedia('(min-width:1180px)').matches;/* the side panel fits next to the page */
 const branchSel=()=>'<select data-sel="branch" aria-label="Branch">'+opt('all','All branches',ui.branch==='all')+S.branches.map(b=>opt(b.id,brPub(b.id),ui.branch===b.id)).join('')+'</select>';
 function acctMenu(u){
   const as=noOwnerPw()?S.staff.filter(s=>!s.off&&s.id!==u.id):[];
   return '<div class="drop"><p><b>'+esc(u.name)+'</b><br><span class="muted">'+ROLE[u.role]+', '+(u.branch==='all'?'all branches':esc(brPub(u.branch)))+'</span></p>'+(slim()?'<div class="field"><span class="flabel">Branch</span>'+branchSel()+'</div>':'')+
-   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+(CC.installed()?'':btn('ccinstall',{},'Install on this device'))+btn('ccpw',{},'Change password')+btn('ccout',{},'Sign out')+'</div>';
+   (as.length?'<div class="field"><span class="flabel">See the app as</span>'+as.map(s=>btn('viewas',{id:s.id},s.name)).join('')+'</div>':'')+(can('admin')?btn('torec',{},'Reception logins'):'')+(CC.installed()?'':btn('ccinstall',{},'Install on this device'))+btn('ccpw',{},'Change password')+btn('ccout',{},'Sign out')+'</div>';
 }
 function renderStaff(){
   const gate=!me().id?viewStaffLogin:me().must?viewMustChange:null;
@@ -5674,6 +5706,7 @@ function render(quiet){
   fresh();
   const y=window.scrollY,key=placeKey(document.activeElement);
   if(CC.patient()){ui.mode='patient';ui.user=null}
+  else if(CC.staff()){if(ui.user!==CC.staff()){ui.user=CC.staff();ui.branch=S.branches.some(b=>b.id===me().branch)?me().branch:'all'}}
   else if(!me().id){if(noOwnerPw())ui.user=ownerId();else if(ui.mode==='staff')ui.user=null}
   document.body.classList.toggle('staffon',ui.mode==='patient'&&!!me().id);
   if(ui.panel&&(ui.mode!=='staff'||!me().id)){flushDraft();ui.panel=null;drawPanel()}
@@ -5728,6 +5761,9 @@ const keepTime=(d,ex)=>{if(d.time&&freeTimes(d.pid||'',d.branch,d.date,ex).index
 const ACTS={
   menu(){ui.menu=!ui.menu;render()},
   ccpw(){ui.menu=false;render();CC.changePassword()},
+  torec(){if(!can('admin'))return;closePanel();Object.assign(ui,{menu:false,tab:'settings'});render();const n=$('#reclogins');if(n){const s=n.closest('.set');s.style.scrollMarginTop=($('.top').offsetHeight||0)+'px';s.scrollIntoView({block:'start'})}},
+  rcode(d){const x=stById(d.id);if(x&&can('admin'))openRecCode(x)},
+  rblock(d){const x=stById(d.id);if(!x||!can('admin'))return;CC.staffBlock(x.id,d.off==='1').then(()=>{render();toast(d.off==='1'?'Login switched off. Their devices are signed out.':'Login switched on again')},loginFail)},
   ccout(){ui.menu=false;closePanel();CC.signOut()},
   ccinstall(){ui.menu=false;render();CC.install()},
   tab(d){if(ui.modal)closeModal();closePanel();Object.assign(ui,{tab:d.t,prec:false,menu:false});if(d.t==='today')ui.day=null;if(d.t!=='library')ui.rxFor=null;render();topNow()},
@@ -5852,11 +5888,19 @@ const ACTS={
   ptab(){ps.askCan=ps.askDel=null;return false}/* the change of page itself is handled below */
 };
 /* only the owner may do these, whichever way they are asked for */
-const OWNERS=['erase','erase2','backup','restore2','stedit','clinic','branch','addbranch','hol','txset','billset','staffadd','staffedit'],barred=k=>OWNERS.indexOf(k)>-1&&!can('admin');
+const OWNERS=['erase','erase2','backup','restore2','stedit','clinic','branch','addbranch','hol','txset','billset','staffadd','staffedit','recadd','reccode','rcode','rblock','torec'],barred=k=>OWNERS.indexOf(k)>-1&&!can('admin');
 function act2(a,d){if(barred(a))return true;const f=ACTS[a];return !!f&&f(d)!==false}
 
 /* ============ forms this version changed ============ */
 const FORMS={
+  recadd(f,fd,str){
+    if(!can('admin'))return;const nm=str('name'),m=tidyMob(str('mobile')),e=nm.length<2?'Type their name.':recMobErr(m);if(e)return sayBad(e);
+    if(coding)return;
+    const x={id:uid('s'),name:nm,role:'reception',branch:str('branch')||'all',user:'',hash:'',must:false,off:false};
+    S.staff.push(x);save();render();issueRec(x,m)},
+  reccode(f,fd,str){
+    if(!can('admin'))return;const x=stById(f.dataset.id),m=tidyMob(str('mobile'));if(!x)return;
+    const e=recMobErr(m,x.id);if(e)return sayBad(e);closeModal();issueRec(x,m)},
   addp(f,fd,str){
     if(!me().id)return;const m=tidyMob(str('mobile')),e=str('name').length<2?'Type the patient\'s name.':mobileErr(m,fd.get('share'));if(e)return sayBad(e);
     const op=can('pay')?oldRead(f):null;if(op&&op.bad)return sayBad(op.bad);
